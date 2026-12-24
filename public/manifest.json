@@ -1,0 +1,19 @@
+{
+  "name": "Sikau Nepal — सिकाऔँ नेपाल",
+  "short_name": "Sikau Nepal",
+  "description": "Offline-first classroom checks, peer support planning, and portable Shiksha Passport for schools in Nepal.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F7F8FA",
+  "theme_color": "#122F46",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icons/sikau-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

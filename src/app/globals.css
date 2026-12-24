@@ -1,0 +1,229 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --sikau-navy: #122F46;
+  --sikau-navy-deep: #0D2335;
+  --sikau-teal: #006E64;
+  --sikau-teal-hover: #005850;
+  --sikau-amber: #FFB460;
+  --sikau-amber-soft: #FFF4E5;
+  --sikau-bg: #F7F8FA;
+  --sikau-surface: #FFFFFF;
+  --sikau-surface-muted: #EEF2F6;
+  --sikau-border: #D5DEE7;
+  --sikau-text: #102436;
+  --sikau-text-muted: #475A6B;
+  --sikau-focus: #006E64;
+  --sikau-danger: #B42318;
+  --sikau-success: #067647;
+}
+
+.dark {
+  --sikau-navy: #122F46;
+  --sikau-navy-deep: #0B1620;
+  --sikau-teal: #2AB3A6;
+  --sikau-teal-hover: #3CC7B9;
+  --sikau-amber: #FFC47A;
+  --sikau-amber-soft: #2C2418;
+  --sikau-bg: #0B1620;
+  --sikau-surface: #122333;
+  --sikau-surface-muted: #183044;
+  --sikau-border: #264159;
+  --sikau-text: #F1F5F9;
+  --sikau-text-muted: #B6C5D4;
+  --sikau-focus: #FFC47A;
+  --sikau-danger: #F97066;
+  --sikau-success: #32D583;
+}
+
+@theme inline {
+  --font-sans: var(--font-noto-sans), var(--font-noto-devanagari), "Noto Sans", "Noto Sans Devanagari", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-sikau-navy: var(--sikau-navy);
+  --color-sikau-teal: var(--sikau-teal);
+  --color-sikau-amber: var(--sikau-amber);
+  --color-sikau-bg: var(--sikau-bg);
+  --color-sikau-surface: var(--sikau-surface);
+  --color-sikau-surface-muted: var(--sikau-surface-muted);
+  --color-sikau-border: var(--sikau-border);
+  --color-sikau-text: var(--sikau-text);
+  --color-sikau-text-muted: var(--sikau-text-muted);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--sikau-bg);
+  color: var(--sikau-text);
+  font-family: var(--font-noto-sans), var(--font-noto-devanagari), "Noto Sans", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--sikau-bg);
+  color: var(--sikau-text);
+  overflow-x: clip;
+  line-height: 1.55;
+}
+
+/* High-contrast keyboard focus outlines */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--sikau-focus);
+  outline-offset: 2px;
+}
+
+/* Accessible skip link */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0.5rem;
+  z-index: 100;
+  background-color: #122F46;
+  color: #FFFFFF;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 2px solid #FFB460;
+}
+
+.skip-link:focus {
+  left: 0.75rem;
+}
+
+/* Touch-friendly interactive defaults */
+.sikau-touch {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Reusable semantic surfaces for consistent light/dark parity */
+.sikau-card {
+  background-color: var(--sikau-surface);
+  border: 1px solid var(--sikau-border);
+  border-radius: 0.75rem;
+  color: var(--sikau-text);
+}
+
+.sikau-card-muted {
+  background-color: var(--sikau-surface-muted);
+  border: 1px solid var(--sikau-border);
+  border-radius: 0.75rem;
+  color: var(--sikau-text);
+}
+
+.sikau-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.625rem 1.125rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  background-color: #006E64;
+  color: #FFFFFF;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 100ms ease;
+}
+
+.sikau-btn-primary:hover:not(:disabled) {
+  background-color: #005850;
+}
+
+.dark .sikau-btn-primary {
+  background-color: #2AB3A6;
+  color: #081C24;
+}
+
+.dark .sikau-btn-primary:hover:not(:disabled) {
+  background-color: #3CC7B9;
+}
+
+.sikau-btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.sikau-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.625rem 1.125rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  background-color: var(--sikau-surface);
+  color: var(--sikau-text);
+  border: 1px solid var(--sikau-border);
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.sikau-btn-secondary:hover:not(:disabled) {
+  background-color: var(--sikau-surface-muted);
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Clean black-and-white printable sheets, cards, and passports */
+@media print {
+  html,
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    overflow: visible !important;
+  }
+
+  .no-print,
+  header[data-sikau-header="true"],
+  nav[data-sikau-nav="true"],
+  .skip-link {
+    display: none !important;
+  }
+
+  .sikau-card,
+  .sikau-card-muted {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    border: 1px solid #222222 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-page-break {
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  a {
+    color: #000000 !important;
+    text-decoration: underline;
+  }
+}

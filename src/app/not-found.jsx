@@ -1,0 +1,47 @@
+'use client';
+
+import Link from 'next/link';
+import AppHeader from '@/components/layout/AppHeader';
+import { useI18n } from '@/lib/i18n';
+import { Compass } from 'lucide-react';
+
+export default function NotFoundPage() {
+  const { lang } = useI18n();
+  const isNe = lang === 'ne';
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#F7F8FA] dark:bg-[#0B1620] text-slate-900 dark:text-slate-100">
+      <AppHeader />
+      <main id="main-content" className="flex-1 max-w-xl w-full mx-auto px-4 py-16 text-center space-y-5">
+        <div className="w-14 h-14 mx-auto rounded-2xl bg-[#122F46] text-[#FFB460] flex items-center justify-center">
+          <Compass className="w-7 h-7" aria-hidden="true" />
+        </div>
+        <p className="text-xs font-extrabold uppercase tracking-widest text-[#006E64] dark:text-[#2AB3A6]">
+          404
+        </p>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#122F46] dark:text-white">
+          {isNe ? 'पृष्ठ भेटिएन' : 'Page not found'}
+        </h1>
+        <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300">
+          {isNe
+            ? 'तपाईंले खोज्नुभएको ठेगाना उपलब्ध छैन वा सारिएको हुन सक्छ।'
+            : 'The page you requested does not exist or may have moved.'}
+        </p>
+        <div className="flex flex-wrap justify-center gap-3 pt-2">
+          <Link
+            href="/"
+            className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-xl bg-[#006E64] hover:bg-[#005850] text-white text-sm font-bold no-underline"
+          >
+            {isNe ? 'गृहपृष्ठमा फर्कनुहोस्' : 'Go to home'}
+          </Link>
+          <Link
+            href="/login"
+            className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-xl border border-slate-300 dark:border-slate-600 text-sm font-bold text-[#122F46] dark:text-white no-underline"
+          >
+            {isNe ? 'साइन इन' : 'Sign in'}
+          </Link>
+        </div>
+      </main>
+    </div>
+  );
+}
