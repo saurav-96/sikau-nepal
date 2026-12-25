@@ -1,5 +1,5 @@
 .sk-home {
-  background: #f7f8ff;
+  background: #f4f6fd;
   color: #161736;
   min-height: 100vh;
 }
@@ -14,12 +14,22 @@
   margin-inline: auto;
 }
 
+/* Comfortable daylight lavender-periwinkle hero in Light Mode */
 .sk-sky {
-  color: #ffffff;
+  color: #161736;
   padding-top: 20px;
   padding-bottom: 56px;
   position: relative;
   overflow: hidden;
+  background:
+    radial-gradient(ellipse at 6% 6%, rgba(139, 92, 246, 0.16) 0%, transparent 42%),
+    radial-gradient(circle at 78% 52%, rgba(59, 130, 246, 0.14) 0%, transparent 46%),
+    linear-gradient(180deg, #eceffe 0%, #f4f6fd 72%, #f4f6fd 100%);
+}
+
+/* Deep cosmic navy hero in Dark Mode */
+.dark .sk-sky {
+  color: #ffffff;
   background:
     radial-gradient(ellipse at 4% 4%, rgba(139, 92, 246, 0.36) 0%, transparent 34%),
     radial-gradient(circle at 76% 52%, rgba(147, 51, 234, 0.34) 0%, transparent 38%),
@@ -33,12 +43,21 @@
   justify-content: space-between;
   gap: 16px;
   padding: 10px 14px 10px 20px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(13, 18, 53, 0.85);
+  border: 1px solid #dce1f7;
+  background: rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(12px);
   border-radius: 9999px;
   font-weight: 600;
   font-size: 14px;
+  color: #161736;
+  box-shadow: 0 8px 26px rgba(79, 70, 229, 0.08);
+}
+
+.dark .sk-bar {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(13, 18, 53, 0.85);
+  color: #ffffff;
+  box-shadow: 0 10px 28px rgba(4, 6, 22, 0.35);
 }
 
 .sk-word {
@@ -48,9 +67,13 @@
   font-size: 18px;
   letter-spacing: -0.02em;
   font-weight: 800;
-  color: #ffffff;
+  color: #161736;
   text-decoration: none;
   white-space: nowrap;
+}
+
+.dark .sk-word {
+  color: #ffffff;
 }
 
 .sk-logo-mark {
@@ -69,6 +92,10 @@
   display: flex;
   align-items: center;
   gap: 20px;
+  color: #4b5570;
+}
+
+.dark .sk-nav-links {
   color: #b8c1e0;
 }
 
@@ -81,6 +108,10 @@
 }
 
 .sk-nav-links a:hover {
+  color: #161736;
+}
+
+.dark .sk-nav-links a:hover {
   color: #ffffff;
 }
 
@@ -101,9 +132,9 @@
   min-height: 40px;
   min-width: 40px;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: #ffffff;
+  background: #f4f6fd;
+  border: 1px solid #dce1f7;
+  color: #161736;
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
@@ -112,19 +143,34 @@
 }
 
 .sk-tool-btn:hover {
+  background: #e7ebfb;
+}
+
+.dark .sk-tool-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.dark .sk-tool-btn:hover {
   background: rgba(255, 255, 255, 0.16);
 }
 
 .sk-signin-pill {
   background: linear-gradient(115deg, #9333ea, #4f46e5, #2563eb);
   border: 0;
+  color: #ffffff;
   padding-inline: 18px;
-  box-shadow: 0 6px 20px rgba(105, 65, 217, 0.38);
+  box-shadow: 0 6px 20px rgba(105, 65, 217, 0.28);
 }
 
 .sk-signin-pill:hover {
-  background: linear-gradient(115deg, #9333ea, #4f46e5, #2563EB);
-  filter: brightness(1.1);
+  background: linear-gradient(115deg, #9333ea, #4f46e5, #2563eb);
+  filter: brightness(1.08);
+}
+
+.dark .sk-signin-pill {
+  box-shadow: 0 6px 20px rgba(105, 65, 217, 0.42);
 }
 
 .sk-mobile-menu-btn {
@@ -147,10 +193,16 @@
   border-radius: 9999px;
   font-size: 12px;
   font-weight: 700;
-  background: rgba(139, 92, 246, 0.18);
-  border: 1px solid rgba(139, 92, 246, 0.38);
-  color: #d8cbff;
+  background: rgba(105, 65, 217, 0.1);
+  border: 1px solid rgba(105, 65, 217, 0.25);
+  color: #5b21b6;
   margin-bottom: 18px;
+}
+
+.dark .sk-hero-badge {
+  background: rgba(139, 92, 246, 0.18);
+  border-color: rgba(139, 92, 246, 0.38);
+  color: #d8cbff;
 }
 
 .sk-hero h1 {
@@ -159,10 +211,15 @@
   letter-spacing: -0.045em;
   line-height: 1.08;
   margin: 0;
+  color: #161736;
+}
+
+.dark .sk-hero h1 {
+  color: #ffffff;
 }
 
 .sk-hero h1 span {
-  background: linear-gradient(100deg, #c681ff, #8b5cf6 42%, #22d3ee);
+  background: linear-gradient(100deg, #7c3aed, #4f46e5 48%, #2563eb);
   color: transparent;
   background-clip: text;
   -webkit-background-clip: text;
@@ -170,12 +227,23 @@
   padding: 0 0.05em 0.06em 0;
 }
 
+.dark .sk-hero h1 span {
+  background: linear-gradient(100deg, #c681ff, #8b5cf6 42%, #22d3ee);
+  color: transparent;
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+
 .sk-hero p {
   font-size: clamp(16px, 1.35vw, 19px);
-  color: #b8c1e0;
+  color: #4b5570;
   line-height: 1.65;
   max-width: 500px;
   margin: 20px 0 30px;
+}
+
+.dark .sk-hero p {
+  color: #b8c1e0;
 }
 
 .sk-buttons {
@@ -198,12 +266,12 @@
   font-size: 15px;
   font-weight: 700;
   text-decoration: none;
-  box-shadow: 0 10px 30px rgba(105, 65, 217, 0.42);
+  box-shadow: 0 10px 26px rgba(105, 65, 217, 0.3);
   transition: filter 140ms ease, transform 140ms ease;
 }
 
 .sk-btn-hero-primary:hover {
-  filter: brightness(1.1);
+  filter: brightness(1.08);
 }
 
 .sk-btn-hero-secondary {
@@ -214,16 +282,27 @@
   min-height: 50px;
   padding: 0 22px;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  color: #ffffff;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid #d4daf6;
+  color: #161736;
   font-size: 15px;
   font-weight: 600;
   text-decoration: none;
-  transition: background-color 140ms ease;
+  transition: background-color 140ms ease, border-color 140ms ease;
 }
 
 .sk-btn-hero-secondary:hover {
+  background: #ffffff;
+  border-color: #6941d9;
+}
+
+.dark .sk-btn-hero-secondary {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+}
+
+.dark .sk-btn-hero-secondary:hover {
   background: rgba(255, 255, 255, 0.16);
 }
 
@@ -239,9 +318,13 @@
   width: 86%;
   height: 86%;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(139, 92, 246, 0.42) 0%, rgba(59, 130, 246, 0.22) 48%, transparent 72%);
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.28) 0%, rgba(59, 130, 246, 0.16) 48%, transparent 72%);
   filter: blur(22px);
   pointer-events: none;
+}
+
+.dark .sk-hero-glow {
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.42) 0%, rgba(59, 130, 246, 0.22) 48%, transparent 72%);
 }
 
 .sk-hero-visual img {
@@ -277,7 +360,7 @@
 .sk-section-head p {
   margin: 10px 0 0;
   font-size: 15px;
-  color: #59627A;
+  color: #59627a;
 }
 
 .dark .sk-section-head p {
@@ -293,9 +376,9 @@
 .sk-card {
   padding: 26px;
   background: #ffffff;
-  border: 1px solid #e2e6f8;
+  border: 1px solid #e0e5f6;
   border-radius: 22px;
-  box-shadow: 0 10px 30px rgba(22, 23, 54, 0.05);
+  box-shadow: 0 10px 30px rgba(22, 23, 54, 0.04);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -318,9 +401,9 @@
 }
 
 .sk-why-band {
-  background: #eef0ff;
-  border-top: 1px solid #e2e6f8;
-  border-bottom: 1px solid #e2e6f8;
+  background: #eceffe;
+  border-top: 1px solid #e0e5f6;
+  border-bottom: 1px solid #e0e5f6;
 }
 
 .dark .sk-why-band {
@@ -335,7 +418,7 @@
 }
 
 .sk-footer {
-  border-top: 1px solid #e2e6f8;
+  border-top: 1px solid #e0e5f6;
   padding: 28px 0;
   font-size: 14px;
   color: #59627a;

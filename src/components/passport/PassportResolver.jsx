@@ -179,16 +179,16 @@ export default function PassportResolver() {
   const termResults = result?.termResults || result?.record?.termResults || [];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F8FA] dark:bg-[#0B1620] text-slate-900 dark:text-slate-100">
+    <div className="min-h-screen flex flex-col bg-[#F4F6FD] dark:bg-[#0D1235] text-slate-900 dark:text-slate-100">
       <AppHeader />
 
       <main id="main-content" className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-[#006E64] dark:text-[#2AB3A6]">
+          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-[#6941D9] dark:text-[#22D3EE]">
             <QrCode className="w-4 h-4" aria-hidden="true" />
             {isNe ? 'शिक्षा पासपोर्ट QR जाँच' : 'Shiksha Passport QR Resolver'}
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#122F46] dark:text-white tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#161736] dark:text-white tracking-tight">
             {isNe ? 'बाल-सुरक्षित पासपोर्ट जाँच र स्थानान्तरण' : 'Child-Safe Passport Verification'}
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-300">
@@ -211,9 +211,9 @@ export default function PassportResolver() {
         )}
 
         {/* Manual Token Lookup Form */}
-        <section className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] p-5 space-y-4">
+        <section className="rounded-2xl border border-[#E0E5F6] dark:border-[#252E63] bg-white dark:bg-[#111638] p-5 space-y-4">
           <form onSubmit={handleManualSubmit} className="space-y-3">
-            <label htmlFor="passport-token-input" className="block text-sm font-bold text-[#122F46] dark:text-white">
+            <label htmlFor="passport-token-input" className="block text-sm font-bold text-[#161736] dark:text-white">
               {isNe ? 'पासपोर्ट सन्दर्भ टोकन (QR वा म्यानुअल परीक्षण)' : 'Passport opaque reference token (QR or manual test)'}
             </label>
             <div className="flex flex-col sm:flex-row gap-2">
@@ -223,12 +223,12 @@ export default function PassportResolver() {
                 value={tokenInput}
                 onChange={(e) => setTokenInput(e.target.value)}
                 placeholder="SKN-QR-..."
-                className="flex-1 min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0F2130] font-mono text-sm"
+                className="flex-1 min-h-[44px] px-3.5 py-2 rounded-xl border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] font-mono text-sm"
               />
               <button
                 type="submit"
                 disabled={loading}
-                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-xl bg-[#006E64] hover:bg-[#005850] text-white text-sm font-bold cursor-pointer shrink-0"
+                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-xl bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] hover:brightness-110 text-white text-sm font-bold cursor-pointer shrink-0"
               >
                 <Search className="w-4 h-4" aria-hidden="true" />
                 <span>{loading ? (isNe ? 'जाँच हुँदै...' : 'Resolving...') : isNe ? 'जाँच गर्नुहोस्' : 'Resolve token'}</span>
@@ -237,7 +237,7 @@ export default function PassportResolver() {
           </form>
 
           {demoMode && (
-            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E0E5F6] dark:border-[#252E63]">
               <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
                 {isNe ? 'डेमो परीक्षण टोकन:' : 'Demo test tokens:'}
               </span>
@@ -247,7 +247,7 @@ export default function PassportResolver() {
                   setTokenInput('SKN-QR-DEMO-ASHA-2026A');
                   resolveToken('SKN-QR-DEMO-ASHA-2026A');
                 }}
-                className="min-h-[36px] px-3 rounded-lg text-xs font-bold bg-teal-50 dark:bg-teal-950/60 text-[#006E64] dark:text-[#2AB3A6] border border-teal-200 dark:border-teal-800 cursor-pointer"
+                className="min-h-[36px] px-3 rounded-lg text-xs font-bold bg-[#6941D9]/10 dark:bg-[#8B5CF6]/20 text-[#6941D9] dark:text-[#22D3EE] border border-[#6941D9]/25 dark:border-[#8B5CF6]/40 cursor-pointer"
               >
                 {isNe ? 'नमुना सक्रिय QR टोकन' : 'Sample Active QR Token'}
               </button>
@@ -271,10 +271,10 @@ export default function PassportResolver() {
         {isPublicOrLost && !isTransferOnly && !isAuthorizedRecord && (
           <section
             aria-label={isNe ? 'हराएको कार्ड र साइन इन सूचना' : 'Child-safe lost card notice'}
-            className="rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-600 bg-white dark:bg-[#122333] p-6 space-y-4"
+            className="rounded-2xl border-2 border-dashed border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#111638] p-6 space-y-4"
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-[#122F46] dark:text-slate-100">
-              <Lock className="w-4 h-4 text-[#006E64] dark:text-[#2AB3A6]" aria-hidden="true" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-[#161736] dark:text-slate-100">
+              <Lock className="w-4 h-4 text-[#6941D9] dark:text-[#22D3EE]" aria-hidden="true" />
               {viewMode === 'revoked'
                 ? isNe
                   ? 'यो QR कार्ड खारेज भइसकेको छ'
@@ -284,7 +284,7 @@ export default function PassportResolver() {
                   : 'Child-Safe Lost-Card Notice'}
             </div>
 
-            <h2 className="text-xl font-extrabold text-[#122F46] dark:text-white">
+            <h2 className="text-xl font-extrabold text-[#161736] dark:text-white">
               {isNe
                 ? 'यदि यो विद्यालयको परिचयपत्र भेट्नुभयो भने कृपया सुरक्षित फिर्ता गरिदिनुहोस्'
                 : 'Found this school learning passport card?'}
@@ -300,7 +300,7 @@ export default function PassportResolver() {
               {!user && (
                 <Link
                   href="/login"
-                  className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-xl bg-[#006E64] hover:bg-[#005850] text-white text-sm font-bold no-underline"
+                  className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-xl bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] hover:brightness-110 text-white text-sm font-bold no-underline"
                 >
                   <LogIn className="w-4 h-4" aria-hidden="true" />
                   <span>{isNe ? 'अधिकृत खाताबाट साइन इन गर्नुहोस्' : 'Sign in with authorized account'}</span>
@@ -308,7 +308,7 @@ export default function PassportResolver() {
               )}
               <Link
                 href="/"
-                className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-xl border border-slate-300 dark:border-slate-600 text-sm font-bold text-[#122F46] dark:text-white no-underline"
+                className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-xl border border-[#DCE1F7] dark:border-[#252E63] text-sm font-bold text-[#161736] dark:text-white no-underline"
               >
                 {isNe ? 'सिकाऔँ नेपाल बारे जान्नुहोस्' : 'About Sikau Nepal'}
               </Link>
@@ -318,11 +318,11 @@ export default function PassportResolver() {
 
         {/* CASE 2: OTHER VERIFIED SCHOOL ADMIN — ZERO PRIVATE DATA + TRANSFER REQUEST FORM */}
         {isTransferOnly && (
-          <section className="rounded-2xl border-2 border-[#006E64] bg-white dark:bg-[#122333] p-6 space-y-5">
+          <section className="rounded-2xl border-2 border-[#6941D9] bg-white dark:bg-[#111638] p-6 space-y-5">
             <div className="flex items-start gap-3">
-              <ArrowRightLeft className="w-6 h-6 text-[#006E64] dark:text-[#2AB3A6] shrink-0 mt-0.5" aria-hidden="true" />
+              <ArrowRightLeft className="w-6 h-6 text-[#6941D9] dark:text-[#22D3EE] shrink-0 mt-0.5" aria-hidden="true" />
               <div>
-                <h2 className="text-lg font-extrabold text-[#122F46] dark:text-white">
+                <h2 className="text-lg font-extrabold text-[#161736] dark:text-white">
                   {isNe
                     ? 'अर्को विद्यालयको पासपोर्ट — स्थानान्तरण अनुरोध पठाउनुहोस्'
                     : 'Cross-School Passport Detected — Request Scoped Transfer'}
@@ -342,7 +342,7 @@ export default function PassportResolver() {
                 action={
                   <Link
                     href="/school"
-                    className="inline-flex items-center min-h-[40px] px-3.5 rounded-lg bg-[#122F46] text-white text-xs font-bold no-underline"
+                    className="inline-flex items-center min-h-[40px] px-3.5 rounded-lg bg-[#0D1235] text-white text-xs font-bold no-underline"
                   >
                     {isNe ? 'विद्यालय स्थानान्तरण प्यानल' : 'Open School Transfers'}
                   </Link>
@@ -360,7 +360,7 @@ export default function PassportResolver() {
                     required
                     value={purpose}
                     onChange={(e) => setPurpose(e.target.value)}
-                    className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0F2130] text-sm"
+                    className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] text-sm"
                   />
                 </div>
 
@@ -373,7 +373,7 @@ export default function PassportResolver() {
                     type="text"
                     value={authorityNote}
                     onChange={(e) => setAuthorityNote(e.target.value)}
-                    className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0F2130] text-sm"
+                    className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] text-sm"
                   />
                 </div>
 
@@ -391,7 +391,7 @@ export default function PassportResolver() {
                     ].map((f) => (
                       <label
                         key={f.id}
-                        className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 text-xs font-semibold cursor-pointer"
+                        className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-[#DCE1F7] dark:border-[#252E63] text-xs font-semibold cursor-pointer"
                       >
                         <input
                           type="checkbox"
@@ -407,7 +407,7 @@ export default function PassportResolver() {
                 <button
                   type="submit"
                   disabled={transferSubmitting}
-                  className="min-h-[46px] px-5 rounded-xl bg-[#006E64] hover:bg-[#005850] text-white text-sm font-bold cursor-pointer"
+                  className="min-h-[46px] px-5 rounded-xl bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] hover:brightness-110 text-white text-sm font-bold cursor-pointer"
                 >
                   {transferSubmitting
                     ? isNe
@@ -424,14 +424,14 @@ export default function PassportResolver() {
 
         {/* CASE 3: AUTHORIZED VIEW (OWN STUDENT / SAME SCHOOL ADMIN / ASSIGNED TEACHER) */}
         {isAuthorizedRecord && learnerObj && (
-          <section className="rounded-2xl border border-teal-300 dark:border-teal-700 bg-white dark:bg-[#122333] p-6 space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+          <section className="rounded-2xl border border-[#6941D9]/35 dark:border-[#8B5CF6]/45 bg-white dark:bg-[#111638] p-6 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E0E5F6] dark:border-[#252E63]">
               <div>
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#006E64] dark:text-[#2AB3A6]">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6941D9] dark:text-[#22D3EE]">
                   <ShieldCheck className="w-4 h-4" aria-hidden="true" />
                   {isNe ? 'अधिकृत शिक्षा पासपोर्ट दृश्य' : 'Authorized Shiksha Passport Record'}
                 </span>
-                <h2 className="mt-1 text-xl font-extrabold text-[#122F46] dark:text-white">
+                <h2 className="mt-1 text-xl font-extrabold text-[#161736] dark:text-white">
                   {learnerObj.fullName || learnerObj.full_name}
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
@@ -442,7 +442,7 @@ export default function PassportResolver() {
               </div>
               <Link
                 href={`/print/passport/${encodeURIComponent(learnerObj.id || 'learner-asha')}`}
-                className="inline-flex items-center gap-1.5 min-h-[42px] px-4 rounded-xl bg-[#122F46] text-white text-xs sm:text-sm font-bold no-underline"
+                className="inline-flex items-center gap-1.5 min-h-[42px] px-4 rounded-xl bg-[#0D1235] text-white text-xs sm:text-sm font-bold no-underline"
               >
                 <Printer className="w-4 h-4" aria-hidden="true" />
                 <span>{isNe ? 'छाप्न मिल्ने पासपोर्ट' : 'Printable Passport'}</span>
@@ -451,7 +451,7 @@ export default function PassportResolver() {
 
             {/* Skill reviews */}
             <div className="space-y-2.5">
-              <h3 className="text-sm font-bold text-[#122F46] dark:text-white">
+              <h3 className="text-sm font-bold text-[#161736] dark:text-white">
                 {isNe ? 'शिक्षक-समीक्षित सीप र अर्को चरण' : 'Teacher-Approved Skill Reviews'}
               </h3>
               {reviews.length === 0 ? (
@@ -463,7 +463,7 @@ export default function PassportResolver() {
                   {reviews.map((r) => (
                     <div
                       key={r.id || `${r.skillId}-${r.updatedAt}`}
-                      className="rounded-xl p-3.5 bg-slate-50 dark:bg-[#183044] border border-slate-200 dark:border-slate-700 text-sm"
+                      className="rounded-xl p-3.5 bg-[#F4F6FD] dark:bg-[#18204D] border border-[#E0E5F6] dark:border-[#252E63] text-sm"
                     >
                       <div className="flex flex-wrap justify-between gap-2 font-bold">
                         <span>{formatSkillLabel(r, isNe)}</span>
@@ -472,7 +472,7 @@ export default function PassportResolver() {
                         </span>
                       </div>
                       {(r.nextStepEn || r.nextStepNe) && (
-                        <p className="mt-1 text-xs sm:text-sm text-[#006E64] dark:text-[#2AB3A6] font-semibold">
+                        <p className="mt-1 text-xs sm:text-sm text-[#6941D9] dark:text-[#22D3EE] font-semibold">
                           {isNe ? 'अर्को चरण:' : 'Next step:'} {isNe ? r.nextStepNe || r.nextStepEn : r.nextStepEn || r.nextStepNe}
                         </p>
                       )}
@@ -485,14 +485,14 @@ export default function PassportResolver() {
             {/* Term results */}
             {termResults.length > 0 && (
               <div className="space-y-2">
-                <h3 className="text-sm font-bold text-[#122F46] dark:text-white">
+                <h3 className="text-sm font-bold text-[#161736] dark:text-white">
                   {isNe ? 'प्रमाणित त्रैमासिक नतिजा' : 'Verified Term Results'}
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {termResults.map((t) => (
                     <div
                       key={t.id || `${t.termName}-${t.subjectName}`}
-                      className="rounded-xl p-3 bg-slate-50 dark:bg-[#183044] border border-slate-200 dark:border-slate-700 text-xs sm:text-sm flex justify-between gap-2"
+                      className="rounded-xl p-3 bg-[#F4F6FD] dark:bg-[#18204D] border border-[#E0E5F6] dark:border-[#252E63] text-xs sm:text-sm flex justify-between gap-2"
                     >
                       <div>
                         <div className="font-bold">{t.subjectName || t.subject_name}</div>
@@ -500,7 +500,7 @@ export default function PassportResolver() {
                           {t.termName || t.term_name} ({t.academicYear || t.academic_year})
                         </div>
                       </div>
-                      <div className="font-mono font-bold text-[#122F46] dark:text-white">
+                      <div className="font-mono font-bold text-[#161736] dark:text-white">
                         {t.marksObtained ?? t.marks} / {t.maxMarks ?? 100}
                       </div>
                     </div>

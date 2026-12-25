@@ -141,7 +141,7 @@ export default function ParetoPanel({
 
   if (!question) {
     return (
-      <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] p-6 text-center text-sm text-slate-600 dark:text-slate-300">
+      <div className="rounded-xl border border-[#E0E5F6] dark:border-[#252E63] bg-white dark:bg-[#111638] p-6 text-center text-sm text-slate-600 dark:text-slate-300">
         {isNe
           ? 'त्रुटि विश्लेषणको लागि पहिले ClassPulse प्रश्न छान्नुहोस्।'
           : 'Select a ClassPulse Knowledge Check question first to diagnose errors.'}
@@ -164,11 +164,11 @@ export default function ParetoPanel({
     <section className="space-y-4" aria-label={isNe ? 'Pareto त्रुटि विश्लेषण' : 'Pareto Error Diagnosis'}>
       {/* Coverage KPI strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] p-3.5">
+        <div className="rounded-xl border border-[#E0E5F6] dark:border-[#252E63] bg-white dark:bg-[#111638] p-3.5">
           <p className="text-xs text-slate-500 dark:text-slate-400">
             {isNe ? 'उत्तर सहभागिता' : 'Response Coverage'}
           </p>
-          <p className="text-xl font-bold text-[#122F46] dark:text-white mt-0.5">
+          <p className="text-xl font-bold text-[#161736] dark:text-white mt-0.5">
             {analysis.answeredCount ?? 0} / {analysis.totalRoster ?? students.length}
           </p>
           <p className="text-xs text-slate-600 dark:text-slate-300">
@@ -195,11 +195,11 @@ export default function ParetoPanel({
             {unconfirmedWrong} {isNe ? 'अपुष्ट' : 'unconfirmed'}
           </p>
         </div>
-        <div className="rounded-xl border border-[#006E64]/40 bg-[#006E64]/10 dark:bg-[#2AB3A6]/15 p-3.5">
-          <p className="text-xs text-[#006E64] dark:text-[#2AB3A6]">
+        <div className="rounded-xl border border-[#6941D9]/40 bg-[#6941D9]/10 dark:bg-[#8B5CF6]/20 p-3.5">
+          <p className="text-xs text-[#6941D9] dark:text-[#22D3EE]">
             {isNe ? 'मुख्य कारणहरू (≥८०%)' : 'Vital Few (≥80%)'}
           </p>
-          <p className="text-xl font-bold text-[#122F46] dark:text-white mt-0.5">
+          <p className="text-xl font-bold text-[#161736] dark:text-white mt-0.5">
             {vitalFewCodes.size} {isNe ? 'कारण' : vitalFewCodes.size === 1 ? 'cause' : 'causes'}
           </p>
           <p className="text-xs text-slate-600 dark:text-slate-300">
@@ -209,11 +209,11 @@ export default function ParetoPanel({
       </div>
 
       {/* Zero-error empty state OR Pareto Chart + Accessible Table */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] p-4 shadow-sm space-y-4">
+      <div className="rounded-xl border border-[#E0E5F6] dark:border-[#252E63] bg-white dark:bg-[#111638] p-4 shadow-sm space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-base font-semibold text-[#122F46] dark:text-white flex items-center gap-2">
-              <BarChart3 className="h-5 w-5 text-[#006E64] dark:text-[#2AB3A6]" aria-hidden="true" />
+            <h2 className="text-base font-semibold text-[#161736] dark:text-white flex items-center gap-2">
+              <BarChart3 className="h-5 w-5 text-[#6941D9] dark:text-[#22D3EE]" aria-hidden="true" />
               {isNe ? '२. Pareto त्रुटि कारण चार्ट' : '2. Confirmed Error Causes (Pareto Analysis)'}
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
@@ -225,7 +225,7 @@ export default function ParetoPanel({
           <button
             type="button"
             onClick={() => setShowTableOnly((v) => !v)}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-lg border border-slate-300 dark:border-slate-600 text-xs font-medium"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-lg border border-[#DCE1F7] dark:border-[#252E63] text-xs font-medium"
           >
             <Table2 className="h-4 w-4" aria-hidden="true" />
             {showTableOnly
@@ -257,8 +257,8 @@ export default function ParetoPanel({
             </p>
           </div>
         ) : items.length === 0 ? (
-          <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#183044] p-4 text-sm text-slate-700 dark:text-slate-200 flex items-center gap-2">
-            <Info className="h-5 w-5 text-[#006E64] shrink-0" aria-hidden="true" />
+          <div className="rounded-lg border border-[#E0E5F6] dark:border-[#252E63] bg-[#F4F6FD] dark:bg-[#18204D] p-4 text-sm text-slate-700 dark:text-slate-200 flex items-center gap-2">
+            <Info className="h-5 w-5 text-[#6941D9] shrink-0" aria-hidden="true" />
             <span>
               {isNe
                 ? 'तलका गलत उत्तरहरूको प्राथमिक त्रुटि कारण पुष्टि गर्नुहोस् ताकि Pareto चार्ट बनोस्।'
@@ -268,7 +268,7 @@ export default function ParetoPanel({
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
             {!showTableOnly && (
-              <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1620] p-3 overflow-x-auto">
+              <div className="rounded-lg border border-[#E0E5F6] dark:border-[#252E63] bg-[#F4F6FD] dark:bg-[#0D1235] p-3 overflow-x-auto">
                 <svg
                   viewBox={`0 0 ${chartW} ${chartH}`}
                   role="img"
@@ -285,7 +285,7 @@ export default function ParetoPanel({
                     y1={y80}
                     x2={chartW - padR}
                     y2={y80}
-                    stroke="#FFB460"
+                    stroke="#FBBF24"
                     strokeDasharray="6 4"
                     strokeWidth="2"
                   />
@@ -319,7 +319,7 @@ export default function ParetoPanel({
                           width={barW}
                           height={barH}
                           rx="4"
-                          fill={isVital ? '#006E64' : '#64748B'}
+                          fill={isVital ? '#6941D9' : '#64748B'}
                         />
                         <text
                           x={x + barW / 2}
@@ -345,7 +345,7 @@ export default function ParetoPanel({
                           y={padT + plotH + 30}
                           textAnchor="middle"
                           fontSize="9"
-                          fill={isVital ? '#006E64' : '#64748B'}
+                          fill={isVital ? '#6941D9' : '#64748B'}
                           fontWeight="600"
                         >
                           {isVital ? (isNe ? 'मुख्य (≥८०%)' : 'Priority') : ''}
@@ -359,7 +359,7 @@ export default function ParetoPanel({
                     <>
                       <polyline
                         fill="none"
-                        stroke="#FFB460"
+                        stroke="#FBBF24"
                         strokeWidth="2.5"
                         points={items
                           .map((item, idx) => {
@@ -378,7 +378,7 @@ export default function ParetoPanel({
                         const cy = padT + plotH - (cum / 100) * plotH;
                         return (
                           <g key={`pt-${idx}`}>
-                            <circle cx={cx} cy={cy} r="4.5" fill="#FFB460" stroke="#122F46" strokeWidth="1.5" />
+                            <circle cx={cx} cy={cy} r="4.5" fill="#FBBF24" stroke="#161736" strokeWidth="1.5" />
                             <text
                               x={cx}
                               y={Math.max(14, cy - 8)}
@@ -400,11 +400,11 @@ export default function ParetoPanel({
 
             {/* Accessible HTML table alternative */}
             <div className={showTableOnly ? 'lg:col-span-2 overflow-x-auto' : 'overflow-x-auto'}>
-              <table className="w-full text-left text-xs sm:text-sm border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden">
+              <table className="w-full text-left text-xs sm:text-sm border border-[#E0E5F6] dark:border-[#252E63] rounded-lg overflow-hidden">
                 <caption className="sr-only">
                   {isNe ? 'पुष्टि गरिएका त्रुटि कारण तालिका' : 'Confirmed Error Causes Pareto Table'}
                 </caption>
-                <thead className="bg-slate-100 dark:bg-[#183044]">
+                <thead className="bg-slate-100 dark:bg-[#18204D]">
                   <tr>
                     <th className="p-2.5">{isNe ? 'त्रुटि कारण' : 'Confirmed Cause'}</th>
                     <th className="p-2.5">{isNe ? 'संख्या' : 'Count'}</th>
@@ -413,13 +413,13 @@ export default function ParetoPanel({
                     <th className="p-2.5">{isNe ? 'समूह' : 'Focus'}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
+                <tbody className="divide-y divide-[#E0E5F6] dark:divide-[#252E63]">
                   {items.map((item) => {
                     const code = item.causeCode || item.code;
                     const isVital = vitalFewCodes.has(code);
                     return (
                       <tr key={code}>
-                        <td className="p-2.5 font-medium text-[#122F46] dark:text-white">
+                        <td className="p-2.5 font-medium text-[#161736] dark:text-white">
                           {isNe
                             ? item.causeLabelNe || item.labelNe || item.causeLabelEn || code
                             : item.causeLabelEn || item.labelEn || code}
@@ -435,7 +435,7 @@ export default function ParetoPanel({
                           <span
                             className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                               isVital
-                                ? 'bg-[#006E64]/15 text-[#006E64] dark:text-[#2AB3A6]'
+                                ? 'bg-[#6941D9]/12 dark:bg-[#8B5CF6]/20 text-[#6941D9] dark:text-[#22D3EE]'
                                 : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
                             }`}
                           >
@@ -445,7 +445,7 @@ export default function ParetoPanel({
                       </tr>
                     );
                   })}
-                  <tr className="bg-slate-50 dark:bg-[#0B1620] text-slate-600 dark:text-slate-300">
+                  <tr className="bg-[#F4F6FD] dark:bg-[#0D1235] text-slate-600 dark:text-slate-300">
                     <td className="p-2.5" colSpan={5}>
                       {isNe
                         ? `अलग राखिएको: ${analysis.missingCount ?? 0} अनुपस्थित/अज्ञात, ${unconfirmedWrong} अपुष्ट गलत उत्तर।`
@@ -461,10 +461,10 @@ export default function ParetoPanel({
 
       {/* Confirm primary error cause per wrong response */}
       {wrongResponses.length > 0 && (
-        <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] p-4 shadow-sm space-y-3">
+        <div className="rounded-xl border border-[#E0E5F6] dark:border-[#252E63] bg-white dark:bg-[#111638] p-4 shadow-sm space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-sm sm:text-base font-semibold text-[#122F46] dark:text-white">
+              <h3 className="text-sm sm:text-base font-semibold text-[#161736] dark:text-white">
                 {isNe
                   ? 'गलत उत्तरहरूको प्राथमिक कारण पुष्टि गर्नुहोस्'
                   : 'Confirm Primary Error Cause per Wrong Response'}
@@ -480,7 +480,7 @@ export default function ParetoPanel({
                 type="button"
                 disabled={saving}
                 onClick={handleSaveCauses}
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-lg bg-[#006E64] hover:bg-[#005951] text-white text-sm font-medium"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-lg bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] hover:brightness-110 text-white text-sm font-medium"
               >
                 <Save className="h-4 w-4" aria-hidden="true" />
                 {saving
@@ -495,7 +495,7 @@ export default function ParetoPanel({
                 <button
                   type="button"
                   onClick={onNextStep}
-                  className="min-h-[44px] px-4 rounded-lg bg-[#122F46] hover:bg-[#1b415f] text-white text-sm font-semibold"
+                  className="min-h-[44px] px-4 rounded-lg bg-[#0D1235] hover:bg-[#1b415f] text-white text-sm font-semibold"
                 >
                   {isNe ? 'अर्को: सिकाऔँ साथी सहयोग →' : 'Next: Support (Sikau Sathi) →'}
                 </button>
@@ -504,7 +504,7 @@ export default function ParetoPanel({
           </div>
 
           {statusMsg && (
-            <p role="status" className="text-xs sm:text-sm text-[#006E64] dark:text-[#2AB3A6] font-medium">
+            <p role="status" className="text-xs sm:text-sm text-[#6941D9] dark:text-[#22D3EE] font-medium">
               {statusMsg}
             </p>
           )}
@@ -517,10 +517,10 @@ export default function ParetoPanel({
               return (
                 <div
                   key={enrolId}
-                  className="rounded-lg border border-slate-200 dark:border-slate-700 p-3 bg-slate-50 dark:bg-[#183044] space-y-2"
+                  className="rounded-lg border border-[#E0E5F6] dark:border-[#252E63] p-3 bg-[#F4F6FD] dark:bg-[#18204D] space-y-2"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-[#122F46] dark:text-white">
+                    <span className="text-sm font-semibold text-[#161736] dark:text-white">
                       {student?.fullName || student?.localAlias || enrolId}
                     </span>
                     <span className="px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-amber-200 text-xs font-bold">
@@ -536,7 +536,7 @@ export default function ParetoPanel({
                         [enrolId]: { ...current, causeCode: e.target.value },
                       }))
                     }
-                    className="w-full min-h-[44px] rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0B1620] px-2.5 text-xs sm:text-sm"
+                    className="w-full min-h-[44px] rounded-lg border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] px-2.5 text-xs sm:text-sm"
                   >
                     <option value="">{isNe ? '— कारण छान्नुहोस् (अपुष्ट) —' : '— Select confirmed cause (unconfirmed) —'}</option>
                     {CAUSE_CATALOG.map((c) => (

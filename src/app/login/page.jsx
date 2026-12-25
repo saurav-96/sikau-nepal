@@ -9,7 +9,7 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-[#F7F8FA] dark:bg-[#0B1620] text-slate-600 dark:text-slate-300">
+        <div className="min-h-screen flex items-center justify-center bg-[#F4F6FD] dark:bg-[#080B27] text-[#59627A] dark:text-[#B8C1E0]">
           Loading sign-in portal...
         </div>
       }

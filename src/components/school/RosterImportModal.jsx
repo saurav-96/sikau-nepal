@@ -162,11 +162,11 @@ export default function RosterImportModal({
       aria-labelledby="csv-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-3 sm:p-6 overflow-y-auto"
     >
-      <div className="w-full max-w-3xl rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] shadow-xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+      <div className="w-full max-w-3xl rounded-2xl border border-[#E0E5F6] dark:border-[#252E63] bg-white dark:bg-[#111638] shadow-xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
         {/* Header */}
-        <div className="px-5 py-4 bg-[#122F46] text-white flex items-center justify-between gap-3">
+        <div className="px-5 py-4 bg-[#0D1235] text-white flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <FileSpreadsheet className="w-5 h-5 text-[#FFB460]" aria-hidden="true" />
+            <FileSpreadsheet className="w-5 h-5 text-[#FBBF24]" aria-hidden="true" />
             <h2 id="csv-modal-title" className="font-extrabold text-base sm:text-lg">
               {isNe ? 'विद्यार्थी सूची CSV आयात' : 'Roster CSV Import'}
             </h2>
@@ -193,9 +193,9 @@ export default function RosterImportModal({
             <button
               type="button"
               onClick={handleDownloadSample}
-              className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0F2130] text-xs sm:text-sm font-bold cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 rounded-xl border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] text-xs sm:text-sm font-bold cursor-pointer"
             >
-              <Download className="w-4 h-4 text-[#006E64] dark:text-[#2AB3A6]" aria-hidden="true" />
+              <Download className="w-4 h-4 text-[#6941D9] dark:text-[#22D3EE]" aria-hidden="true" />
               <span>{isNe ? 'नमुना CSV डाउनलोड' : 'Download Sample CSV'}</span>
             </button>
 
@@ -207,12 +207,12 @@ export default function RosterImportModal({
                 setError('');
                 setSuccessMsg('');
               }}
-              className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 rounded-xl bg-teal-50 dark:bg-teal-950/50 text-[#006E64] dark:text-[#2AB3A6] border border-teal-200 dark:border-teal-800 text-xs sm:text-sm font-bold cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 rounded-xl bg-[#6941D9]/10 dark:bg-[#8B5CF6]/20 text-[#6941D9] dark:text-[#22D3EE] border border-[#6941D9]/25 dark:border-[#8B5CF6]/40 text-xs sm:text-sm font-bold cursor-pointer"
             >
               <span>{isNe ? 'नमुना CSV भर्नुहोस्' : 'Load Sample CSV'}</span>
             </button>
 
-            <label className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 rounded-xl bg-[#122F46] text-white text-xs sm:text-sm font-bold cursor-pointer">
+            <label className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 rounded-xl bg-[#0D1235] text-white text-xs sm:text-sm font-bold cursor-pointer">
               <Upload className="w-4 h-4" aria-hidden="true" />
               <span>{isNe ? 'CSV फाइल छान्नुहोस्' : 'Upload .csv file'}</span>
               <input type="file" accept=".csv,text/csv" onChange={handleFileUpload} className="sr-only" />
@@ -228,7 +228,7 @@ export default function RosterImportModal({
                 id="csv-default-class"
                 value={defaultClassId}
                 onChange={(e) => setDefaultClassId(e.target.value)}
-                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0F2130] text-sm"
+                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] text-sm"
               >
                 {activeClasses.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -252,7 +252,7 @@ export default function RosterImportModal({
                 setPreview(null);
               }}
               placeholder={SAMPLE_ROSTER_CSV}
-              className="w-full p-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0F2130] font-mono text-xs"
+              className="w-full p-3 rounded-xl border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] font-mono text-xs"
             />
           </div>
 
@@ -261,7 +261,7 @@ export default function RosterImportModal({
 
           {/* Preview Results */}
           {preview && (
-            <div className="space-y-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0F2130] p-4">
+            <div className="space-y-3 rounded-xl border border-[#E0E5F6] dark:border-[#252E63] bg-[#F4F6FD] dark:bg-[#0D1235] p-4">
               <div className="grid grid-cols-3 gap-2 text-center text-xs sm:text-sm">
                 <div className="p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800">
                   <div className="font-extrabold text-emerald-900 dark:text-emerald-200 text-lg">
@@ -331,7 +331,7 @@ export default function RosterImportModal({
                     {preview.validRows.slice(0, 12).map((r, i) => (
                       <span
                         key={i}
-                        className="px-2 py-0.5 rounded bg-white dark:bg-[#122333] border border-emerald-300 dark:border-emerald-700 font-semibold"
+                        className="px-2 py-0.5 rounded bg-white dark:bg-[#111638] border border-emerald-300 dark:border-emerald-700 font-semibold"
                       >
                         {r.fullName} {r.rollNumber ? `(#${r.rollNumber})` : ''}
                       </span>
@@ -349,11 +349,11 @@ export default function RosterImportModal({
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3.5 border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0F2130] flex flex-wrap items-center justify-end gap-2">
+        <div className="px-5 py-3.5 border-t border-[#E0E5F6] dark:border-[#252E63] bg-[#F4F6FD] dark:bg-[#0D1235] flex flex-wrap items-center justify-end gap-2">
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[44px] px-4 rounded-xl border border-slate-300 dark:border-slate-600 text-sm font-bold cursor-pointer"
+            className="min-h-[44px] px-4 rounded-xl border border-[#DCE1F7] dark:border-[#252E63] text-sm font-bold cursor-pointer"
           >
             {isNe ? 'बन्द गर्नुहोस्' : 'Close'}
           </button>
@@ -362,7 +362,7 @@ export default function RosterImportModal({
             type="button"
             onClick={handlePreview}
             disabled={loading || !csvText.trim()}
-            className="min-h-[44px] px-4 rounded-xl bg-[#122F46] hover:bg-[#1a3f5c] disabled:opacity-50 text-white text-sm font-bold cursor-pointer"
+            className="min-h-[44px] px-4 rounded-xl bg-[#0D1235] dark:bg-[#18204D] hover:brightness-110 disabled:opacity-50 text-white text-sm font-bold cursor-pointer"
           >
             {loading
               ? isNe
@@ -378,7 +378,7 @@ export default function RosterImportModal({
               type="button"
               onClick={handleCommit}
               disabled={committing}
-              className="min-h-[44px] px-5 rounded-xl bg-[#006E64] hover:bg-[#005850] disabled:opacity-50 text-white text-sm font-bold cursor-pointer"
+              className="min-h-[44px] px-5 rounded-xl bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] hover:brightness-110 disabled:opacity-50 text-white text-sm font-bold cursor-pointer"
             >
               {committing
                 ? isNe

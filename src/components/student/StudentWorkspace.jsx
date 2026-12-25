@@ -33,7 +33,7 @@ function reviewStatusBadge(status, isNe) {
   }
   return {
     label: isNe ? 'जाँच बाँकी (Not checked)' : 'Not checked',
-    cls: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-300 dark:border-slate-600',
+    cls: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-[#DCE1F7] dark:border-[#252E63]',
   };
 }
 
@@ -222,7 +222,7 @@ export default function StudentWorkspace() {
 
         {/* 3 Summary Cards: Strengths, Skills to Practise, Next Task */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <section className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] p-5 space-y-3">
+          <section className="rounded-2xl border border-[#E0E5F6] dark:border-[#252E63] bg-white dark:bg-[#111638] p-5 space-y-3">
             <div className="flex items-center gap-2 text-sm font-bold text-emerald-800 dark:text-emerald-300">
               <Sparkles className="w-4 h-4" aria-hidden="true" />
               <h2>{isNe ? 'तपाईंका सबल पक्षहरू' : 'Strengths'}</h2>
@@ -235,7 +235,7 @@ export default function StudentWorkspace() {
               <ul className="space-y-2 text-sm">
                 {strengths.map((item) => (
                   <li key={item.id} className="p-2.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/60">
-                    <div className="font-bold text-[#122F46] dark:text-white">
+                    <div className="font-bold text-[#161736] dark:text-white">
                       {isNe ? item.skillTitleNe || item.skillTitleEn || item.skillId : item.skillTitleEn || item.skillId}
                     </div>
                     <p className="text-xs text-slate-700 dark:text-slate-200 mt-0.5">
@@ -247,8 +247,8 @@ export default function StudentWorkspace() {
             )}
           </section>
 
-          <section className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] p-5 space-y-3">
-            <div className="flex items-center gap-2 text-sm font-bold text-amber-900 dark:text-[#FFC47A]">
+          <section className="rounded-2xl border border-[#E0E5F6] dark:border-[#252E63] bg-white dark:bg-[#111638] p-5 space-y-3">
+            <div className="flex items-center gap-2 text-sm font-bold text-amber-900 dark:text-[#FBBF24]">
               <BookOpen className="w-4 h-4" aria-hidden="true" />
               <h2>{isNe ? 'अभ्यास गर्नुपर्ने सीपहरू' : 'Skills to practise'}</h2>
             </div>
@@ -263,7 +263,7 @@ export default function StudentWorkspace() {
                   return (
                     <li key={item.id} className="p-2.5 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-800/60">
                       <div className="flex flex-wrap items-center justify-between gap-1.5">
-                        <span className="font-bold text-[#122F46] dark:text-white">
+                        <span className="font-bold text-[#161736] dark:text-white">
                           {isNe ? item.skillTitleNe || item.skillTitleEn || item.skillId : item.skillTitleEn || item.skillId}
                         </span>
                         <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${badge.cls}`}>
@@ -282,8 +282,8 @@ export default function StudentWorkspace() {
             )}
           </section>
 
-          <section className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] p-5 space-y-3">
-            <div className="flex items-center gap-2 text-sm font-bold text-[#006E64] dark:text-[#2AB3A6]">
+          <section className="rounded-2xl border border-[#E0E5F6] dark:border-[#252E63] bg-white dark:bg-[#111638] p-5 space-y-3">
+            <div className="flex items-center gap-2 text-sm font-bold text-[#6941D9] dark:text-[#22D3EE]">
               <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
               <h2>{isNe ? 'अर्को अभ्यास कार्य' : 'Next task'}</h2>
             </div>
@@ -294,12 +294,12 @@ export default function StudentWorkspace() {
             ) : (
               <ul className="space-y-2 text-sm">
                 {nextTasks.map((item) => (
-                  <li key={item.id} className="p-3 rounded-xl bg-teal-50/60 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-800">
-                    <div className="font-bold text-[#122F46] dark:text-white">
+                  <li key={item.id} className="p-3 rounded-xl bg-[#6941D9]/8 dark:bg-[#8B5CF6]/15 border border-[#6941D9]/25 dark:border-[#8B5CF6]/40">
+                    <div className="font-bold text-[#161736] dark:text-white">
                       {isNe ? item.nextStepNe || item.nextStepEn : item.nextStepEn || item.nextStepNe}
                     </div>
                     {item.nextCheckDate && (
-                      <div className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#006E64] dark:text-[#2AB3A6]">
+                      <div className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#6941D9] dark:text-[#22D3EE]">
                         <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>
                           {isNe ? 'अर्को जाँच मिति:' : 'Next check date:'} {item.nextCheckDate}
@@ -314,11 +314,11 @@ export default function StudentWorkspace() {
         </div>
 
         {/* Term-by-Term Subject Marks Table */}
-        <section className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] p-5 space-y-4">
+        <section className="rounded-2xl border border-[#E0E5F6] dark:border-[#252E63] bg-white dark:bg-[#111638] p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <ClipboardList className="w-5 h-5 text-[#006E64] dark:text-[#2AB3A6]" aria-hidden="true" />
-              <h2 className="text-lg font-extrabold text-[#122F46] dark:text-white">
+              <ClipboardList className="w-5 h-5 text-[#6941D9] dark:text-[#22D3EE]" aria-hidden="true" />
+              <h2 className="text-lg font-extrabold text-[#161736] dark:text-white">
                 {isNe ? 'त्रैमासिक विषयगत अङ्क अभिलेख' : 'Term-by-Term Subject Marks'}
               </h2>
             </div>
@@ -338,7 +338,7 @@ export default function StudentWorkspace() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
+                  <tr className="border-b border-[#E0E5F6] dark:border-[#252E63] text-slate-600 dark:text-slate-300">
                     <th className="py-2.5 pr-3 font-semibold">{isNe ? 'शैक्षिक वर्ष / त्रैमासिक' : 'Year / Term'}</th>
                     <th className="py-2.5 px-3 font-semibold">{isNe ? 'विषय' : 'Subject'}</th>
                     <th className="py-2.5 px-3 font-semibold">{isNe ? 'अङ्क' : 'Marks'}</th>
@@ -346,7 +346,7 @@ export default function StudentWorkspace() {
                     <th className="py-2.5 pl-3 font-semibold">{isNe ? 'प्रमाणीकरण' : 'Verification'}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-[#E0E5F6] dark:divide-[#252E63]">
                   {termResults.map((tr) => {
                     const marks = tr.marksObtained ?? tr.marks ?? 0;
                     const max = tr.maxMarks ?? tr.max_marks ?? 100;
@@ -355,7 +355,7 @@ export default function StudentWorkspace() {
                     return (
                       <tr key={tr.id}>
                         <td className="py-2.5 pr-3">
-                          <div className="font-semibold text-[#122F46] dark:text-white">{tr.termName || tr.term_name}</div>
+                          <div className="font-semibold text-[#161736] dark:text-white">{tr.termName || tr.term_name}</div>
                           <div className="text-xs text-slate-500 dark:text-slate-400">{tr.academicYear || tr.academic_year}</div>
                         </td>
                         <td className="py-2.5 px-3 font-medium">{tr.subjectName || tr.subject_name}</td>
@@ -367,7 +367,7 @@ export default function StudentWorkspace() {
                             className={`inline-block px-2 py-0.5 rounded-full text-xs font-bold border ${
                               isClassroom
                                 ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 border-amber-300 dark:border-amber-700'
-                                : 'bg-slate-100 dark:bg-slate-800 text-[#122F46] dark:text-slate-200 border-slate-300 dark:border-slate-600'
+                                : 'bg-slate-100 dark:bg-slate-800 text-[#161736] dark:text-slate-200 border-[#DCE1F7] dark:border-[#252E63]'
                             }`}
                           >
                             {isClassroom
@@ -400,8 +400,8 @@ export default function StudentWorkspace() {
         </section>
 
         {/* Teacher-Approved Activity & Review History */}
-        <section className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] p-5 space-y-4">
-          <h2 className="text-lg font-extrabold text-[#122F46] dark:text-white">
+        <section className="rounded-2xl border border-[#E0E5F6] dark:border-[#252E63] bg-white dark:bg-[#111638] p-5 space-y-4">
+          <h2 className="text-lg font-extrabold text-[#161736] dark:text-white">
             {isNe ? 'शिक्षक-समीक्षित गतिविधि इतिहास' : 'Teacher-Approved Review History'}
           </h2>
           {skillReviews.length === 0 ? (
@@ -416,10 +416,10 @@ export default function StudentWorkspace() {
                 return (
                   <article
                     key={sr.id}
-                    className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#183044] p-4 space-y-2"
+                    className="rounded-xl border border-[#E0E5F6] dark:border-[#252E63] bg-[#F4F6FD] dark:bg-[#18204D] p-4 space-y-2"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="font-bold text-sm sm:text-base text-[#122F46] dark:text-white">
+                      <div className="font-bold text-sm sm:text-base text-[#161736] dark:text-white">
                         {isNe ? sr.skillTitleNe || sr.skillTitleEn || sr.skillId : sr.skillTitleEn || sr.skillId}
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
@@ -438,7 +438,7 @@ export default function StudentWorkspace() {
                       </p>
                     )}
                     {(sr.nextStepEn || sr.nextStepNe) && (
-                      <p className="text-xs sm:text-sm text-[#006E64] dark:text-[#2AB3A6] font-semibold">
+                      <p className="text-xs sm:text-sm text-[#6941D9] dark:text-[#22D3EE] font-semibold">
                         {isNe ? 'अर्को चरण:' : 'Next step:'}{' '}
                         {isNe ? sr.nextStepNe || sr.nextStepEn : sr.nextStepEn || sr.nextStepNe}
                       </p>
@@ -451,10 +451,10 @@ export default function StudentWorkspace() {
         </section>
 
         {/* Correction Request Form & Live Status List */}
-        <section className="no-print rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] p-5 space-y-4">
+        <section className="no-print rounded-2xl border border-[#E0E5F6] dark:border-[#252E63] bg-white dark:bg-[#111638] p-5 space-y-4">
           <div className="flex items-center gap-2">
-            <MessageSquarePlus className="w-5 h-5 text-[#006E64] dark:text-[#2AB3A6]" aria-hidden="true" />
-            <h2 className="text-lg font-extrabold text-[#122F46] dark:text-white">
+            <MessageSquarePlus className="w-5 h-5 text-[#6941D9] dark:text-[#22D3EE]" aria-hidden="true" />
+            <h2 className="text-lg font-extrabold text-[#161736] dark:text-white">
               {isNe ? 'विवरण सच्याउने अनुरोध' : 'Request a Record Correction'}
             </h2>
           </div>
@@ -475,7 +475,7 @@ export default function StudentWorkspace() {
                 id="corr-field"
                 value={fieldName}
                 onChange={(e) => setFieldName(e.target.value)}
-                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0F2130] text-sm"
+                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] text-sm"
               >
                 <option value="term_result">{isNe ? 'त्रैमासिक अङ्क' : 'Term result'}</option>
                 <option value="skill_review">{isNe ? 'सीप समीक्षा' : 'Skill review'}</option>
@@ -494,7 +494,7 @@ export default function StudentWorkspace() {
                 value={details}
                 onChange={(e) => setDetails(e.target.value)}
                 placeholder={isNe ? 'उदा: पहिलो त्रैमासिक गणित अङ्क जाँच गरिदिनुहोस्' : 'e.g. Please recheck Term 1 Mathematics mark'}
-                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0F2130] text-sm"
+                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] text-sm"
               />
             </div>
             <div className="sm:col-span-2">
@@ -517,18 +517,18 @@ export default function StudentWorkspace() {
                 {corrections.map((c) => (
                   <li
                     key={c.id}
-                    className="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#183044] flex flex-wrap items-start justify-between gap-2 text-xs sm:text-sm"
+                    className="p-3 rounded-xl border border-[#E0E5F6] dark:border-[#252E63] bg-[#F4F6FD] dark:bg-[#18204D] flex flex-wrap items-start justify-between gap-2 text-xs sm:text-sm"
                   >
                     <div>
-                      <span className="font-bold text-[#122F46] dark:text-white">{c.targetType || c.fieldName || c.field_name}:</span>{' '}
+                      <span className="font-bold text-[#161736] dark:text-white">{c.targetType || c.fieldName || c.field_name}:</span>{' '}
                       <span>{c.description || c.details}</span>
                       {(c.resolutionNote || c.resolution_note) && (
-                        <div className="text-xs text-[#006E64] dark:text-[#2AB3A6] mt-1">
+                        <div className="text-xs text-[#6941D9] dark:text-[#22D3EE] mt-1">
                           {isNe ? 'विद्यालयको जवाफ:' : 'School response:'} {c.resolutionNote || c.resolution_note}
                         </div>
                       )}
                     </div>
-                    <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white dark:bg-[#122333] border border-slate-300 dark:border-slate-600 uppercase">
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white dark:bg-[#111638] border border-[#DCE1F7] dark:border-[#252E63] uppercase">
                       {c.status || 'open'}
                     </span>
                   </li>

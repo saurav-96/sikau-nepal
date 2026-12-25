@@ -200,7 +200,7 @@ export default function PrintablePassport({ learnerId }) {
         const qrUrl = await QRCode.toDataURL(safeUrl, {
           width: 200,
           margin: 2,
-          color: { dark: '#122F46', light: '#FFFFFF' },
+          color: { dark: '#161736', light: '#FFFFFF' },
           errorCorrectionLevel: 'M',
         });
 
@@ -237,7 +237,7 @@ export default function PrintablePassport({ learnerId }) {
     user?.role === 'school' ? '/school' : user?.role === 'teacher' ? '/teacher' : user?.role === 'student' ? '/student' : '/login';
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F8FA] dark:bg-[#0B1620] text-slate-900 dark:text-slate-100">
+    <div className="min-h-screen flex flex-col bg-[#F4F6FD] dark:bg-[#0D1235] text-slate-900 dark:text-slate-100">
       <AppHeader />
 
       <main id="main-content" className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
@@ -245,7 +245,7 @@ export default function PrintablePassport({ learnerId }) {
         <div className="no-print flex flex-wrap items-center justify-between gap-3">
           <Link
             href={backHref}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#122333] text-sm font-bold text-[#122F46] dark:text-white no-underline"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#111638] text-sm font-bold text-[#161736] dark:text-white no-underline"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             <span>{isNe ? 'कार्यक्षेत्रमा फर्कनुहोस्' : 'Back to workspace'}</span>
@@ -255,7 +255,7 @@ export default function PrintablePassport({ learnerId }) {
             type="button"
             disabled={!record}
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-xl bg-[#006E64] hover:bg-[#005850] disabled:opacity-50 text-white text-sm font-bold cursor-pointer"
+            className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-xl bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] hover:brightness-110 disabled:opacity-50 text-white text-sm font-bold cursor-pointer"
           >
             <Printer className="w-4 h-4" aria-hidden="true" />
             <span>{isNe ? 'पासपोर्ट र स्थानान्तरण फारम छाप्नुहोस्' : 'Print Passport & Transfer Form'}</span>
@@ -274,7 +274,7 @@ export default function PrintablePassport({ learnerId }) {
             action={
               <Link
                 href="/login"
-                className="inline-flex items-center min-h-[40px] px-4 rounded-xl bg-[#006E64] text-white text-sm font-bold no-underline"
+                className="inline-flex items-center min-h-[40px] px-4 rounded-xl bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] text-white text-sm font-bold no-underline"
               >
                 {isNe ? 'साइन इन' : 'Sign in'}
               </Link>
@@ -296,20 +296,20 @@ export default function PrintablePassport({ learnerId }) {
             {/* 1. PRINTABLE STUDENT ID CARD MOCK-UP */}
             <section
               aria-label={isNe ? 'छाप्न मिल्ने विद्यार्थी परिचयपत्र नमुना' : 'Printable Student ID Card Mock-Up'}
-              className="rounded-2xl border-2 border-[#122F46] bg-white text-slate-900 overflow-hidden shadow-sm max-w-xl mx-auto"
+              className="rounded-2xl border-2 border-[#6941D9] bg-white text-slate-900 overflow-hidden shadow-sm max-w-xl mx-auto"
             >
-              <div className="bg-[#122F46] text-white px-5 py-3.5 flex items-center justify-between gap-2">
+              <div className="bg-[#0D1235] text-white px-5 py-3.5 flex items-center justify-between gap-2">
                 <div>
                   <div className="font-extrabold text-base tracking-tight">
                     Sikau Nepal · सिकाऔँ नेपाल
                   </div>
-                  <div className="text-[11px] font-bold text-[#FFB460]">
+                  <div className="text-[11px] font-bold text-[#FBBF24]">
                     {isNe
                       ? 'प्रस्तावित सिकाइ पासपोर्ट — आधिकारिक NEB कागजात होइन'
                       : 'Proposed Learning Passport — Not an Official NEB Document'}
                   </div>
                 </div>
-                <ShieldCheck className="w-6 h-6 text-[#FFB460] shrink-0" aria-hidden="true" />
+                <ShieldCheck className="w-6 h-6 text-[#FBBF24] shrink-0" aria-hidden="true" />
               </div>
 
               <div className="p-5 grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
@@ -318,7 +318,7 @@ export default function PrintablePassport({ learnerId }) {
                     <div className="text-[11px] font-bold uppercase text-slate-500">
                       {isNe ? 'विद्यार्थीको नाम' : 'Learner Name'}
                     </div>
-                    <div className="text-lg font-extrabold text-[#122F46]">
+                    <div className="text-lg font-extrabold text-[#161736]">
                       {record.learner?.fullName}
                     </div>
                   </div>
@@ -327,7 +327,7 @@ export default function PrintablePassport({ learnerId }) {
                       <div className="text-[11px] font-bold uppercase text-slate-500">
                         {isNe ? 'स्थायी सन्दर्भ' : 'Persistent Ref'}
                       </div>
-                      <div className="font-mono font-bold text-xs text-[#006E64]">
+                      <div className="font-mono font-bold text-xs text-[#6941D9]">
                         {record.learner?.learnerRef}
                       </div>
                     </div>
@@ -373,9 +373,9 @@ export default function PrintablePassport({ learnerId }) {
             </section>
 
             {/* 2. ACCESSIBLE PRINTABLE ACADEMIC & SKILL SUMMARY */}
-            <section className="rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#122333] p-5 sm:p-6 space-y-5">
-              <div className="border-b border-slate-200 dark:border-slate-700 pb-3">
-                <h1 className="text-xl font-extrabold text-[#122F46] dark:text-white">
+            <section className="rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111638] p-5 sm:p-6 space-y-5">
+              <div className="border-b border-[#E0E5F6] dark:border-[#252E63] pb-3">
+                <h1 className="text-xl font-extrabold text-[#161736] dark:text-white">
                   {isNe ? 'सिकाइ प्रगति र त्रैमासिक सारांश' : 'Academic & Teacher-Reviewed Skill Summary'}
                 </h1>
                 <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
@@ -385,7 +385,7 @@ export default function PrintablePassport({ learnerId }) {
               </div>
 
               <div className="space-y-3">
-                <h2 className="text-sm font-extrabold uppercase tracking-wide text-[#006E64] dark:text-[#2AB3A6]">
+                <h2 className="text-sm font-extrabold uppercase tracking-wide text-[#6941D9] dark:text-[#22D3EE]">
                   {isNe ? 'क. शिक्षक-समीक्षित सीप र अर्को अभ्यास चरण (कक्षा अभ्यास)' : 'A. Teacher-Approved Skill Reviews (Classroom Practice)'}
                 </h2>
                 {record.reviews.length === 0 ? (
@@ -396,14 +396,14 @@ export default function PrintablePassport({ learnerId }) {
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs sm:text-sm border-collapse">
                       <thead>
-                        <tr className="border-b border-slate-300 dark:border-slate-600">
+                        <tr className="border-b border-[#DCE1F7] dark:border-[#252E63]">
                           <th className="py-2 pr-3 font-bold">{isNe ? 'सीप' : 'Skill'}</th>
                           <th className="py-2 px-3 font-bold">{isNe ? 'स्थिति' : 'Status'}</th>
                           <th className="py-2 px-3 font-bold">{isNe ? 'प्रमाण / सबल पक्ष' : 'Evidence / Strength'}</th>
                           <th className="py-2 pl-3 font-bold">{isNe ? 'अर्को चरण र मिति' : 'Next Step & Date'}</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
+                      <tbody className="divide-y divide-[#E0E5F6] dark:divide-[#252E63]">
                         {record.reviews.map((r) => (
                           <tr key={r.id || r.skillId}>
                             <td className="py-2 pr-3 font-semibold">
@@ -430,7 +430,7 @@ export default function PrintablePassport({ learnerId }) {
               </div>
 
               <div className="space-y-3 pt-2">
-                <h2 className="text-sm font-extrabold uppercase tracking-wide text-[#122F46] dark:text-slate-200">
+                <h2 className="text-sm font-extrabold uppercase tracking-wide text-[#161736] dark:text-slate-200">
                   {isNe ? 'ख. विद्यालय त्रैमासिक विषयगत नतिजा' : 'B. School Term Subject Results'}
                 </h2>
                 {record.results.length === 0 ? (
@@ -441,14 +441,14 @@ export default function PrintablePassport({ learnerId }) {
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs sm:text-sm border-collapse">
                       <thead>
-                        <tr className="border-b border-slate-300 dark:border-slate-600">
+                        <tr className="border-b border-[#DCE1F7] dark:border-[#252E63]">
                           <th className="py-2 pr-3 font-bold">{isNe ? 'वर्ष / त्रैमासिक' : 'Year / Term'}</th>
                           <th className="py-2 px-3 font-bold">{isNe ? 'विषय' : 'Subject'}</th>
                           <th className="py-2 px-3 font-bold">{isNe ? 'प्राप्ताङ्क' : 'Marks'}</th>
                           <th className="py-2 pl-3 font-bold">{isNe ? 'प्रमाणीकरण' : 'Status'}</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
+                      <tbody className="divide-y divide-[#E0E5F6] dark:divide-[#252E63]">
                         {record.results.map((t) => (
                           <tr key={t.id}>
                             <td className="py-2 pr-3">{t.academicYear} · {t.termName}</td>
@@ -471,11 +471,11 @@ export default function PrintablePassport({ learnerId }) {
             >
               <div className="flex items-start justify-between gap-3 border-b border-slate-300 pb-3">
                 <div>
-                  <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase text-[#006E64]">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase text-[#6941D9]">
                     <FileSignature className="w-4 h-4" aria-hidden="true" />
                     {isNe ? 'अफलाइन कागजी स्थानान्तरण विकल्प' : 'Offline Paper Transfer Fallback'}
                   </div>
-                  <h2 className="text-lg font-extrabold text-[#122F46] mt-0.5">
+                  <h2 className="text-lg font-extrabold text-[#161736] mt-0.5">
                     {isNe
                       ? 'हस्ताक्षरित विद्यालय स्थानान्तरण सिकाइ हस्तान्तरण फारम'
                       : 'Signed-by-Hand Paper Transfer Fallback Template'}
@@ -495,7 +495,7 @@ export default function PrintablePassport({ learnerId }) {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div className="border border-slate-300 rounded-lg p-3 space-y-2">
-                  <div className="font-bold text-[#122F46]">{isNe ? '१. स्रोत विद्यालय विवरण' : '1. Source School Details'}</div>
+                  <div className="font-bold text-[#161736]">{isNe ? '१. स्रोत विद्यालय विवरण' : '1. Source School Details'}</div>
                   <div>{isNe ? 'विद्यालयको नाम:' : 'School Name:'} <strong>{record.schoolName || '________________________'}</strong></div>
                   <div>{isNe ? 'IEMIS / PAN कोड:' : 'IEMIS / PAN Code:'} _______________________</div>
                   <div>{isNe ? 'विद्यार्थी सन्दर्भ:' : 'Learner Ref:'} <strong>{record.learner?.learnerRef}</strong></div>
@@ -503,7 +503,7 @@ export default function PrintablePassport({ learnerId }) {
                 </div>
 
                 <div className="border border-slate-300 rounded-lg p-3 space-y-2">
-                  <div className="font-bold text-[#122F46]">{isNe ? '२. प्राप्त गर्ने विद्यालय विवरण' : '2. Receiving School Details'}</div>
+                  <div className="font-bold text-[#161736]">{isNe ? '२. प्राप्त गर्ने विद्यालय विवरण' : '2. Receiving School Details'}</div>
                   <div>{isNe ? 'नयाँ विद्यालयको नाम:' : 'Receiving School Name:'} ___________________</div>
                   <div>{isNe ? 'IEMIS / PAN कोड:' : 'IEMIS / PAN Code:'} _______________________</div>
                   <div>{isNe ? 'भर्ना कक्षा र मिति:' : 'Enrolled Class & Date:'} ____________________</div>

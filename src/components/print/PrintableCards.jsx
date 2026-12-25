@@ -36,7 +36,7 @@ export default function PrintableCards() {
   }, [cardNumbers]);
 
   return (
-    <div className="min-h-screen bg-[#F7F8FA] dark:bg-[#0B1620] text-[#122F46] dark:text-[#F1F5F9]">
+    <div className="min-h-screen bg-[#F4F6FD] dark:bg-[#0D1235] text-[#161736] dark:text-[#F1F5F9]">
       <div className="no-print">
         <AppHeader activePortal="teacher" />
       </div>
@@ -47,7 +47,7 @@ export default function PrintableCards() {
           <div>
             <Link
               href="/teacher"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#006E64] dark:text-[#2AB3A6] hover:underline mb-1"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#6941D9] dark:text-[#22D3EE] hover:underline mb-1"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               {isNe ? 'शिक्षक कार्यक्षेत्रमा फर्कनुहोस्' : 'Back to Teacher Workspace'}
@@ -67,7 +67,7 @@ export default function PrintableCards() {
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-lg bg-[#006E64] hover:bg-[#005951] text-white text-sm font-semibold shadow-sm"
+            className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-lg bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] hover:brightness-110 text-white text-sm font-semibold shadow-sm"
           >
             <Printer className="h-4 w-4" aria-hidden="true" />
             {isNe ? 'प्रिन्ट / PDF सेभ गर्नुहोस्' : 'Print / Save as PDF'}
@@ -75,7 +75,7 @@ export default function PrintableCards() {
         </div>
 
         {/* Range & Section Controls */}
-        <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] p-4 flex flex-wrap items-end gap-4">
+        <div className="rounded-xl border border-[#E0E5F6] dark:border-[#252E63] bg-white dark:bg-[#111638] p-4 flex flex-wrap items-end gap-4">
           <div className="flex flex-wrap gap-2">
             {[
               { label: '1–12', from: 1, to: 12 },
@@ -91,8 +91,8 @@ export default function PrintableCards() {
                 }}
                 className={`min-h-[40px] px-3 rounded-lg text-xs font-semibold border ${
                   startCard === preset.from && endCard === preset.to
-                    ? 'bg-[#122F46] text-white border-[#122F46]'
-                    : 'border-slate-300 dark:border-slate-600'
+                    ? 'bg-[#0D1235] text-white border-[#6941D9]'
+                    : 'border-[#DCE1F7] dark:border-[#252E63]'
                 }`}
               >
                 {preset.label}
@@ -109,7 +109,7 @@ export default function PrintableCards() {
                 max={40}
                 value={startCard}
                 onChange={(e) => setStartCard(Number(e.target.value) || 1)}
-                className="w-16 min-h-[40px] rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0B1620] px-2 text-center"
+                className="w-16 min-h-[40px] rounded border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] px-2 text-center"
               />
             </label>
             <label className="flex items-center gap-1.5">
@@ -120,7 +120,7 @@ export default function PrintableCards() {
                 max={40}
                 value={endCard}
                 onChange={(e) => setEndCard(Number(e.target.value) || 40)}
-                className="w-16 min-h-[40px] rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0B1620] px-2 text-center"
+                className="w-16 min-h-[40px] rounded border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] px-2 text-center"
               />
             </label>
           </div>
@@ -130,7 +130,7 @@ export default function PrintableCards() {
               type="checkbox"
               checked={includeGuide}
               onChange={(e) => setIncludeGuide(e.target.checked)}
-              className="h-4 w-4 accent-[#006E64]"
+              className="h-4 w-4 accent-[#6941D9]"
             />
             <span>{isNe ? 'शिक्षक गाइड समावेश' : 'Include Teacher Guide'}</span>
           </label>
@@ -140,7 +140,7 @@ export default function PrintableCards() {
               type="checkbox"
               checked={includeObservationSheet}
               onChange={(e) => setIncludeObservationSheet(e.target.checked)}
-              className="h-4 w-4 accent-[#006E64]"
+              className="h-4 w-4 accent-[#6941D9]"
             />
             <span>{isNe ? 'अवलोकन/गणना पाना समावेश' : 'Include Observation Sheet'}</span>
           </label>

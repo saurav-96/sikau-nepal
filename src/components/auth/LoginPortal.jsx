@@ -443,20 +443,24 @@ export default function LoginPortal() {
   );
 
   return (
-    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-[#F7F8FF] dark:bg-[#080B27] text-[#161736] dark:text-white">
-      {/* LEFT BRAND PANEL (Split Screen) */}
+    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-[#F4F6FD] dark:bg-[#080B27] text-[#161736] dark:text-white">
+      {/* LEFT BRAND PANEL (Split Screen — theme-aware light lavender / dark cosmic) */}
       <aside
         aria-label={isNe ? 'सिकाऔँ नेपाल परिचय' : 'Sikau Nepal introduction'}
-        className="lg:col-span-5 relative overflow-hidden bg-[#080B27] text-white p-6 sm:p-10 flex flex-col justify-between gap-8"
-        style={{
-          backgroundImage:
-            'radial-gradient(ellipse at 15% 15%, rgba(147,51,234,0.38) 0%, transparent 45%), radial-gradient(circle at 85% 80%, rgba(37,99,235,0.36) 0%, transparent 48%)',
-        }}
+        className="lg:col-span-5 relative overflow-hidden bg-[#ECEFFE] dark:bg-[#080B27] text-[#161736] dark:text-white border-b lg:border-b-0 lg:border-r border-[#DCE1F7] dark:border-[#252E63] p-6 sm:p-10 flex flex-col justify-between gap-8"
       >
-        <div className="flex items-center justify-between gap-3">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            backgroundImage:
+              'radial-gradient(ellipse at 15% 15%, rgba(147,51,234,0.16) 0%, transparent 48%), radial-gradient(circle at 85% 80%, rgba(37,99,235,0.14) 0%, transparent 50%)',
+          }}
+        />
+        <div className="relative flex items-center justify-between gap-3">
           <Link
             href="/"
-            className="inline-flex items-center gap-2.5 text-white no-underline font-extrabold text-lg tracking-tight"
+            className="inline-flex items-center gap-2.5 text-[#161736] dark:text-white no-underline font-extrabold text-lg tracking-tight"
           >
             <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#9333EA] via-[#4F46E5] to-[#2563EB] flex items-center justify-center shadow-sm">
               <GraduationCap className="w-5 h-5 text-white" aria-hidden="true" />
@@ -466,7 +470,7 @@ export default function LoginPortal() {
 
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#B8C1E0] hover:text-white no-underline"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4B5570] dark:text-[#B8C1E0] hover:text-[#161736] dark:hover:text-white no-underline"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{isNe ? 'गृहपृष्ठ' : 'Home'}</span>
@@ -477,7 +481,7 @@ export default function LoginPortal() {
           <div className="relative w-48 sm:w-64 lg:w-72">
             <div
               aria-hidden="true"
-              className="absolute inset-0 rounded-full bg-radial from-[#8B5CF6]/45 via-[#3B82F6]/20 to-transparent blur-2xl"
+              className="absolute inset-0 rounded-full bg-radial from-[#8B5CF6]/28 dark:from-[#8B5CF6]/45 via-[#3B82F6]/15 to-transparent blur-2xl"
             />
             <img
               src={`${BASE_PATH}/learner.webp`}
@@ -489,12 +493,12 @@ export default function LoginPortal() {
           </div>
 
           <div className="max-w-md space-y-2">
-            <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+            <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#161736] dark:text-white">
               {isNe
                 ? 'हरेक विद्यार्थीको आवाज। हरेक सिकारुलाई साथ।'
                 : 'Every Student Heard. Every Learner Supported.'}
             </h2>
-            <p className="text-xs sm:text-sm text-[#B8C1E0] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#4B5570] dark:text-[#B8C1E0] leading-relaxed">
               {isNe
                 ? 'एकै ठाउँबाट कक्षा बुझाइ जाँच्नुहोस्, साथी सिकाइ जोडी मिलाउनुहोस् र विद्यार्थीको सिकाइ अभिलेख सुरक्षित राख्नुहोस्।'
                 : 'Hear every pupil with printed cards, coordinate peer learning, and maintain private continuous learner records.'}
@@ -502,7 +506,7 @@ export default function LoginPortal() {
           </div>
         </div>
 
-        <div className="text-xs text-[#B8C1E0]/80 text-center lg:text-left">
+        <div className="relative text-xs text-[#59627A] dark:text-[#B8C1E0]/80 text-center lg:text-left">
           {isNe
             ? 'अफलाइन-प्रथम कक्षाकोठा प्रणाली · नेपाल'
             : 'Offline-ready classroom platform · Nepal'}

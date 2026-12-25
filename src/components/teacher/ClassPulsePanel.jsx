@@ -512,8 +512,8 @@ export default function ClassPulsePanel({
   return (
     <section className="space-y-4" aria-label={tr(t, 'teacher.classpulse', 'ClassPulse Check')}>
       {/* Pedagogical safeguard notice */}
-      <div className="rounded-xl border border-[#FFB460]/60 bg-[#FFB460]/15 dark:bg-[#FFB460]/10 p-3.5 text-sm text-[#122F46] dark:text-[#F1F5F9] flex items-start gap-2.5">
-        <ShieldAlert className="h-5 w-5 shrink-0 text-[#B45309] dark:text-[#FFC47A] mt-0.5" aria-hidden="true" />
+      <div className="rounded-xl border border-[#FBBF24]/60 bg-[#FBBF24]/15 dark:bg-[#FBBF24]/10 p-3.5 text-sm text-[#161736] dark:text-[#F1F5F9] flex items-start gap-2.5">
+        <ShieldAlert className="h-5 w-5 shrink-0 text-[#B45309] dark:text-[#FBBF24] mt-0.5" aria-hidden="true" />
         <p>
           <strong>{isNe ? 'शिक्षक निर्णय सिद्धान्त:' : 'Diagnostic Note:'}</strong>{' '}
           {isNe
@@ -523,10 +523,10 @@ export default function ClassPulsePanel({
       </div>
 
       {/* Question selector & Create Question */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] p-4 shadow-sm space-y-3">
+      <div className="rounded-xl border border-[#E0E5F6] dark:border-[#252E63] bg-white dark:bg-[#111638] p-4 shadow-sm space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-base font-semibold text-[#122F46] dark:text-[#F1F5F9]">
+            <h2 className="text-base font-semibold text-[#161736] dark:text-[#F1F5F9]">
               {isNe ? '१. ClassPulse प्रश्न छान्नुहोस्' : '1. Active Check Question'}
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-300">
@@ -538,7 +538,7 @@ export default function ClassPulsePanel({
           <button
             type="button"
             onClick={() => setShowNewQuestion((v) => !v)}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-lg bg-[#006E64] hover:bg-[#005951] text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#FFB460]"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-lg bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] hover:brightness-110 text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#8B5CF6]"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             {isNe ? 'नयाँ प्रश्न' : 'New Question'}
@@ -554,10 +554,10 @@ export default function ClassPulsePanel({
                 key={q.id}
                 type="button"
                 onClick={() => onSelectQuestion?.(q.id)}
-                className={`min-h-[44px] px-3 py-2 rounded-lg text-left text-xs sm:text-sm border transition focus:outline-none focus:ring-2 focus:ring-[#FFB460] ${
+                className={`min-h-[44px] px-3 py-2 rounded-lg text-left text-xs sm:text-sm border transition focus:outline-none focus:ring-2 focus:ring-[#8B5CF6] ${
                   isSelected
-                    ? 'border-[#006E64] bg-[#006E64]/10 dark:bg-[#2AB3A6]/20 text-[#122F46] dark:text-white font-semibold'
-                    : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#183044] text-slate-700 dark:text-slate-200 hover:border-[#006E64]/50'
+                    ? 'border-[#6941D9] bg-[#6941D9]/10 dark:bg-[#8B5CF6]/20 text-[#161736] dark:text-white font-semibold'
+                    : 'border-[#E0E5F6] dark:border-[#252E63] bg-[#F4F6FD] dark:bg-[#18204D] text-slate-700 dark:text-slate-200 hover:border-[#6941D9]/50'
                 }`}
               >
                 <span className="inline-block mr-1.5 px-1.5 py-0.5 rounded text-[10px] uppercase tracking-wide bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-100">
@@ -594,7 +594,7 @@ export default function ClassPulsePanel({
         {showNewQuestion && (
           <form
             onSubmit={handleCreateQuestionSubmit}
-            className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-700 grid grid-cols-1 sm:grid-cols-2 gap-3"
+            className="mt-3 pt-3 border-t border-[#E0E5F6] dark:border-[#252E63] grid grid-cols-1 sm:grid-cols-2 gap-3"
           >
             <div>
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-200 mb-1">
@@ -603,7 +603,7 @@ export default function ClassPulsePanel({
               <select
                 value={newQuestion.questionType}
                 onChange={(e) => setNewQuestion({ ...newQuestion, questionType: e.target.value })}
-                className="w-full min-h-[44px] rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0B1620] px-3 text-sm"
+                className="w-full min-h-[44px] rounded-lg border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] px-3 text-sm"
               >
                 <option value="knowledge_check">{isNe ? 'ज्ञान जाँच (Knowledge Check)' : 'Knowledge Check (with Answer Key)'}</option>
                 <option value="confidence_poll">{isNe ? 'आत्मविश्वास सर्वेक्षण (Confidence Poll)' : 'Confidence Poll (stored separately)'}</option>
@@ -618,7 +618,7 @@ export default function ClassPulsePanel({
               <select
                 value={newQuestion.skillId}
                 onChange={(e) => setNewQuestion({ ...newQuestion, skillId: e.target.value })}
-                className="w-full min-h-[44px] rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0B1620] px-3 text-sm"
+                className="w-full min-h-[44px] rounded-lg border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] px-3 text-sm"
               >
                 {skills.map((sk) => (
                   <option key={sk.id} value={sk.id}>
@@ -637,7 +637,7 @@ export default function ClassPulsePanel({
                 placeholder="e.g. What is 1/2 + 1/4?"
                 value={newQuestion.promptEn}
                 onChange={(e) => setNewQuestion({ ...newQuestion, promptEn: e.target.value })}
-                className="w-full min-h-[44px] rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0B1620] px-3 text-sm"
+                className="w-full min-h-[44px] rounded-lg border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] px-3 text-sm"
               />
             </div>
             <div>
@@ -649,7 +649,7 @@ export default function ClassPulsePanel({
                 placeholder="जस्तै: १/२ + १/४ कति हुन्छ?"
                 value={newQuestion.promptNe}
                 onChange={(e) => setNewQuestion({ ...newQuestion, promptNe: e.target.value })}
-                className="w-full min-h-[44px] rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0B1620] px-3 text-sm"
+                className="w-full min-h-[44px] rounded-lg border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] px-3 text-sm"
               />
             </div>
             {CHOICES.map((letter) => (
@@ -662,7 +662,7 @@ export default function ClassPulsePanel({
                   value={newQuestion[`opt${letter}`]}
                   onChange={(e) => setNewQuestion({ ...newQuestion, [`opt${letter}`]: e.target.value })}
                   placeholder={letter === 'A' ? 'e.g. 2/4' : letter === 'B' ? 'e.g. 2/6' : letter === 'C' ? 'e.g. 3/4' : 'e.g. 1/6'}
-                  className="w-full min-h-[44px] rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0B1620] px-3 text-sm"
+                  className="w-full min-h-[44px] rounded-lg border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] px-3 text-sm"
                 />
               </div>
             ))}
@@ -674,7 +674,7 @@ export default function ClassPulsePanel({
                 <select
                   value={newQuestion.answerKey}
                   onChange={(e) => setNewQuestion({ ...newQuestion, answerKey: e.target.value })}
-                  className="w-full min-h-[44px] rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0B1620] px-3 text-sm"
+                  className="w-full min-h-[44px] rounded-lg border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] px-3 text-sm"
                 >
                   {CHOICES.map((c) => (
                     <option key={c} value={c}>
@@ -688,14 +688,14 @@ export default function ClassPulsePanel({
               <button
                 type="button"
                 onClick={() => setShowNewQuestion(false)}
-                className="min-h-[44px] px-4 rounded-lg border border-slate-300 dark:border-slate-600 text-sm"
+                className="min-h-[44px] px-4 rounded-lg border border-[#DCE1F7] dark:border-[#252E63] text-sm"
               >
                 {isNe ? 'रद्द गर्नुहोस्' : 'Cancel'}
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="min-h-[44px] px-4 rounded-lg bg-[#006E64] text-white text-sm font-medium hover:bg-[#005951] disabled:opacity-50"
+                className="min-h-[44px] px-4 rounded-lg bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] text-white text-sm font-medium hover:bg-[#5832C4] disabled:opacity-50"
               >
                 {isNe ? 'प्रश्न सुरक्षित गर्नुहोस्' : 'Save Question'}
               </button>
@@ -705,22 +705,22 @@ export default function ClassPulsePanel({
 
         {/* Active question details */}
         {activeQuestion && (
-          <div className="rounded-lg bg-slate-50 dark:bg-[#183044] p-3 space-y-2">
+          <div className="rounded-lg bg-[#F4F6FD] dark:bg-[#18204D] p-3 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="font-semibold text-[#122F46] dark:text-white text-sm sm:text-base">
+              <p className="font-semibold text-[#161736] dark:text-white text-sm sm:text-base">
                 {isNe
                   ? activeQuestion.promptNe || activeQuestion.prompt_ne || activeQuestion.promptEn || activeQuestion.prompt_en
                   : activeQuestion.promptEn || activeQuestion.prompt_en}
               </p>
               <div className="flex flex-wrap gap-2 text-xs">
-                <span className="px-2 py-1 rounded-full bg-[#006E64]/15 text-[#006E64] dark:text-[#2AB3A6] font-medium">
+                <span className="px-2 py-1 rounded-full bg-[#6941D9]/12 dark:bg-[#8B5CF6]/20 text-[#6941D9] dark:text-[#22D3EE] font-medium">
                   {answeredCount}/{students.length} {isNe ? 'उत्तर दिएका' : 'answered'}
                 </span>
                 <span className="px-2 py-1 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">
                   {missingCount} {isNe ? 'छुटेका/अनुपस्थित' : 'missing'}
                 </span>
                 {(activeQuestion.answerKey || activeQuestion.answer_key) && (
-                  <span className="px-2 py-1 rounded-full bg-[#FFB460]/30 text-[#122F46] dark:text-[#FFC47A] font-medium">
+                  <span className="px-2 py-1 rounded-full bg-[#FBBF24]/30 text-[#161736] dark:text-[#FBBF24] font-medium">
                     {isNe ? 'सही:' : 'Key:'} {activeQuestion.answerKey || activeQuestion.answer_key}
                   </span>
                 )}
@@ -736,8 +736,8 @@ export default function ClassPulsePanel({
                       key={letter}
                       className={`rounded-md p-2 border ${
                         isKey
-                          ? 'border-[#006E64] bg-[#006E64]/10 dark:bg-[#2AB3A6]/15 font-semibold'
-                          : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333]'
+                          ? 'border-[#6941D9] bg-[#6941D9]/10 dark:bg-[#8B5CF6]/20 font-semibold'
+                          : 'border-[#E0E5F6] dark:border-[#252E63] bg-white dark:bg-[#111638]'
                       }`}
                     >
                       <span className="font-bold mr-1">{letter}.</span>
@@ -752,7 +752,7 @@ export default function ClassPulsePanel({
       </div>
 
       {/* Mode tabs: Real Camera | Manual Entry | Demo Card Simulation | Paper Tally */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] p-4 shadow-sm space-y-4">
+      <div className="rounded-xl border border-[#E0E5F6] dark:border-[#252E63] bg-white dark:bg-[#111638] p-4 shadow-sm space-y-4">
         <div
           className="grid grid-cols-1 sm:grid-cols-3 gap-2"
           role="tablist"
@@ -775,10 +775,10 @@ export default function ClassPulsePanel({
                   if (tab.id !== 'camera') stopCamera();
                   setInputMode(tab.id);
                 }}
-                className={`min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border transition focus:outline-none focus:ring-2 focus:ring-[#FFB460] ${
+                className={`min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border transition focus:outline-none focus:ring-2 focus:ring-[#8B5CF6] ${
                   active
-                    ? 'bg-[#122F46] text-white border-[#122F46] dark:bg-[#2AB3A6] dark:text-[#0B1620] dark:border-[#2AB3A6]'
-                    : 'bg-slate-50 dark:bg-[#183044] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-[#006E64]'
+                    ? 'bg-[#0D1235] text-white border-[#6941D9] dark:bg-[#8B5CF6] dark:text-white dark:border-[#8B5CF6]'
+                    : 'bg-[#F4F6FD] dark:bg-[#18204D] text-slate-700 dark:text-slate-200 border-[#E0E5F6] dark:border-[#252E63] hover:border-[#6941D9]'
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -791,7 +791,7 @@ export default function ClassPulsePanel({
         {feedbackMsg && (
           <div
             role="status"
-            className="rounded-lg bg-[#006E64]/10 dark:bg-[#2AB3A6]/15 border border-[#006E64]/30 px-3 py-2 text-xs sm:text-sm text-[#006E64] dark:text-[#2AB3A6] flex items-center justify-between gap-2"
+            className="rounded-lg bg-[#6941D9]/10 dark:bg-[#8B5CF6]/20 border border-[#6941D9]/30 px-3 py-2 text-xs sm:text-sm text-[#6941D9] dark:text-[#22D3EE] flex items-center justify-between gap-2"
           >
             <span>{feedbackMsg}</span>
             <button
@@ -819,7 +819,7 @@ export default function ClassPulsePanel({
                     type="button"
                     onClick={startCamera}
                     disabled={cameraState === 'requesting'}
-                    className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-lg bg-[#006E64] hover:bg-[#005951] text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#FFB460]"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-lg bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] hover:brightness-110 text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#8B5CF6]"
                   >
                     <Camera className="h-4 w-4" aria-hidden="true" />
                     {cameraState === 'requesting'
@@ -843,7 +843,7 @@ export default function ClassPulsePanel({
                     <button
                       type="button"
                       onClick={startCamera}
-                      className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-lg border border-slate-300 dark:border-slate-600 text-sm"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-lg border border-[#DCE1F7] dark:border-[#252E63] text-sm"
                     >
                       <RefreshCw className="h-4 w-4" aria-hidden="true" />
                       {isNe ? 'पुनः सुरु' : 'Restart'}
@@ -856,8 +856,8 @@ export default function ClassPulsePanel({
                   aria-pressed={mirrored}
                   className={`inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-lg border text-sm ${
                     mirrored
-                      ? 'border-[#006E64] bg-[#006E64]/10 text-[#006E64] dark:text-[#2AB3A6]'
-                      : 'border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200'
+                      ? 'border-[#6941D9] bg-[#6941D9]/10 text-[#6941D9] dark:text-[#22D3EE]'
+                      : 'border-[#DCE1F7] dark:border-[#252E63] text-slate-700 dark:text-slate-200'
                   }`}
                 >
                   <FlipHorizontal2 className="h-4 w-4" aria-hidden="true" />
@@ -876,7 +876,7 @@ export default function ClassPulsePanel({
                   <button
                     type="button"
                     onClick={() => setInputMode('manual')}
-                    className="min-h-[40px] px-3 rounded-md bg-[#122F46] text-white text-xs font-medium"
+                    className="min-h-[40px] px-3 rounded-md bg-[#0D1235] text-white text-xs font-medium"
                   >
                     {isNe ? 'म्यानुअल प्रवेशमा जानुहोस्' : 'Switch to Manual Entry'}
                   </button>
@@ -884,7 +884,7 @@ export default function ClassPulsePanel({
                     <button
                       type="button"
                       onClick={onOpenStandalone}
-                      className="min-h-[40px] px-3 rounded-md border border-[#122F46] dark:border-slate-400 text-xs font-medium"
+                      className="min-h-[40px] px-3 rounded-md border border-[#6941D9] dark:border-slate-400 text-xs font-medium"
                     >
                       {isNe ? 'Standalone एपमा खोल्नुहोस्' : 'Open in Standalone App'}
                     </button>
@@ -905,7 +905,7 @@ export default function ClassPulsePanel({
               <canvas ref={canvasRef} className="hidden" aria-hidden="true" />
               {cameraState !== 'live' && (
                 <div className="text-center p-6 text-slate-200 space-y-2">
-                  <Camera className="h-10 w-10 mx-auto text-[#FFB460]" aria-hidden="true" />
+                  <Camera className="h-10 w-10 mx-auto text-[#FBBF24]" aria-hidden="true" />
                   <p className="text-sm font-medium">
                     {isNe
                       ? 'प्रिन्ट गरिएका ArUco कार्ड (०१–४०) स्क्यान गर्न क्यामेरा सुरु गर्नुहोस्'
@@ -925,7 +925,7 @@ export default function ClassPulsePanel({
                 {liveDetections.map((det) => (
                   <span
                     key={`${det.markerId}-${det.choice}`}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#006E64]/15 text-[#006E64] dark:text-[#2AB3A6]"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#6941D9]/12 dark:bg-[#8B5CF6]/20 text-[#6941D9] dark:text-[#22D3EE]"
                   >
                     <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                     Card {det.cardNum} ({det.alias}): <strong>{det.choice}</strong>
@@ -966,12 +966,12 @@ export default function ClassPulsePanel({
                   ? 'प्रत्येक विद्यार्थी वा कार्डको उत्तर सिधै चयन गर्नुहोस्।'
                   : 'Tap A, B, C, D, or Missing for each student/card.'}
               </p>
-              <label className="inline-flex items-center gap-2 min-h-[44px] px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#183044] text-xs sm:text-sm cursor-pointer">
+              <label className="inline-flex items-center gap-2 min-h-[44px] px-3 rounded-lg border border-[#E0E5F6] dark:border-[#252E63] bg-[#F4F6FD] dark:bg-[#18204D] text-xs sm:text-sm cursor-pointer">
                 <input
                   type="checkbox"
                   checked={privateMode}
                   onChange={(e) => setPrivateMode(e.target.checked)}
-                  className="h-4 w-4 accent-[#006E64]"
+                  className="h-4 w-4 accent-[#6941D9]"
                 />
                 <span>
                   {isNe ? 'गोप्य उत्तर मोड (Private response)' : 'Private response (no raised card)'}
@@ -987,10 +987,10 @@ export default function ClassPulsePanel({
                 return (
                   <div
                     key={enrolId}
-                    className="rounded-lg border border-slate-200 dark:border-slate-700 p-2.5 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70 dark:bg-[#183044]/60"
+                    className="rounded-lg border border-[#E0E5F6] dark:border-[#252E63] p-2.5 flex flex-wrap items-center justify-between gap-2 bg-[#F4F6FD] dark:bg-[#18204D]/60"
                   >
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-[#122F46] dark:text-white truncate">
+                      <p className="text-sm font-medium text-[#161736] dark:text-white truncate">
                         <span className="text-xs text-slate-500 mr-1.5">
                           #{String(idx + 1).padStart(2, '0')}
                         </span>
@@ -1009,10 +1009,10 @@ export default function ClassPulsePanel({
                           type="button"
                           disabled={saving}
                           onClick={() => handleManualPick(enrolId, c, false)}
-                          className={`min-w-[38px] min-h-[38px] rounded-md text-xs font-bold border transition focus:outline-none focus:ring-2 focus:ring-[#FFB460] ${
+                          className={`min-w-[38px] min-h-[38px] rounded-md text-xs font-bold border transition focus:outline-none focus:ring-2 focus:ring-[#8B5CF6] ${
                             currentChoice === c
-                              ? 'bg-[#006E64] text-white border-[#006E64]'
-                              : 'bg-white dark:bg-[#122333] text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600 hover:border-[#006E64]'
+                              ? 'bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] text-white border-[#6941D9]'
+                              : 'bg-white dark:bg-[#111638] text-slate-700 dark:text-slate-200 border-[#DCE1F7] dark:border-[#252E63] hover:border-[#6941D9]'
                           }`}
                         >
                           {c}
@@ -1025,7 +1025,7 @@ export default function ClassPulsePanel({
                         className={`min-h-[38px] px-2 rounded-md text-xs font-medium border ${
                           currentChoice === 'MISSING'
                             ? 'bg-slate-700 text-white border-slate-700'
-                            : 'bg-white dark:bg-[#122333] text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600'
+                            : 'bg-white dark:bg-[#111638] text-slate-600 dark:text-slate-300 border-[#DCE1F7] dark:border-[#252E63]'
                         }`}
                       >
                         {isNe ? 'छैन' : 'Miss'}
@@ -1060,7 +1060,7 @@ export default function ClassPulsePanel({
                     onChange={(e) =>
                       setPaperTally({ ...paperTally, [k]: Math.max(0, Number(e.target.value) || 0) })
                     }
-                    className="w-full min-h-[44px] rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0B1620] px-3 text-sm font-semibold"
+                    className="w-full min-h-[44px] rounded-lg border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] px-3 text-sm font-semibold"
                   />
                 </div>
               ))}
@@ -1069,7 +1069,7 @@ export default function ClassPulsePanel({
               <button
                 type="submit"
                 disabled={saving}
-                className="min-h-[44px] px-4 rounded-lg bg-[#006E64] hover:bg-[#005951] text-white text-sm font-medium"
+                className="min-h-[44px] px-4 rounded-lg bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] hover:brightness-110 text-white text-sm font-medium"
               >
                 {isNe ? 'सारांश गणना सुरक्षित गर्नुहोस्' : 'Save Summary Tally'}
               </button>
@@ -1079,10 +1079,10 @@ export default function ClassPulsePanel({
       </div>
 
       {/* Response review list with confirmation, override, and revision history */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] p-4 shadow-sm space-y-3">
+      <div className="rounded-xl border border-[#E0E5F6] dark:border-[#252E63] bg-white dark:bg-[#111638] p-4 shadow-sm space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm sm:text-base font-semibold text-[#122F46] dark:text-white">
+            <h3 className="text-sm sm:text-base font-semibold text-[#161736] dark:text-white">
               {isNe ? 'उत्तर समीक्षा र संशोधन इतिहास' : 'Response Review & Revision History'}
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-300">
@@ -1100,7 +1100,7 @@ export default function ClassPulsePanel({
               <button
                 type="button"
                 onClick={onNextStep}
-                className="min-h-[44px] px-4 rounded-lg bg-[#006E64] hover:bg-[#005951] text-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#FFB460]"
+                className="min-h-[44px] px-4 rounded-lg bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] hover:brightness-110 text-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#8B5CF6]"
               >
                 {isNe ? 'अर्को: सिकाइ कठिनाइ पत्ता लगाउनुहोस् →' : 'Next: Find Learning Difficulties →'}
               </button>
@@ -1110,10 +1110,10 @@ export default function ClassPulsePanel({
         {overrideTarget && (
           <form
             onSubmit={handleConfirmOverride}
-            className="rounded-lg border border-[#006E64] bg-[#006E64]/5 dark:bg-[#2AB3A6]/10 p-3 grid grid-cols-1 sm:grid-cols-4 gap-2 items-end"
+            className="rounded-lg border border-[#6941D9] bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB]/5 dark:bg-[#8B5CF6]/10 p-3 grid grid-cols-1 sm:grid-cols-4 gap-2 items-end"
           >
             <div>
-              <p className="text-xs font-semibold text-[#122F46] dark:text-white">
+              <p className="text-xs font-semibold text-[#161736] dark:text-white">
                 {isNe ? 'संशोधन:' : 'Override for:'}{' '}
                 {studentByEnrolment.get(overrideTarget.enrolmentId || overrideTarget.enrolment_id)?.fullName ||
                   overrideTarget.enrolmentId}
@@ -1121,7 +1121,7 @@ export default function ClassPulsePanel({
               <select
                 value={overrideChoice}
                 onChange={(e) => setOverrideChoice(e.target.value)}
-                className="mt-1 w-full min-h-[40px] rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0B1620] px-2 text-sm"
+                className="mt-1 w-full min-h-[40px] rounded border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] px-2 text-sm"
               >
                 {CHOICES.map((c) => (
                   <option key={c} value={c}>
@@ -1140,20 +1140,20 @@ export default function ClassPulsePanel({
                 value={overrideReason}
                 onChange={(e) => setOverrideReason(e.target.value)}
                 placeholder={isNe ? 'जस्तै: कार्ड उल्टो देखिएको थियो' : 'e.g. Card was tilted under glare'}
-                className="w-full min-h-[40px] rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0B1620] px-2.5 text-sm"
+                className="w-full min-h-[40px] rounded border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] px-2.5 text-sm"
               />
             </div>
             <div className="flex gap-2">
               <button
                 type="submit"
-                className="flex-1 min-h-[40px] rounded bg-[#006E64] text-white text-xs font-semibold"
+                className="flex-1 min-h-[40px] rounded bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] text-white text-xs font-semibold"
               >
                 {isNe ? 'पुष्टि' : 'Save'}
               </button>
               <button
                 type="button"
                 onClick={() => setOverrideTarget(null)}
-                className="min-h-[40px] px-2.5 rounded border border-slate-300 dark:border-slate-600 text-xs"
+                className="min-h-[40px] px-2.5 rounded border border-[#DCE1F7] dark:border-[#252E63] text-xs"
               >
                 {isNe ? 'रद्द' : 'Cancel'}
               </button>
@@ -1164,7 +1164,7 @@ export default function ClassPulsePanel({
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs sm:text-sm border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
+              <tr className="border-b border-[#E0E5F6] dark:border-[#252E63] text-slate-600 dark:text-slate-300">
                 <th className="py-2 pr-3">{isNe ? 'विद्यार्थी' : 'Learner'}</th>
                 <th className="py-2 pr-3">{isNe ? 'उत्तर' : 'Choice'}</th>
                 <th className="py-2 pr-3">{isNe ? 'स्रोत' : 'Evidence'}</th>
@@ -1172,7 +1172,7 @@ export default function ClassPulsePanel({
                 <th className="py-2 text-right">{isNe ? 'कार्य' : 'Actions'}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="divide-y divide-[#E0E5F6] dark:divide-[#252E63]">
               {questionResponses.map((r) => {
                 const enrolId = r.enrolmentId || r.enrolment_id;
                 const student = studentByEnrolment.get(enrolId);
@@ -1185,7 +1185,7 @@ export default function ClassPulsePanel({
                   : [];
                 return (
                   <tr key={r.id || enrolId} className="align-top">
-                    <td className="py-2 pr-3 font-medium text-[#122F46] dark:text-white">
+                    <td className="py-2 pr-3 font-medium text-[#161736] dark:text-white">
                       {student?.fullName || student?.localAlias || enrolId}
                     </td>
                     <td className="py-2 pr-3">
@@ -1218,7 +1218,7 @@ export default function ClassPulsePanel({
                         </span>
                       )}
                       {expandedHistoryId === (r.id || enrolId) && (
-                        <div className="mt-1.5 p-2 rounded bg-slate-50 dark:bg-[#0B1620] text-[11px] space-y-1">
+                        <div className="mt-1.5 p-2 rounded bg-[#F4F6FD] dark:bg-[#0D1235] text-[11px] space-y-1">
                           {revisions.length === 0 ? (
                             <p className="text-slate-500">
                               {isNe ? 'अहिलेसम्म संशोधन भएको छैन (संस्करण १)।' : 'No overrides yet (Revision 1).'}
@@ -1240,7 +1240,7 @@ export default function ClassPulsePanel({
                           setOverrideTarget(r);
                           setOverrideChoice(isMissing ? 'MISSING' : r.choice || 'A');
                         }}
-                        className="px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-600 text-xs mr-1.5 hover:border-[#006E64]"
+                        className="px-2.5 py-1.5 rounded border border-[#DCE1F7] dark:border-[#252E63] text-xs mr-1.5 hover:border-[#6941D9]"
                       >
                         {isNe ? 'संशोधन' : 'Override'}
                       </button>
@@ -1249,7 +1249,7 @@ export default function ClassPulsePanel({
                         onClick={() =>
                           setExpandedHistoryId((cur) => (cur === (r.id || enrolId) ? null : r.id || enrolId))
                         }
-                        className="inline-flex items-center gap-1 px-2 py-1.5 rounded border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300"
+                        className="inline-flex items-center gap-1 px-2 py-1.5 rounded border border-[#E0E5F6] dark:border-[#252E63] text-xs text-slate-600 dark:text-slate-300"
                         aria-label={isNe ? 'इतिहास हेर्नुहोस्' : 'View revision history'}
                       >
                         <History className="h-3.5 w-3.5" aria-hidden="true" />

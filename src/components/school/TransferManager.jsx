@@ -234,10 +234,10 @@ export default function TransferManager({ classes = [], onTransferRedeemed }) {
       {loading && <StatusBanner variant="loading" message={isNe ? 'स्थानान्तरण लोड हुँदैछ...' : 'Loading transfers...'} />}
 
       {/* 1. INCOMING SECTION (Receiving School) */}
-      <section className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] p-5 space-y-5">
+      <section className="rounded-2xl border border-[#E0E5F6] dark:border-[#252E63] bg-white dark:bg-[#111638] p-5 space-y-5">
         <div>
-          <h2 className="text-lg font-extrabold text-[#122F46] dark:text-white flex items-center gap-2">
-            <ArrowRightLeft className="w-5 h-5 text-[#006E64] dark:text-[#2AB3A6]" aria-hidden="true" />
+          <h2 className="text-lg font-extrabold text-[#161736] dark:text-white flex items-center gap-2">
+            <ArrowRightLeft className="w-5 h-5 text-[#6941D9] dark:text-[#22D3EE]" aria-hidden="true" />
             <span>{isNe ? 'आउने स्थानान्तरण (नयाँ विद्यार्थी प्राप्त गर्न)' : 'Incoming Transfers (Receiving School)'}</span>
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
@@ -248,8 +248,8 @@ export default function TransferManager({ classes = [], onTransferRedeemed }) {
         </div>
 
         {/* Submit new incoming request */}
-        <form onSubmit={handleCreateRequest} className="rounded-xl bg-slate-50 dark:bg-[#183044] border border-slate-200 dark:border-slate-700 p-4 space-y-3">
-          <h3 className="text-sm font-bold text-[#122F46] dark:text-white">
+        <form onSubmit={handleCreateRequest} className="rounded-xl bg-[#F4F6FD] dark:bg-[#18204D] border border-[#E0E5F6] dark:border-[#252E63] p-4 space-y-3">
+          <h3 className="text-sm font-bold text-[#161736] dark:text-white">
             {isNe ? 'नयाँ स्थानान्तरण अनुरोध पठाउनुहोस्' : 'Submit New Cross-School Transfer Request'}
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -264,7 +264,7 @@ export default function TransferManager({ classes = [], onTransferRedeemed }) {
                 value={rawToken}
                 onChange={(e) => setRawToken(e.target.value)}
                 placeholder="SKN-QR-DEMO-ASHA-2026A"
-                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0F2130] font-mono text-xs sm:text-sm"
+                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] font-mono text-xs sm:text-sm"
               />
             </div>
             <div>
@@ -277,7 +277,7 @@ export default function TransferManager({ classes = [], onTransferRedeemed }) {
                 required
                 value={purpose}
                 onChange={(e) => setPurpose(e.target.value)}
-                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0F2130] text-sm"
+                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] text-sm"
               />
             </div>
             <div>
@@ -290,7 +290,7 @@ export default function TransferManager({ classes = [], onTransferRedeemed }) {
                 required
                 value={authorityNote}
                 onChange={(e) => setAuthorityNote(e.target.value)}
-                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0F2130] text-sm"
+                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] text-sm"
               />
             </div>
           </div>
@@ -315,7 +315,7 @@ export default function TransferManager({ classes = [], onTransferRedeemed }) {
             <button
               type="submit"
               disabled={submittingReq}
-              className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl bg-[#006E64] hover:bg-[#005850] text-white text-sm font-bold cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] hover:brightness-110 text-white text-sm font-bold cursor-pointer"
             >
               <Send className="w-4 h-4" aria-hidden="true" />
               <span>{submittingReq ? (isNe ? 'पठाउँदै...' : 'Sending...') : isNe ? 'अनुरोध पठाउनुहोस्' : 'Request transfer'}</span>
@@ -334,11 +334,11 @@ export default function TransferManager({ classes = [], onTransferRedeemed }) {
             {incoming.map((tr) => (
               <div
                 key={tr.id}
-                className="rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-3"
+                className="rounded-xl border border-[#E0E5F6] dark:border-[#252E63] p-4 space-y-3"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <div className="font-bold text-sm text-[#122F46] dark:text-white">
+                    <div className="font-bold text-sm text-[#161736] dark:text-white">
                       {isNe ? 'स्रोत विद्यालय:' : 'From:'} {tr.sourceSchoolName}
                     </div>
                     <div className="text-xs text-slate-600 dark:text-slate-300">
@@ -347,14 +347,14 @@ export default function TransferManager({ classes = [], onTransferRedeemed }) {
                         : `${isNe ? 'गोप्य सन्दर्भ:' : 'Opaque ref:'} ${tr.opaqueReference} (${isNe ? 'निजी विवरण लुकाइएको' : 'private details hidden'})`}
                     </div>
                   </div>
-                  <span className="px-2.5 py-1 rounded-full text-xs font-extrabold uppercase bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600">
+                  <span className="px-2.5 py-1 rounded-full text-xs font-extrabold uppercase bg-slate-100 dark:bg-slate-800 border border-[#DCE1F7] dark:border-[#252E63]">
                     {tr.status}
                   </span>
                 </div>
 
                 {tr.status === 'approved' && (
-                  <div className="rounded-xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-800 p-3.5 space-y-3">
-                    <div className="text-xs font-bold text-[#006E64] dark:text-[#2AB3A6] flex items-center gap-1.5">
+                  <div className="rounded-xl bg-[#6941D9]/8 dark:bg-[#8B5CF6]/15 border border-[#6941D9]/25 dark:border-[#8B5CF6]/40 p-3.5 space-y-3">
+                    <div className="text-xs font-bold text-[#6941D9] dark:text-[#22D3EE] flex items-center gap-1.5">
                       <KeyRound className="w-4 h-4" aria-hidden="true" />
                       <span>
                         {isNe
@@ -368,12 +368,12 @@ export default function TransferManager({ classes = [], onTransferRedeemed }) {
                         placeholder="SKN-GRANT-..."
                         value={redeemTokens[tr.id] || ''}
                         onChange={(e) => setRedeemTokens((p) => ({ ...p, [tr.id]: e.target.value }))}
-                        className="sm:col-span-5 min-h-[42px] px-3 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0F2130] font-mono text-xs"
+                        className="sm:col-span-5 min-h-[42px] px-3 rounded-lg border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] font-mono text-xs"
                       />
                       <select
                         value={redeemClassIds[tr.id] || activeClasses[0]?.id || ''}
                         onChange={(e) => setRedeemClassIds((p) => ({ ...p, [tr.id]: e.target.value }))}
-                        className="sm:col-span-4 min-h-[42px] px-3 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0F2130] text-xs sm:text-sm"
+                        className="sm:col-span-4 min-h-[42px] px-3 rounded-lg border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] text-xs sm:text-sm"
                       >
                         {activeClasses.map((c) => (
                           <option key={c.id} value={c.id}>
@@ -384,7 +384,7 @@ export default function TransferManager({ classes = [], onTransferRedeemed }) {
                       <button
                         type="button"
                         onClick={() => handleRedeem(tr)}
-                        className="sm:col-span-3 min-h-[42px] px-3 rounded-lg bg-[#006E64] hover:bg-[#005850] text-white text-xs sm:text-sm font-bold cursor-pointer"
+                        className="sm:col-span-3 min-h-[42px] px-3 rounded-lg bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] hover:brightness-110 text-white text-xs sm:text-sm font-bold cursor-pointer"
                       >
                         {isNe ? 'प्राप्त र भर्ना गर्नुहोस्' : 'Redeem & Enrol'}
                       </button>
@@ -398,10 +398,10 @@ export default function TransferManager({ classes = [], onTransferRedeemed }) {
       </section>
 
       {/* 2. OUTGOING SECTION (Source School Approval & Scope Preview) */}
-      <section className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] p-5 space-y-4">
+      <section className="rounded-2xl border border-[#E0E5F6] dark:border-[#252E63] bg-white dark:bg-[#111638] p-5 space-y-4">
         <div>
-          <h2 className="text-lg font-extrabold text-[#122F46] dark:text-white flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-[#006E64] dark:text-[#2AB3A6]" aria-hidden="true" />
+          <h2 className="text-lg font-extrabold text-[#161736] dark:text-white flex items-center gap-2">
+            <ShieldCheck className="w-5 h-5 text-[#6941D9] dark:text-[#22D3EE]" aria-hidden="true" />
             <span>{isNe ? 'जाने स्थानान्तरण अनुरोध (स्रोत विद्यालय स्वीकृति)' : 'Outgoing Transfer Requests (Source School Review)'}</span>
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
@@ -424,25 +424,25 @@ export default function TransferManager({ classes = [], onTransferRedeemed }) {
               return (
                 <div
                   key={tr.id}
-                  className="rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-3"
+                  className="rounded-xl border border-[#E0E5F6] dark:border-[#252E63] p-4 space-y-3"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                      <div className="font-bold text-sm text-[#122F46] dark:text-white">
+                      <div className="font-bold text-sm text-[#161736] dark:text-white">
                         {tr.learnerName} ({tr.learnerRef}) → {tr.destinationSchoolName}
                       </div>
                       <div className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                         {isNe ? 'उद्देश्य:' : 'Purpose:'} {tr.purpose} · {tr.authorityNote}
                       </div>
                     </div>
-                    <span className="px-2.5 py-1 rounded-full text-xs font-extrabold uppercase bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600">
+                    <span className="px-2.5 py-1 rounded-full text-xs font-extrabold uppercase bg-slate-100 dark:bg-slate-800 border border-[#DCE1F7] dark:border-[#252E63]">
                       {tr.status}
                     </span>
                   </div>
 
                   {tr.status === 'pending' && (
-                    <div className="rounded-xl bg-slate-50 dark:bg-[#183044] p-3.5 space-y-3 border border-slate-200 dark:border-slate-700">
-                      <div className="text-xs font-bold text-[#122F46] dark:text-white">
+                    <div className="rounded-xl bg-[#F4F6FD] dark:bg-[#18204D] p-3.5 space-y-3 border border-[#E0E5F6] dark:border-[#252E63]">
+                      <div className="text-xs font-bold text-[#161736] dark:text-white">
                         {isNe ? 'स्वीकृतिअघि साझा गरिने क्षेत्रहरू पुष्टि गर्नुहोस्:' : 'Confirm exact fields to include in snapshot:'}
                       </div>
                       <div className="flex flex-wrap gap-2">
@@ -469,7 +469,7 @@ export default function TransferManager({ classes = [], onTransferRedeemed }) {
                           <select
                             value={expiryHoursMap[tr.id] || 72}
                             onChange={(e) => setExpiryHoursMap((p) => ({ ...p, [tr.id]: Number(e.target.value) }))}
-                            className="min-h-[38px] px-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0F2130] text-xs"
+                            className="min-h-[38px] px-2 rounded-lg border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] text-xs"
                           >
                             <option value={24}>24 hours</option>
                             <option value={72}>72 hours</option>
@@ -480,7 +480,7 @@ export default function TransferManager({ classes = [], onTransferRedeemed }) {
                         <button
                           type="button"
                           onClick={() => handleReviewOutgoing(tr, 'approve')}
-                          className="inline-flex items-center gap-1.5 min-h-[42px] px-4 rounded-xl bg-[#006E64] hover:bg-[#005850] text-white text-xs sm:text-sm font-bold cursor-pointer"
+                          className="inline-flex items-center gap-1.5 min-h-[42px] px-4 rounded-xl bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] hover:brightness-110 text-white text-xs sm:text-sm font-bold cursor-pointer"
                         >
                           <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
                           <span>{isNe ? 'स्वीकृत गरी टोकन जारी गर्नुहोस्' : 'Approve & Issue One-Time Grant'}</span>
@@ -499,18 +499,18 @@ export default function TransferManager({ classes = [], onTransferRedeemed }) {
                   )}
 
                   {grantInfo && (
-                    <div className="rounded-xl border-2 border-[#006E64] bg-teal-50/70 dark:bg-teal-950/40 p-4 space-y-2">
-                      <div className="text-xs font-extrabold text-[#006E64] dark:text-[#2AB3A6]">
+                    <div className="rounded-xl border-2 border-[#6941D9] bg-teal-50/70 dark:bg-teal-950/40 p-4 space-y-2">
+                      <div className="text-xs font-extrabold text-[#6941D9] dark:text-[#22D3EE]">
                         {isNe ? 'एकपटक प्रयोग हुने स्थानान्तरण टोकन (अहिले सुरक्षित गर्नुहोस्):' : 'One-Time Expiring Grant Token (Copy now — bound to destination school):'}
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <code className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#0F2130] border border-teal-300 dark:border-teal-700 font-mono text-sm font-bold select-all">
+                        <code className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#0D1235] border border-[#6941D9]/35 dark:border-[#8B5CF6]/45 font-mono text-sm font-bold select-all">
                           {grantInfo.grantToken}
                         </code>
                         <button
                           type="button"
                           onClick={() => copyText(grantInfo.grantToken)}
-                          className="inline-flex items-center gap-1 min-h-[38px] px-3 rounded-lg bg-[#122F46] text-white text-xs font-bold cursor-pointer"
+                          className="inline-flex items-center gap-1 min-h-[38px] px-3 rounded-lg bg-[#0D1235] text-white text-xs font-bold cursor-pointer"
                         >
                           <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>{isNe ? 'कपी गर्नुहोस्' : 'Copy'}</span>

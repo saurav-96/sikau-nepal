@@ -152,7 +152,7 @@ export default function LandingContent() {
               {mounted && theme === 'dark' ? (
                 <Sun className="w-4 h-4 text-[#FBBF24]" aria-hidden="true" />
               ) : (
-                <Moon className="w-4 h-4 text-[#22D3EE]" aria-hidden="true" />
+                <Moon className="w-4 h-4 text-[#6941D9]" aria-hidden="true" />
               )}
             </button>
             <Link href={portalHref} className="sk-tool-btn sk-signin-pill">
@@ -173,18 +173,18 @@ export default function LandingContent() {
         {mobileMenuOpen ? (
           <nav
             aria-label={tr('Mobile menu', 'मोबाइल मेनु')}
-            className="sk-width mt-3 rounded-2xl border border-white/15 bg-[#0D1235]/95 p-3 flex flex-col gap-1 md:hidden"
+            className="sk-width mt-3 rounded-2xl border border-[#DCE1F7] dark:border-white/15 bg-white/95 dark:bg-[#0D1235]/95 p-3 flex flex-col gap-1 md:hidden shadow-md"
           >
-            <a href="#top" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2.5 rounded-xl text-sm font-semibold text-white no-underline hover:bg-white/10">
+            <a href="#top" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2.5 rounded-xl text-sm font-semibold text-[#161736] dark:text-white no-underline hover:bg-[#F4F6FD] dark:hover:bg-white/10">
               {tr('Home', 'गृहपृष्ठ')}
             </a>
-            <a href="#how" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2.5 rounded-xl text-sm font-semibold text-white no-underline hover:bg-white/10">
+            <a href="#how" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2.5 rounded-xl text-sm font-semibold text-[#161736] dark:text-white no-underline hover:bg-[#F4F6FD] dark:hover:bg-white/10">
               {tr('How It Works', 'कसरी चल्छ')}
             </a>
-            <a href="#features" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2.5 rounded-xl text-sm font-semibold text-white no-underline hover:bg-white/10">
+            <a href="#features" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2.5 rounded-xl text-sm font-semibold text-[#161736] dark:text-white no-underline hover:bg-[#F4F6FD] dark:hover:bg-white/10">
               {tr('Features', 'विशेषता')}
             </a>
-            <Link href="/help" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2.5 rounded-xl text-sm font-semibold text-white no-underline hover:bg-white/10">
+            <Link href="/help" onClick={() => setMobileMenuOpen(false)} className="px-3 py-2.5 rounded-xl text-sm font-semibold text-[#161736] dark:text-white no-underline hover:bg-[#F4F6FD] dark:hover:bg-white/10">
               {tr('Help', 'सहायता')}
             </Link>
           </nav>
@@ -327,7 +327,7 @@ export default function LandingContent() {
       </main>
 
       {/* SECTION 5 — MINIMAL FOOTER */}
-      <footer className="sk-footer bg-[#F7F8FF] dark:bg-[#080B27]">
+      <footer className="sk-footer bg-[#F4F6FD] dark:bg-[#080B27]">
         <div className="sk-width flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="font-extrabold text-[#161736] dark:text-white">

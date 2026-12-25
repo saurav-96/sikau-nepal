@@ -23,7 +23,7 @@ const VARIANT_CONFIG = {
     labelNe: 'लोड हुँदैछ',
     containerClass:
       'bg-[#EEF5F7] dark:bg-[#152B3D] border-[#99C2CE] dark:border-[#2C5370] text-[#102436] dark:text-[#F1F5F9]',
-    badgeClass: 'bg-[#122F46] text-white dark:bg-[#2AB3A6] dark:text-[#081C24]',
+    badgeClass: 'bg-[#0D1235] text-white dark:bg-[#8B5CF6] dark:text-[#081C24]',
   },
   success: {
     Icon: CheckCircle2,
@@ -34,7 +34,7 @@ const VARIANT_CONFIG = {
     labelNe: 'सुरक्षित',
     containerClass:
       'bg-[#ECFDF3] dark:bg-[#0F2A22] border-[#75E0A7] dark:border-[#1E6B53] text-[#064E3B] dark:text-[#D1FAE5]',
-    badgeClass: 'bg-[#067647] text-white dark:bg-[#2AB3A6] dark:text-[#081C24]',
+    badgeClass: 'bg-[#067647] text-white dark:bg-[#8B5CF6] dark:text-[#081C24]',
   },
   offline: {
     Icon: WifiOff,
@@ -44,8 +44,8 @@ const VARIANT_CONFIG = {
     labelEn: 'Offline Mode',
     labelNe: 'अफलाइन मोड',
     containerClass:
-      'bg-[#FFF6E8] dark:bg-[#2B2214] border-[#FFB460] dark:border-[#9E6B2D] text-[#5C3404] dark:text-[#FFE1B8]',
-    badgeClass: 'bg-[#9A5306] text-white dark:bg-[#FFC47A] dark:text-[#122F46]',
+      'bg-[#FFF6E8] dark:bg-[#2B2214] border-[#FBBF24] dark:border-[#9E6B2D] text-[#5C3404] dark:text-[#FFE1B8]',
+    badgeClass: 'bg-[#9A5306] text-white dark:bg-[#FBBF24] dark:text-[#161736]',
   },
   retry: {
     Icon: RefreshCw,
@@ -55,8 +55,8 @@ const VARIANT_CONFIG = {
     labelEn: 'Retry Needed',
     labelNe: 'पुनः प्रयास आवश्यक',
     containerClass:
-      'bg-[#FFF6E8] dark:bg-[#2B2214] border-[#FFB460] dark:border-[#9E6B2D] text-[#5C3404] dark:text-[#FFE1B8]',
-    badgeClass: 'bg-[#9A5306] text-white dark:bg-[#FFC47A] dark:text-[#122F46]',
+      'bg-[#FFF6E8] dark:bg-[#2B2214] border-[#FBBF24] dark:border-[#9E6B2D] text-[#5C3404] dark:text-[#FFE1B8]',
+    badgeClass: 'bg-[#9A5306] text-white dark:bg-[#FBBF24] dark:text-[#161736]',
   },
   forbidden: {
     Icon: ShieldAlert,
@@ -78,7 +78,7 @@ const VARIANT_CONFIG = {
     labelNe: 'कुनै विवरण छैन',
     containerClass:
       'bg-[var(--sikau-surface-muted)] border-[var(--sikau-border)] text-[var(--sikau-text)]',
-    badgeClass: 'bg-[#122F46] text-white dark:bg-[#264159] dark:text-[#F1F5F9]',
+    badgeClass: 'bg-[#0D1235] text-white dark:bg-[#264159] dark:text-[#F1F5F9]',
   },
   error: {
     Icon: AlertCircle,
@@ -99,8 +99,8 @@ const VARIANT_CONFIG = {
     labelEn: 'Notice',
     labelNe: 'सूचना',
     containerClass:
-      'bg-[#FFF6E8] dark:bg-[#2B2214] border-[#FFB460] dark:border-[#9E6B2D] text-[#5C3404] dark:text-[#FFE1B8]',
-    badgeClass: 'bg-[#9A5306] text-white dark:bg-[#FFC47A] dark:text-[#122F46]',
+      'bg-[#FFF6E8] dark:bg-[#2B2214] border-[#FBBF24] dark:border-[#9E6B2D] text-[#5C3404] dark:text-[#FFE1B8]',
+    badgeClass: 'bg-[#9A5306] text-white dark:bg-[#FBBF24] dark:text-[#161736]',
   },
   info: {
     Icon: Info,
@@ -111,7 +111,7 @@ const VARIANT_CONFIG = {
     labelNe: 'जानकारी',
     containerClass:
       'bg-[#EEF5F7] dark:bg-[#152B3D] border-[#99C2CE] dark:border-[#2C5370] text-[#102436] dark:text-[#F1F5F9]',
-    badgeClass: 'bg-[#122F46] text-white dark:bg-[#2AB3A6] dark:text-[#081C24]',
+    badgeClass: 'bg-[#0D1235] text-white dark:bg-[#8B5CF6] dark:text-[#081C24]',
   },
 };
 

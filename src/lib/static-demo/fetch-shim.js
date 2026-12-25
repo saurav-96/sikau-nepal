@@ -2,7 +2,7 @@ import { createInitialDemoStore } from '../data/fixtures.js';
 import { createDemoCore } from '../data/demo-core.js';
 import { parseRosterCsv } from '../domain/csv.js';
 
-const STORE_KEY = 'sikau_static_demo_store_v1';
+const STORE_KEY = 'sikau_static_demo_store_v2';
 const SESSION_KEY = 'sikau_static_demo_session_v1';
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
@@ -315,7 +315,7 @@ async function handleStaticApiRequest(input, init = {}) {
       return jsonResponse({
         ok: true,
         demoMode: true,
-        message: 'Demo mode does not send real emails. Use the demo credentials or reset demo fixtures to restore default passwords.',
+        message: 'Sample mode does not send real emails. Use the sample account option to sign in.',
       });
     }
 

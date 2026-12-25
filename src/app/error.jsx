@@ -18,7 +18,7 @@ export default function GlobalError({ error, reset }) {
   }, [error]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F8FA] dark:bg-[#0B1620] text-slate-900 dark:text-slate-100">
+    <div className="min-h-screen flex flex-col bg-[#F4F6FD] dark:bg-[#0D1235] text-slate-900 dark:text-slate-100">
       <AppHeader />
       <main id="main-content" className="flex-1 max-w-2xl w-full mx-auto px-4 py-14 space-y-6">
         <StatusBanner
@@ -36,13 +36,13 @@ export default function GlobalError({ error, reset }) {
         <div className="flex flex-wrap gap-3">
           <Link
             href="/"
-            className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-xl bg-[#122F46] text-white text-sm font-bold no-underline"
+            className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-xl bg-[#0D1235] text-white text-sm font-bold no-underline"
           >
             {isNe ? 'गृहपृष्ठमा जानुहोस्' : 'Return to home'}
           </Link>
           <Link
             href="/help"
-            className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-xl border border-slate-300 dark:border-slate-600 text-sm font-bold text-[#122F46] dark:text-white no-underline"
+            className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-xl border border-[#DCE1F7] dark:border-[#252E63] text-sm font-bold text-[#161736] dark:text-white no-underline"
           >
             {isNe ? 'सहायता पृष्ठ' : 'Help & troubleshooting'}
           </Link>

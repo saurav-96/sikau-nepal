@@ -489,7 +489,7 @@ export default function SchoolWorkspace({ embedded = false }) {
           action={
             <Link
               href="/login?tab=school"
-              className="inline-flex items-center min-h-[42px] px-4 rounded-xl bg-[#006E64] text-white text-sm font-bold no-underline"
+              className="inline-flex items-center min-h-[42px] px-4 rounded-xl bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] text-white text-sm font-bold no-underline"
             >
               {isNe ? 'विद्यालय साइन इन' : 'School Sign in'}
             </Link>
@@ -596,7 +596,7 @@ export default function SchoolWorkspace({ embedded = false }) {
         <button
           type="button"
           onClick={loadAll}
-          className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#122333] text-xs sm:text-sm font-bold cursor-pointer"
+          className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 rounded-xl border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#111638] text-xs sm:text-sm font-bold cursor-pointer"
         >
           <RefreshCw className="w-4 h-4" aria-hidden="true" />
           <span>{isNe ? 'रिफ्रेस' : 'Refresh'}</span>
@@ -626,12 +626,12 @@ export default function SchoolWorkspace({ embedded = false }) {
                 key={kpi.labelEn}
                 type="button"
                 onClick={() => setActiveTab(kpi.tab)}
-                className="text-left rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] p-4 hover:border-[#006E64] transition-colors cursor-pointer"
+                className="text-left rounded-2xl border border-[#E0E5F6] dark:border-[#252E63] bg-white dark:bg-[#111638] p-4 hover:border-[#6941D9] transition-colors cursor-pointer"
               >
                 <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                   {isNe ? kpi.labelNe : kpi.labelEn}
                 </div>
-                <div className="mt-1 text-2xl sm:text-3xl font-extrabold text-[#122F46] dark:text-white">
+                <div className="mt-1 text-2xl sm:text-3xl font-extrabold text-[#161736] dark:text-white">
                   {kpi.value}
                 </div>
               </button>
@@ -639,8 +639,8 @@ export default function SchoolWorkspace({ embedded = false }) {
           </div>
 
           {/* Open student correction requests */}
-          <section className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] p-5 space-y-3">
-            <h2 className="text-base font-extrabold text-[#122F46] dark:text-white">
+          <section className="rounded-2xl border border-[#E0E5F6] dark:border-[#252E63] bg-white dark:bg-[#111638] p-5 space-y-3">
+            <h2 className="text-base font-extrabold text-[#161736] dark:text-white">
               {isNe ? 'विद्यार्थी विवरण सच्याउने अनुरोधहरू' : 'Student Record Correction Requests'}
             </h2>
             {corrections.length === 0 ? (
@@ -652,10 +652,10 @@ export default function SchoolWorkspace({ embedded = false }) {
                 {corrections.map((c) => (
                   <div
                     key={c.id}
-                    className="rounded-xl border border-slate-200 dark:border-slate-700 p-3.5 flex flex-wrap items-center justify-between gap-3 text-sm"
+                    className="rounded-xl border border-[#E0E5F6] dark:border-[#252E63] p-3.5 flex flex-wrap items-center justify-between gap-3 text-sm"
                   >
                     <div>
-                      <div className="font-bold text-[#122F46] dark:text-white">
+                      <div className="font-bold text-[#161736] dark:text-white">
                         {c.learnerName || c.learnerId} ({c.learnerRef || '—'}) · {c.targetType || c.fieldName}
                       </div>
                       <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">{c.description || c.details}</p>
@@ -669,7 +669,7 @@ export default function SchoolWorkspace({ embedded = false }) {
                           <button
                             type="button"
                             onClick={() => handleResolveCorrection(c, 'resolved')}
-                            className="min-h-[36px] px-3 rounded-lg bg-[#006E64] text-white text-xs font-bold cursor-pointer"
+                            className="min-h-[36px] px-3 rounded-lg bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] text-white text-xs font-bold cursor-pointer"
                           >
                             {isNe ? 'समाधान' : 'Resolve'}
                           </button>
@@ -696,9 +696,9 @@ export default function SchoolWorkspace({ embedded = false }) {
         <div className="space-y-6">
           <form
             onSubmit={handleSaveClass}
-            className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] p-5 space-y-3"
+            className="rounded-2xl border border-[#E0E5F6] dark:border-[#252E63] bg-white dark:bg-[#111638] p-5 space-y-3"
           >
-            <h2 className="text-base font-extrabold text-[#122F46] dark:text-white">
+            <h2 className="text-base font-extrabold text-[#161736] dark:text-white">
               {editingClassId ? (isNe ? 'कक्षा सम्पादन गर्नुहोस्' : 'Edit Class') : isNe ? 'नयाँ कक्षा थप्नुहोस्' : 'Create New Class'}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
@@ -711,7 +711,7 @@ export default function SchoolWorkspace({ embedded = false }) {
                   value={className}
                   onChange={(e) => setClassName(e.target.value)}
                   placeholder="Grade 6 - Section B"
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0F2130] text-sm"
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] text-sm"
                 />
               </div>
               <div>
@@ -722,7 +722,7 @@ export default function SchoolWorkspace({ embedded = false }) {
                   required
                   value={classGrade}
                   onChange={(e) => setClassGrade(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0F2130] text-sm"
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] text-sm"
                 />
               </div>
               <div>
@@ -732,7 +732,7 @@ export default function SchoolWorkspace({ embedded = false }) {
                   type="text"
                   value={classSection}
                   onChange={(e) => setClassSection(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0F2130] text-sm"
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] text-sm"
                 />
               </div>
               <div>
@@ -742,14 +742,14 @@ export default function SchoolWorkspace({ embedded = false }) {
                   type="text"
                   value={classYear}
                   onChange={(e) => setClassYear(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0F2130] text-sm"
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] text-sm"
                 />
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl bg-[#006E64] hover:bg-[#005850] text-white text-sm font-bold cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] hover:brightness-110 text-white text-sm font-bold cursor-pointer"
               >
                 <Plus className="w-4 h-4" aria-hidden="true" />
                 <span>{editingClassId ? (isNe ? 'परिवर्तन सुरक्षित गर्नुहोस्' : 'Update class') : isNe ? 'कक्षा थप्नुहोस्' : 'Create class'}</span>
@@ -761,7 +761,7 @@ export default function SchoolWorkspace({ embedded = false }) {
                     setEditingClassId(null);
                     setClassName('');
                   }}
-                  className="min-h-[44px] px-4 rounded-xl border border-slate-300 dark:border-slate-600 text-sm font-bold cursor-pointer"
+                  className="min-h-[44px] px-4 rounded-xl border border-[#DCE1F7] dark:border-[#252E63] text-sm font-bold cursor-pointer"
                 >
                   {isNe ? 'रद्द गर्नुहोस्' : 'Cancel'}
                 </button>
@@ -775,18 +775,18 @@ export default function SchoolWorkspace({ embedded = false }) {
                 key={cls.id}
                 className={`rounded-2xl border p-4 flex flex-col justify-between gap-3 ${
                   cls.archivedAt
-                    ? 'border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-[#0F1E2B] opacity-75'
-                    : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333]'
+                    ? 'border-[#E0E5F6] dark:border-[#252E63] bg-[#EEF1FC] dark:bg-[#0D1235] opacity-75'
+                    : 'border-[#E0E5F6] dark:border-[#252E63] bg-white dark:bg-[#111638]'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <div className="font-extrabold text-[#122F46] dark:text-white">{cls.name}</div>
+                    <div className="font-extrabold text-[#161736] dark:text-white">{cls.name}</div>
                     <div className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                       Grade {cls.grade} · Section {cls.section} · {cls.academicYear}
                     </div>
                   </div>
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-50 dark:bg-teal-950/50 text-[#006E64] dark:text-[#2AB3A6]">
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#6941D9]/10 dark:bg-[#8B5CF6]/20 text-[#6941D9] dark:text-[#22D3EE]">
                     {cls.archivedAt ? (isNe ? 'अभिलेखित' : 'Archived') : `${cls.studentCount ?? 0} ${isNe ? 'विद्यार्थी' : 'students'}`}
                   </span>
                 </div>
@@ -802,7 +802,7 @@ export default function SchoolWorkspace({ embedded = false }) {
                         setClassSection(cls.section);
                         setClassYear(cls.academicYear);
                       }}
-                      className="inline-flex items-center gap-1 min-h-[38px] px-3 rounded-lg border border-slate-300 dark:border-slate-600 text-xs font-bold cursor-pointer"
+                      className="inline-flex items-center gap-1 min-h-[38px] px-3 rounded-lg border border-[#DCE1F7] dark:border-[#252E63] text-xs font-bold cursor-pointer"
                     >
                       <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>{isNe ? 'सम्पादन' : 'Edit'}</span>
@@ -864,11 +864,11 @@ export default function SchoolWorkspace({ embedded = false }) {
               return (
                 <section
                   key={t.membershipId}
-                  className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] p-5 space-y-4"
+                  className="rounded-2xl border border-[#E0E5F6] dark:border-[#252E63] bg-white dark:bg-[#111638] p-5 space-y-4"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                      <h2 className="font-extrabold text-base text-[#122F46] dark:text-white">{t.fullName}</h2>
+                      <h2 className="font-extrabold text-base text-[#161736] dark:text-white">{t.fullName}</h2>
                       <div className="text-xs text-slate-600 dark:text-slate-300">{t.email}</div>
                       {t.requestedClasses?.length > 0 && (
                         <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -890,14 +890,14 @@ export default function SchoolWorkspace({ embedded = false }) {
                   </div>
 
                   {/* Class & Subject Assignment checkboxes */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 rounded-xl bg-slate-50 dark:bg-[#183044] p-3.5 border border-slate-200 dark:border-slate-700">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 rounded-xl bg-[#F4F6FD] dark:bg-[#18204D] p-3.5 border border-[#E0E5F6] dark:border-[#252E63]">
                     <div>
                       <div className="text-xs font-bold mb-2">{isNe ? 'तोकिएका कक्षाहरू:' : 'Assigned classes:'}</div>
                       <div className="flex flex-wrap gap-2">
                         {activeClasses.map((cls) => (
                           <label
                             key={cls.id}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#122333] border border-slate-300 dark:border-slate-600 text-xs font-semibold cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#111638] border border-[#DCE1F7] dark:border-[#252E63] text-xs font-semibold cursor-pointer"
                           >
                             <input
                               type="checkbox"
@@ -916,7 +916,7 @@ export default function SchoolWorkspace({ embedded = false }) {
                         {subjects.map((subj) => (
                           <label
                             key={subj.id}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#122333] border border-slate-300 dark:border-slate-600 text-xs font-semibold cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#111638] border border-[#DCE1F7] dark:border-[#252E63] text-xs font-semibold cursor-pointer"
                           >
                             <input
                               type="checkbox"
@@ -936,7 +936,7 @@ export default function SchoolWorkspace({ embedded = false }) {
                         <button
                           type="button"
                           onClick={() => handleTeacherAction(t, 'approve')}
-                          className="inline-flex items-center gap-1.5 min-h-[42px] px-4 rounded-xl bg-[#006E64] hover:bg-[#005850] text-white text-xs sm:text-sm font-bold cursor-pointer"
+                          className="inline-flex items-center gap-1.5 min-h-[42px] px-4 rounded-xl bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] hover:brightness-110 text-white text-xs sm:text-sm font-bold cursor-pointer"
                         >
                           <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
                           <span>{isNe ? 'स्वीकृत गरी कक्षा तोक्नुहोस्' : 'Approve & Assign'}</span>
@@ -956,7 +956,7 @@ export default function SchoolWorkspace({ embedded = false }) {
                         <button
                           type="button"
                           onClick={() => handleTeacherAction(t, 'update_assignments')}
-                          className="inline-flex items-center gap-1.5 min-h-[42px] px-4 rounded-xl bg-[#122F46] hover:bg-[#1a3f5c] text-white text-xs sm:text-sm font-bold cursor-pointer"
+                          className="inline-flex items-center gap-1.5 min-h-[42px] px-4 rounded-xl bg-[#0D1235] dark:bg-[#18204D] hover:brightness-110 text-white text-xs sm:text-sm font-bold cursor-pointer"
                         >
                           <span>{isNe ? 'कक्षा असाइनमेन्ट सुरक्षित गर्नुहोस्' : 'Save Assignments'}</span>
                         </button>
@@ -974,7 +974,7 @@ export default function SchoolWorkspace({ embedded = false }) {
                       <button
                         type="button"
                         onClick={() => handleTeacherAction(t, 'approve')}
-                        className="inline-flex items-center gap-1.5 min-h-[42px] px-4 rounded-xl bg-[#006E64] text-white text-xs sm:text-sm font-bold cursor-pointer"
+                        className="inline-flex items-center gap-1.5 min-h-[42px] px-4 rounded-xl bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] text-white text-xs sm:text-sm font-bold cursor-pointer"
                       >
                         <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
                         <span>{isNe ? 'पुनः स्वीकृत गर्नुहोस्' : 'Re-approve Teacher'}</span>
@@ -992,20 +992,20 @@ export default function SchoolWorkspace({ embedded = false }) {
       {activeTab === 'students' && (
         <div className="space-y-6">
           {issuedInvite && (
-            <div className="rounded-2xl border-2 border-[#006E64] bg-teal-50/70 dark:bg-teal-950/30 p-4 space-y-2">
-              <div className="text-sm font-extrabold text-[#006E64] dark:text-[#2AB3A6]">
+            <div className="rounded-2xl border-2 border-[#6941D9] bg-[#6941D9]/8 dark:bg-[#8B5CF6]/15 p-4 space-y-2">
+              <div className="text-sm font-extrabold text-[#6941D9] dark:text-[#22D3EE]">
                 {isNe
                   ? `${issuedInvite.studentName} का लागि एकपटकको सक्रियता निमन्त्रणा कोड:`
                   : `Expiring single-use activation code for ${issuedInvite.studentName}:`}
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <code className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#0F2130] border border-teal-300 dark:border-teal-700 font-mono text-sm font-bold select-all">
+                <code className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#0D1235] border border-[#6941D9]/35 dark:border-[#8B5CF6]/45 font-mono text-sm font-bold select-all">
                   {issuedInvite.code}
                 </code>
                 <button
                   type="button"
                   onClick={() => copyText(issuedInvite.code)}
-                  className="inline-flex items-center gap-1 min-h-[38px] px-3 rounded-lg bg-[#122F46] text-white text-xs font-bold cursor-pointer"
+                  className="inline-flex items-center gap-1 min-h-[38px] px-3 rounded-lg bg-[#0D1235] text-white text-xs font-bold cursor-pointer"
                 >
                   <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{isNe ? 'कपी गर्नुहोस्' : 'Copy'}</span>
@@ -1022,18 +1022,18 @@ export default function SchoolWorkspace({ embedded = false }) {
           {/* Enrol / Edit student form + CSV Import trigger */}
           <form
             onSubmit={handleSaveStudent}
-            className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] p-5 space-y-4"
+            className="rounded-2xl border border-[#E0E5F6] dark:border-[#252E63] bg-white dark:bg-[#111638] p-5 space-y-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base font-extrabold text-[#122F46] dark:text-white">
+              <h2 className="text-base font-extrabold text-[#161736] dark:text-white">
                 {editingStudentId ? (isNe ? 'विद्यार्थी विवरण सम्पादन' : 'Edit Learner Record') : isNe ? 'नयाँ विद्यार्थी भर्ना' : 'Enrol Student'}
               </h2>
               <button
                 type="button"
                 onClick={() => setCsvModalOpen(true)}
-                className="inline-flex items-center gap-1.5 min-h-[42px] px-4 rounded-xl bg-[#122F46] hover:bg-[#1a3f5c] text-white text-xs sm:text-sm font-bold cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-[42px] px-4 rounded-xl bg-[#0D1235] dark:bg-[#18204D] hover:brightness-110 text-white text-xs sm:text-sm font-bold cursor-pointer"
               >
-                <Upload className="w-4 h-4 text-[#FFB460]" aria-hidden="true" />
+                <Upload className="w-4 h-4 text-[#FBBF24]" aria-hidden="true" />
                 <span>{isNe ? 'रोस्टर CSV आयात' : 'Import Roster CSV'}</span>
               </button>
             </div>
@@ -1047,7 +1047,7 @@ export default function SchoolWorkspace({ embedded = false }) {
                   required
                   value={stName}
                   onChange={(e) => setStName(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0F2130] text-sm"
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] text-sm"
                 />
               </div>
               <div>
@@ -1056,7 +1056,7 @@ export default function SchoolWorkspace({ embedded = false }) {
                   id="st-cls"
                   value={stClassId}
                   onChange={(e) => setStClassId(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0F2130] text-sm"
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] text-sm"
                 >
                   {activeClasses.map((c) => (
                     <option key={c.id} value={c.id}>{c.name}</option>
@@ -1071,7 +1071,7 @@ export default function SchoolWorkspace({ embedded = false }) {
                   value={stRoll}
                   onChange={(e) => setStRoll(e.target.value)}
                   placeholder="25"
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0F2130] text-sm"
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] text-sm"
                 />
               </div>
               <div>
@@ -1081,7 +1081,7 @@ export default function SchoolWorkspace({ embedded = false }) {
                   type="number"
                   value={stBirthYear}
                   onChange={(e) => setStBirthYear(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0F2130] text-sm"
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] text-sm"
                 />
               </div>
             </div>
@@ -1089,7 +1089,7 @@ export default function SchoolWorkspace({ embedded = false }) {
             <div className="flex flex-wrap gap-2">
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-5 rounded-xl bg-[#006E64] hover:bg-[#005850] text-white text-sm font-bold cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-5 rounded-xl bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] hover:brightness-110 text-white text-sm font-bold cursor-pointer"
               >
                 <Plus className="w-4 h-4" aria-hidden="true" />
                 <span>{editingStudentId ? (isNe ? 'अद्यावधिक गर्नुहोस्' : 'Save changes') : isNe ? 'भर्ना गर्नुहोस्' : 'Enrol learner'}</span>
@@ -1103,7 +1103,7 @@ export default function SchoolWorkspace({ embedded = false }) {
                     setStRoll('');
                     setStAlias('');
                   }}
-                  className="min-h-[44px] px-4 rounded-xl border border-slate-300 dark:border-slate-600 text-sm font-bold cursor-pointer"
+                  className="min-h-[44px] px-4 rounded-xl border border-[#DCE1F7] dark:border-[#252E63] text-sm font-bold cursor-pointer"
                 >
                   {isNe ? 'रद्द गर्नुहोस्' : 'Cancel'}
                 </button>
@@ -1173,18 +1173,18 @@ export default function SchoolWorkspace({ embedded = false }) {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#183044] text-slate-600 dark:text-slate-300">
+                  <tr className="border-b border-[#E0E5F6] dark:border-[#252E63] bg-[#F4F6FD] dark:bg-[#18204D] text-slate-600 dark:text-slate-300">
                     <th className="py-3 px-4 font-bold">{isNe ? 'विद्यार्थी र स्थायी सन्दर्भ' : 'Learner & Ref'}</th>
                     <th className="py-3 px-3 font-bold">{isNe ? 'कक्षा / रोल' : 'Class / Roll'}</th>
                     <th className="py-3 px-3 font-bold">{isNe ? 'स्थिति' : 'Status'}</th>
                     <th className="py-3 px-4 font-bold">{isNe ? 'कार्यहरू' : 'Actions'}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-[#E0E5F6] dark:divide-[#252E63]">
                   {pagedStudents.map((st) => (
                     <tr key={st.id}>
                       <td className="py-3 px-4">
-                        <div className="font-bold text-[#122F46] dark:text-white">{st.fullName}</div>
+                        <div className="font-bold text-[#161736] dark:text-white">{st.fullName}</div>
                         <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
                           {st.learnerRef} · Alias {st.localAlias}
                         </div>
@@ -1212,21 +1212,21 @@ export default function SchoolWorkspace({ embedded = false }) {
                                   setStBirthYear(st.birthYear ? String(st.birthYear) : '');
                                   setStAlias(st.localAlias || '');
                                 }}
-                                className="min-h-[36px] px-2.5 rounded-lg border border-slate-300 dark:border-slate-600 text-xs font-bold cursor-pointer"
+                                className="min-h-[36px] px-2.5 rounded-lg border border-[#DCE1F7] dark:border-[#252E63] text-xs font-bold cursor-pointer"
                               >
                                 {isNe ? 'सम्पादन' : 'Edit'}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => handleIssueInvite(st)}
-                                className="inline-flex items-center gap-1 min-h-[36px] px-2.5 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-[#006E64] dark:text-[#2AB3A6] border border-teal-200 dark:border-teal-800 text-xs font-bold cursor-pointer"
+                                className="inline-flex items-center gap-1 min-h-[36px] px-2.5 rounded-lg bg-[#6941D9]/10 dark:bg-[#8B5CF6]/20 text-[#6941D9] dark:text-[#22D3EE] border border-[#6941D9]/25 dark:border-[#8B5CF6]/40 text-xs font-bold cursor-pointer"
                               >
                                 <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
                                 <span>{isNe ? 'निमन्त्रणा' : 'Invite'}</span>
                               </button>
                               <Link
                                 href={`/print/passport/${encodeURIComponent(st.learnerId)}`}
-                                className="inline-flex items-center gap-1 min-h-[36px] px-2.5 rounded-lg bg-[#122F46] text-white text-xs font-bold no-underline"
+                                className="inline-flex items-center gap-1 min-h-[36px] px-2.5 rounded-lg bg-[#0D1235] text-white text-xs font-bold no-underline"
                               >
                                 <Printer className="w-3.5 h-3.5" aria-hidden="true" />
                                 <span>ID</span>
@@ -1256,10 +1256,10 @@ export default function SchoolWorkspace({ embedded = false }) {
         <div className="space-y-6">
           <form
             onSubmit={handleSaveTermResult}
-            className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] p-5 space-y-4"
+            className="rounded-2xl border border-[#E0E5F6] dark:border-[#252E63] bg-white dark:bg-[#111638] p-5 space-y-4"
           >
             <div>
-              <h2 className="text-base font-extrabold text-[#122F46] dark:text-white">
+              <h2 className="text-base font-extrabold text-[#161736] dark:text-white">
                 {isNe ? 'विद्यालय त्रैमासिक विषयगत अङ्क प्रविष्टि' : 'Enter / Verify School Term Result'}
               </h2>
               <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
@@ -1276,7 +1276,7 @@ export default function SchoolWorkspace({ embedded = false }) {
                   id="res-student"
                   value={resLearnerId}
                   onChange={(e) => setResLearnerId(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0F2130] text-sm"
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] text-sm"
                 >
                   {activeStudents.map((s) => (
                     <option key={s.learnerId} value={s.learnerId}>
@@ -1293,7 +1293,7 @@ export default function SchoolWorkspace({ embedded = false }) {
                   required
                   value={resTermName}
                   onChange={(e) => setResTermName(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0F2130] text-sm"
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] text-sm"
                 />
               </div>
               <div>
@@ -1304,7 +1304,7 @@ export default function SchoolWorkspace({ embedded = false }) {
                   required
                   value={resSubjectName}
                   onChange={(e) => setResSubjectName(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0F2130] text-sm"
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] text-sm"
                 />
               </div>
               <div>
@@ -1317,7 +1317,7 @@ export default function SchoolWorkspace({ embedded = false }) {
                   required
                   value={resMarks}
                   onChange={(e) => setResMarks(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0F2130] text-sm"
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] text-sm"
                 />
               </div>
               <div>
@@ -1329,7 +1329,7 @@ export default function SchoolWorkspace({ embedded = false }) {
                   required
                   value={resMaxMarks}
                   onChange={(e) => setResMaxMarks(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0F2130] text-sm"
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] text-sm"
                 />
               </div>
             </div>
@@ -1342,7 +1342,7 @@ export default function SchoolWorkspace({ embedded = false }) {
                     type="text"
                     value={resYear}
                     onChange={(e) => setResYear(e.target.value)}
-                    className="w-24 min-h-[38px] px-2.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0F2130] text-xs"
+                    className="w-24 min-h-[38px] px-2.5 rounded-lg border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#0D1235] text-xs"
                   />
                 </label>
                 <label className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold cursor-pointer">
@@ -1356,7 +1356,7 @@ export default function SchoolWorkspace({ embedded = false }) {
               </div>
               <button
                 type="submit"
-                className="min-h-[44px] px-5 rounded-xl bg-[#006E64] hover:bg-[#005850] text-white text-sm font-bold cursor-pointer"
+                className="min-h-[44px] px-5 rounded-xl bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] hover:brightness-110 text-white text-sm font-bold cursor-pointer"
               >
                 {isNe ? 'नतिजा सुरक्षित गर्नुहोस्' : 'Save School Term Result'}
               </button>
@@ -1375,11 +1375,11 @@ export default function SchoolWorkspace({ embedded = false }) {
             />
           </div>
 
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] overflow-hidden">
+          <div className="rounded-2xl border border-[#E0E5F6] dark:border-[#252E63] bg-white dark:bg-[#111638] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#183044]">
+                  <tr className="border-b border-[#E0E5F6] dark:border-[#252E63] bg-[#F4F6FD] dark:bg-[#18204D]">
                     <th className="py-3 px-4 font-bold">{isNe ? 'विद्यार्थी' : 'Learner'}</th>
                     <th className="py-3 px-3 font-bold">{isNe ? 'वर्ष / त्रैमासिक' : 'Year / Term'}</th>
                     <th className="py-3 px-3 font-bold">{isNe ? 'विषय' : 'Subject'}</th>
@@ -1387,7 +1387,7 @@ export default function SchoolWorkspace({ embedded = false }) {
                     <th className="py-3 px-4 font-bold">{isNe ? 'स्रोत र स्थिति' : 'Source & Status'}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-[#E0E5F6] dark:divide-[#252E63]">
                   {filteredResults.map((tr) => (
                     <tr key={tr.id}>
                       <td className="py-3 px-4 font-semibold">{tr.learnerName} ({tr.learnerRef})</td>
@@ -1415,21 +1415,21 @@ export default function SchoolWorkspace({ embedded = false }) {
       {activeTab === 'credentials' && (
         <div className="space-y-4">
           {reissuedQr && (
-            <div className="rounded-2xl border-2 border-[#006E64] bg-teal-50/70 dark:bg-teal-950/30 p-4 space-y-2">
-              <div className="text-sm font-extrabold text-[#006E64] dark:text-[#2AB3A6]">
+            <div className="rounded-2xl border-2 border-[#6941D9] bg-[#6941D9]/8 dark:bg-[#8B5CF6]/15 p-4 space-y-2">
+              <div className="text-sm font-extrabold text-[#6941D9] dark:text-[#22D3EE]">
                 {isNe
                   ? `${reissuedQr.learnerName} (${reissuedQr.learnerRef}) को नयाँ QR जारी भयो — पुरानो QR तुरुन्त खारेज गरियो!`
                   : `New QR issued for ${reissuedQr.learnerName} (${reissuedQr.learnerRef}) — lost QR revoked immediately!`}
               </div>
               {reissuedQr.rawToken && (
                 <div className="flex flex-wrap items-center gap-2">
-                  <code className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#0F2130] border border-teal-300 font-mono text-xs sm:text-sm font-bold">
+                  <code className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#0D1235] border border-teal-300 font-mono text-xs sm:text-sm font-bold">
                     {reissuedQr.rawToken}
                   </code>
                   <button
                     type="button"
                     onClick={() => copyText(reissuedQr.rawToken)}
-                    className="inline-flex items-center gap-1 min-h-[38px] px-3 rounded-lg bg-[#122F46] text-white text-xs font-bold cursor-pointer"
+                    className="inline-flex items-center gap-1 min-h-[38px] px-3 rounded-lg bg-[#0D1235] text-white text-xs font-bold cursor-pointer"
                   >
                     <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>{isNe ? 'कपी' : 'Copy'}</span>
@@ -1451,22 +1451,22 @@ export default function SchoolWorkspace({ embedded = false }) {
             />
           </div>
 
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] overflow-hidden">
+          <div className="rounded-2xl border border-[#E0E5F6] dark:border-[#252E63] bg-white dark:bg-[#111638] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#183044]">
+                  <tr className="border-b border-[#E0E5F6] dark:border-[#252E63] bg-[#F4F6FD] dark:bg-[#18204D]">
                     <th className="py-3 px-4 font-bold">{isNe ? 'विद्यार्थी' : 'Learner'}</th>
                     <th className="py-3 px-3 font-bold">{isNe ? 'गोप्य टोकन पूर्वावलोकन' : 'Opaque Token Preview'}</th>
                     <th className="py-3 px-3 font-bold">{isNe ? 'स्थिति' : 'Status'}</th>
                     <th className="py-3 px-4 font-bold">{isNe ? 'कार्यहरू' : 'Actions'}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-[#E0E5F6] dark:divide-[#252E63]">
                   {filteredCredentials.map((cred) => (
                     <tr key={cred.id}>
                       <td className="py-3 px-4">
-                        <div className="font-bold text-[#122F46] dark:text-white">{cred.learnerName}</div>
+                        <div className="font-bold text-[#161736] dark:text-white">{cred.learnerName}</div>
                         <div className="text-xs font-mono text-slate-500 dark:text-slate-400">{cred.learnerRef}</div>
                       </td>
                       <td className="py-3 px-3 font-mono text-xs">{cred.tokenPreview}</td>
@@ -1485,7 +1485,7 @@ export default function SchoolWorkspace({ embedded = false }) {
                         <div className="flex flex-wrap gap-2">
                           <Link
                             href={`/print/passport/${encodeURIComponent(cred.learnerId)}`}
-                            className="inline-flex items-center gap-1 min-h-[36px] px-3 rounded-lg bg-[#122F46] text-white text-xs font-bold no-underline"
+                            className="inline-flex items-center gap-1 min-h-[36px] px-3 rounded-lg bg-[#0D1235] text-white text-xs font-bold no-underline"
                           >
                             <Printer className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>{isNe ? 'ID छाप्नुहोस्' : 'Print ID'}</span>
@@ -1583,7 +1583,7 @@ export default function SchoolWorkspace({ embedded = false }) {
             />
           </div>
 
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] overflow-hidden">
+          <div className="rounded-2xl border border-[#E0E5F6] dark:border-[#252E63] bg-white dark:bg-[#111638] overflow-hidden">
             {filteredAudit.length === 0 ? (
               <div className="p-5">
                 <StatusBanner variant="empty" message={isNe ? 'कुनै गतिविधि अभिलेख छैन।' : 'No matching audit events found.'} />
@@ -1592,14 +1592,14 @@ export default function SchoolWorkspace({ embedded = false }) {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs sm:text-sm border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#183044]">
+                    <tr className="border-b border-[#E0E5F6] dark:border-[#252E63] bg-[#F4F6FD] dark:bg-[#18204D]">
                       <th className="py-3 px-4 font-bold">{isNe ? 'समय' : 'Time'}</th>
                       <th className="py-3 px-3 font-bold">{isNe ? 'भूमिका' : 'Actor'}</th>
                       <th className="py-3 px-3 font-bold">{isNe ? 'कार्य' : 'Action'}</th>
                       <th className="py-3 px-4 font-bold">{isNe ? 'स्रोत' : 'Resource'}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tbody className="divide-y divide-[#E0E5F6] dark:divide-[#252E63]">
                     {filteredAudit.map((ev) => (
                       <tr key={ev.id}>
                         <td className="py-2.5 px-4 text-xs font-mono whitespace-nowrap">

@@ -33,7 +33,7 @@ export async function POST(request) {
         ok: true,
         demoMode: true,
         message:
-          'Demo mode does not send real emails. Use the demo credentials or reset demo fixtures to restore default passwords.',
+          'Sample mode does not send real emails. Use the sample account option to sign in.',
       });
     }
 
