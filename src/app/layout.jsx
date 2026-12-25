@@ -32,7 +32,7 @@ export const metadata = {
 export const viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#122F46',
+  themeColor: '#080B27',
 };
 
 const NO_FLASH_INIT_SCRIPT = `

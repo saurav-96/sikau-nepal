@@ -18,6 +18,18 @@ const LazyTeacherPassportHub = dynamic(
   () => import('@/components/teacher/TeacherPassportHub'),
   { ssr: false }
 );
+const LazyTeacherClassesView = dynamic(
+  () => import('@/components/teacher/TeacherClassesView'),
+  { ssr: false }
+);
+const LazyTeacherReportsView = dynamic(
+  () => import('@/components/teacher/TeacherReportsView'),
+  { ssr: false }
+);
+const LazyTeacherSettingsView = dynamic(
+  () => import('@/components/teacher/TeacherSettingsView'),
+  { ssr: false }
+);
 
 export default function TeacherWorkspace({
   embedded = false,
@@ -48,6 +60,9 @@ export default function TeacherWorkspace({
       if (qView === 'pulse' || qView === 'classpulse') setActiveView('pulse');
       else if (qView === 'sathi') setActiveView('sathi');
       else if (qView === 'passports' || qView === 'passport') setActiveView('passports');
+      else if (qView === 'classes') setActiveView('classes');
+      else if (qView === 'reports') setActiveView('reports');
+      else if (qView === 'settings') setActiveView('settings');
       else if (qView === 'home') setActiveView('home');
 
       setViewParams({
@@ -97,6 +112,12 @@ export default function TeacherWorkspace({
           />
         ) : activeView === 'passports' ? (
           <LazyTeacherPassportHub initialLearnerId={viewParams.learnerId} />
+        ) : activeView === 'classes' ? (
+          <LazyTeacherClassesView />
+        ) : activeView === 'reports' ? (
+          <LazyTeacherReportsView />
+        ) : activeView === 'settings' ? (
+          <LazyTeacherSettingsView />
         ) : (
           <TeacherHomeDashboard
             onNavigateEmbedded={embedded ? handleNavigateEmbedded : null}

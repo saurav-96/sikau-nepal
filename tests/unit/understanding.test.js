@@ -114,3 +114,16 @@ test('Legacy Q4 confidence poll legend stays distinct from Understanding Check v
     UNDERSTANDING_LEGEND_V1.choices.A.labelEn
   );
 });
+
+test('Understanding Check returns zero responses safely without pretending 0 understood takeaway', () => {
+  const summary = summarizeUnderstandingCheck({
+    totalRoster: 24,
+    responses: [],
+    legend: UNDERSTANDING_LEGEND_V1,
+  });
+
+  assert.equal(summary.respondedCount, 0);
+  assert.equal(summary.missingCount, 24);
+  assert.equal(summary.recommendedAction, 'collect_responses');
+  assert.equal(summary.summaryEn, '');
+});

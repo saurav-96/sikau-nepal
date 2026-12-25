@@ -5,10 +5,11 @@
  * - NEVER caches /api/* responses, authenticated portal HTML, student PII, or passport tokens.
  */
 
-const CACHE_NAME = 'sikau-app-shell-v1';
+const CACHE_NAME = 'sikau-app-shell-v2';
 const PUBLIC_SHELL_ASSETS = [
   '/manifest.json',
   '/icons/sikau-icon.svg',
+  '/learner.webp',
 ];
 
 const PRIVATE_PATH_PREFIXES = [

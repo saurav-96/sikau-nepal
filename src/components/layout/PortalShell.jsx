@@ -68,10 +68,10 @@ export function PortalShell({
                   onClick={() => onSelectNav && onSelectNav(item.id)}
                   aria-current={isActive ? 'page' : undefined}
                   data-active={isActive ? 'true' : 'false'}
-                  className={`inline-flex items-center gap-2 px-3.5 py-2 min-h-[44px] rounded-lg text-sm font-semibold border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                  className={`inline-flex items-center gap-2 px-3.5 py-2 min-h-[44px] rounded-xl text-sm font-semibold border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 ${
                     isActive
-                      ? 'bg-[#006E64] text-white border-[#006E64] dark:bg-[#006E64] dark:text-white dark:border-[#2AB3A6] shadow-sm hover:bg-[#005850] dark:hover:bg-[#007D71]'
-                      : 'bg-[var(--sikau-surface)] text-[var(--sikau-text)] border-[var(--sikau-border)] hover:bg-[var(--sikau-surface-muted)] hover:border-[#006E64]/60 dark:hover:border-[#2AB3A6]/60'
+                      ? 'bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] text-white border-transparent shadow-sm'
+                      : 'bg-[var(--sikau-surface)] text-[var(--sikau-text)] border-[var(--sikau-border)] hover:bg-[var(--sikau-surface-muted)] hover:border-[#6941D9]/60 dark:hover:border-[#8B5CF6]/60'
                   }`}
                 >
                   {Icon ? <Icon className="w-4 h-4 shrink-0" aria-hidden="true" /> : null}

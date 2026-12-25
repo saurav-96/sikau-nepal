@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {
   ArrowRight,
   Award,
+  CalendarClock,
   Camera,
   ClipboardCheck,
   MessageSquareHeart,
@@ -38,6 +39,13 @@ export default function TeacherHomeDashboard({ onNavigateEmbedded = null }) {
     }
     return map;
   }, [roster]);
+  const rosterByLearner = useMemo(() => {
+    const map = new Map();
+    for (const r of roster) {
+      map.set(r.learnerId, r);
+    }
+    return map;
+  }, [roster]);
 
   const sessions = useMemo(() => workspace?.sessions || [], [workspace]);
 
@@ -46,7 +54,6 @@ export default function TeacherHomeDashboard({ onNavigateEmbedded = null }) {
       (s) => (s.sessionType || s.session_type) === 'understanding_check'
     );
     if (list.length === 0) return null;
-    // Prefer newest live check; fall back to sample check
     const sorted = [...list].sort((a, b) => {
       if (a.mode !== b.mode) return a.mode === 'live' ? -1 : 1;
       return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
@@ -70,29 +77,41 @@ export default function TeacherHomeDashboard({ onNavigateEmbedded = null }) {
       .filter(Boolean);
   }, [latestUnderstanding, rosterByEnrolment]);
 
+  const upcomingFollowUps = useMemo(() => {
+    const reviews = Array.isArray(workspace?.skillReviews) ? workspace.skillReviews : [];
+    const skills = Array.isArray(workspace?.skills) ? workspace.skills : [];
+    const skillMap = new Map(skills.map((s) => [s.id, s]));
+    return reviews
+      .filter((r) => Boolean(r.nextCheckDate) && rosterByLearner.has(r.learnerId))
+      .sort((a, b) => String(a.nextCheckDate).localeCompare(String(b.nextCheckDate)))
+      .slice(0, 4)
+      .map((r) => {
+        const student = rosterByLearner.get(r.learnerId);
+        const skill = skillMap.get(r.skillId);
+        return {
+          id: r.id,
+          learnerId: r.learnerId,
+          studentName: student?.fullName || '',
+          skillName: isNe ? skill?.titleNe || skill?.titleEn || r.skillId : skill?.titleEn || r.skillId,
+          nextCheckDate: r.nextCheckDate,
+          nextStep: isNe ? r.nextStepNe || r.nextStepEn : r.nextStepEn || r.nextStepNe,
+        };
+      });
+  }, [workspace?.skillReviews, workspace?.skills, rosterByLearner, isNe]);
+
   const recentLessons = useMemo(() => {
     return [...sessions]
       .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
       .slice(0, 4);
   }, [sessions]);
 
-  const openPulseUnderstanding = () => {
-    if (onNavigateEmbedded) {
-      onNavigateEmbedded('pulse', { mode: 'understanding', autostart: true });
-    }
-  };
-
-  const openPulseQuiz = () => {
-    if (onNavigateEmbedded) {
-      onNavigateEmbedded('pulse', { mode: 'quiz' });
-    }
-  };
+  const hasResponses = Boolean(latestUnderstanding && latestUnderstanding.summary.respondedCount > 0);
 
   return (
-    <div className="space-y-5 max-w-4xl">
+    <div className="space-y-5 max-w-5xl">
       {/* Greeting + Active Class */}
       <section className="space-y-1">
-        <h1 className="text-xl sm:text-2xl font-extrabold text-[#122F46] dark:text-white tracking-tight">
+        <h1 className="text-xl sm:text-2xl font-extrabold text-[#161736] dark:text-white tracking-tight">
           {firstName
             ? isNe
               ? `नमस्ते, ${firstName}!`
@@ -101,7 +120,7 @@ export default function TeacherHomeDashboard({ onNavigateEmbedded = null }) {
               ? 'नमस्ते!'
               : 'Good morning!'}
         </h1>
-        <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">
+        <p className="text-sm font-semibold text-[#59627A] dark:text-[#B8C1E0]">
           {activeClass
             ? `${activeClass.name}${workspace?.subject ? ` • ${isNe ? workspace.subject.nameNe || workspace.subject.nameEn : workspace.subject.nameEn}` : ''} • ${roster.length} ${isNe ? 'विद्यार्थी' : 'students'}`
             : loading
@@ -112,28 +131,32 @@ export default function TeacherHomeDashboard({ onNavigateEmbedded = null }) {
         </p>
       </section>
 
-      {/* Primary Hero Card — Immediately visible above the fold at 360x800 & 390x844 */}
+      {/* Primary Hero Action Card — Above the fold on 360x800 & 390x844 */}
       <section
         aria-label={isNe ? 'कक्षा बुझाइ जाँच' : 'Quick classroom check'}
-        className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] p-5 sm:p-7 shadow-sm space-y-4"
+        className="relative overflow-hidden rounded-2xl border border-[#E2E6F8] dark:border-[#252E63] bg-white dark:bg-[#111638] p-5 sm:p-7 shadow-sm space-y-4"
       >
-        <div className="space-y-1.5">
-          <h2 className="text-lg sm:text-xl font-extrabold text-[#122F46] dark:text-white">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 -right-24 w-64 h-64 rounded-full bg-radial from-[#8B5CF6]/18 via-[#3B82F6]/8 to-transparent blur-2xl"
+        />
+        <div className="relative space-y-1.5">
+          <h2 className="text-lg sm:text-xl font-extrabold text-[#161736] dark:text-white m-0">
             {isNe ? 'तपाईंको कक्षाको बुझाइ कस्तो छ?' : 'How is your class doing?'}
           </h2>
-          <p className="text-sm text-slate-600 dark:text-slate-300">
+          <p className="text-sm text-[#59627A] dark:text-[#B8C1E0] m-0">
             {isNe
               ? 'विद्यार्थीलाई कार्ड घुमाउन लगाएर तुरुन्त प्रतिक्रिया सुन्नुहोस्, वा वैकल्पिक क्विज लिनुहोस्।'
               : 'Ask your class if the lesson makes sense in one tap, or run an optional quiz.'}
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-3 pt-1">
+        <div className="relative flex flex-col sm:flex-row gap-3 pt-1">
           {onNavigateEmbedded ? (
             <button
               type="button"
-              onClick={openPulseUnderstanding}
-              className="flex-1 min-h-[52px] px-5 rounded-xl bg-[#006E64] hover:bg-[#005850] text-white font-bold text-base flex items-center justify-center gap-2.5 shadow-sm cursor-pointer"
+              onClick={() => onNavigateEmbedded('pulse', { mode: 'understanding', autostart: true })}
+              className="flex-1 min-h-[52px] px-5 rounded-xl bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] hover:brightness-110 text-white font-bold text-base flex items-center justify-center gap-2.5 shadow-md cursor-pointer"
             >
               <Camera className="w-5 h-5" aria-hidden="true" />
               <span>{isNe ? 'बुझाइ जाँच्नुहोस्' : 'Check Understanding'}</span>
@@ -141,7 +164,7 @@ export default function TeacherHomeDashboard({ onNavigateEmbedded = null }) {
           ) : (
             <Link
               href="/teacher/pulse/?mode=understanding&autostart=1"
-              className="flex-1 min-h-[52px] px-5 rounded-xl bg-[#006E64] hover:bg-[#005850] text-white font-bold text-base flex items-center justify-center gap-2.5 shadow-sm no-underline"
+              className="flex-1 min-h-[52px] px-5 rounded-xl bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] hover:brightness-110 text-white font-bold text-base flex items-center justify-center gap-2.5 shadow-md no-underline"
             >
               <Camera className="w-5 h-5" aria-hidden="true" />
               <span>{isNe ? 'बुझाइ जाँच्नुहोस्' : 'Check Understanding'}</span>
@@ -151,55 +174,56 @@ export default function TeacherHomeDashboard({ onNavigateEmbedded = null }) {
           {onNavigateEmbedded ? (
             <button
               type="button"
-              onClick={openPulseQuiz}
-              className="sm:w-auto min-h-[52px] px-5 rounded-xl border-2 border-[#122F46]/20 dark:border-slate-600 hover:border-[#006E64] text-[#122F46] dark:text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer"
+              onClick={() => onNavigateEmbedded('pulse', { mode: 'quiz' })}
+              className="sm:w-auto min-h-[52px] px-5 rounded-xl border border-[#E2E6F8] dark:border-[#252E63] bg-[#F7F8FF] dark:bg-[#0D1235] hover:border-[#6941D9] text-[#161736] dark:text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer"
             >
-              <ClipboardCheck className="w-5 h-5 text-[#006E64] dark:text-[#2AB3A6]" aria-hidden="true" />
+              <ClipboardCheck className="w-5 h-5 text-[#6941D9] dark:text-[#22D3EE]" aria-hidden="true" />
               <span>{isNe ? 'क्विज सुरु गर्नुहोस्' : 'Start Quiz'}</span>
             </button>
           ) : (
             <Link
               href="/teacher/pulse/?mode=quiz"
-              className="sm:w-auto min-h-[52px] px-5 rounded-xl border-2 border-[#122F46]/20 dark:border-slate-600 hover:border-[#006E64] text-[#122F46] dark:text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2 no-underline"
+              className="sm:w-auto min-h-[52px] px-5 rounded-xl border border-[#E2E6F8] dark:border-[#252E63] bg-[#F7F8FF] dark:bg-[#0D1235] hover:border-[#6941D9] text-[#161736] dark:text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2 no-underline"
             >
-              <ClipboardCheck className="w-5 h-5 text-[#006E64] dark:text-[#2AB3A6]" aria-hidden="true" />
+              <ClipboardCheck className="w-5 h-5 text-[#6941D9] dark:text-[#22D3EE]" aria-hidden="true" />
               <span>{isNe ? 'क्विज सुरु गर्नुहोस्' : 'Start Quiz'}</span>
             </Link>
           )}
         </div>
       </section>
 
-      {/* Secondary Cards: Last Check Takeaway & Private Follow-Up Requests */}
+      {/* Secondary Cards: Last Classroom Feedback, Students Requesting Help, Upcoming Follow-ups */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <section className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] p-5 space-y-3">
+        {/* Last Classroom Feedback */}
+        <section className="rounded-2xl border border-[#E2E6F8] dark:border-[#252E63] bg-white dark:bg-[#111638] p-5 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-extrabold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-              {isNe ? 'पछिल्लो जाँचको सारांश' : 'Last Check Takeaway'}
+            <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#59627A] dark:text-[#B8C1E0]">
+              {isNe ? 'पछिल्लो कक्षा प्रतिक्रिया' : 'Last Classroom Feedback'}
             </h2>
             {latestUnderstanding?.session?.mode === 'fixture' ? (
-              <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-[#FFC47A]">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#6941D9]/10 dark:bg-[#8B5CF6]/20 text-[#6941D9] dark:text-[#C4B5FD]">
                 {isNe ? 'नमुना पाठ' : 'Sample Lesson'}
               </span>
             ) : null}
           </div>
 
-          {latestUnderstanding ? (
+          {hasResponses ? (
             <div className="space-y-2.5">
-              <div className="font-bold text-base text-[#122F46] dark:text-white">
+              <div className="font-bold text-base text-[#161736] dark:text-white">
                 {latestUnderstanding.session.title}
               </div>
-              <p className="text-sm text-slate-700 dark:text-slate-200">
+              <p className="text-sm text-[#59627A] dark:text-[#B8C1E0]">
                 {isNe
                   ? latestUnderstanding.summary.summaryNe || latestUnderstanding.summary.recommendedActionNe
                   : latestUnderstanding.summary.summaryEn || latestUnderstanding.summary.recommendedActionEn}
               </p>
-              <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-600 dark:text-slate-300">
+              <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-[#59627A] dark:text-[#B8C1E0]">
                 <span>
                   {latestUnderstanding.summary.respondedCount}/{latestUnderstanding.summary.totalRoster}{' '}
                   {isNe ? 'उत्तर' : 'responded'}
                 </span>
                 <span>•</span>
-                <span>
+                <span className="text-[#059669] dark:text-[#34D399]">
                   {latestUnderstanding.summary.counts.A} {isNe ? 'बुझेँ' : 'understood'}
                 </span>
               </div>
@@ -207,7 +231,7 @@ export default function TeacherHomeDashboard({ onNavigateEmbedded = null }) {
                 <button
                   type="button"
                   onClick={() => onNavigateEmbedded('pulse', { mode: 'understanding', sessionId: latestUnderstanding.session.id })}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-[#006E64] dark:text-[#2AB3A6] hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-[#6941D9] dark:text-[#22D3EE] hover:underline cursor-pointer"
                 >
                   {isNe ? 'विवरण हेर्नुहोस्' : 'Open check details'}
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -215,7 +239,7 @@ export default function TeacherHomeDashboard({ onNavigateEmbedded = null }) {
               ) : (
                 <Link
                   href={`/teacher/pulse/?mode=understanding&sessionId=${encodeURIComponent(latestUnderstanding.session.id)}`}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-[#006E64] dark:text-[#2AB3A6] hover:underline no-underline"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-[#6941D9] dark:text-[#22D3EE] hover:underline no-underline"
                 >
                   {isNe ? 'विवरण हेर्नुहोस्' : 'Open check details'}
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -223,32 +247,33 @@ export default function TeacherHomeDashboard({ onNavigateEmbedded = null }) {
               )}
             </div>
           ) : (
-            <p className="text-sm text-slate-600 dark:text-slate-300">
+            <p className="text-sm font-medium text-[#59627A] dark:text-[#B8C1E0]">
               {isNe
-                ? 'अझै जाँच भएको छैन। सुरु गर्न "बुझाइ जाँच्नुहोस्" थिच्नुहोस्।'
-                : 'No checks yet. Tap Check Understanding to start.'}
+                ? 'विद्यार्थीको प्रतिक्रिया पर्खिँदैछ।'
+                : 'Waiting for student responses.'}
             </p>
           )}
         </section>
 
-        <section className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] p-5 space-y-3">
+        {/* Students Requesting Help */}
+        <section className="rounded-2xl border border-[#E2E6F8] dark:border-[#252E63] bg-white dark:bg-[#111638] p-5 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-extrabold uppercase tracking-wide text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-              <MessageSquareHeart className="w-4 h-4 text-[#006E64] dark:text-[#2AB3A6]" aria-hidden="true" />
+            <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#59627A] dark:text-[#B8C1E0] flex items-center gap-1.5">
+              <MessageSquareHeart className="w-4 h-4 text-[#6941D9] dark:text-[#22D3EE]" aria-hidden="true" />
               {isNe ? 'सहयोग मागेका विद्यार्थी (गोप्य)' : 'Students Requesting Help (Private)'}
             </h2>
           </div>
 
           {helpRequests.length > 0 ? (
-            <ul className="divide-y divide-slate-200 dark:divide-slate-700">
+            <ul className="divide-y divide-[#E2E6F8] dark:divide-[#252E63]">
               {helpRequests.map((student) => (
                 <li key={student.id} className="py-2.5 flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="font-bold text-sm text-[#122F46] dark:text-white truncate">
+                    <div className="font-bold text-sm text-[#161736] dark:text-white truncate">
                       {student.fullName}
                     </div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400">
-                      {student.localAlias} • {isNe ? 'व्यक्तिगत सहयोग अनुरोध' : 'Requested individual help'}
+                    <div className="text-xs text-[#59627A] dark:text-[#B8C1E0]">
+                      {student.localAlias} • {isNe ? 'सहयोग अनुरोध' : 'Requested help'}
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
@@ -256,14 +281,14 @@ export default function TeacherHomeDashboard({ onNavigateEmbedded = null }) {
                       <button
                         type="button"
                         onClick={() => onNavigateEmbedded('passports', { learnerId: student.learnerId })}
-                        className="min-h-[36px] px-3 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold text-[#122F46] dark:text-white cursor-pointer"
+                        className="min-h-[36px] px-3 rounded-xl bg-[#F7F8FF] dark:bg-[#18204D] border border-[#E2E6F8] dark:border-[#252E63] text-xs font-bold cursor-pointer"
                       >
                         {isNe ? 'पासपोर्ट' : 'Passport'}
                       </button>
                     ) : (
                       <Link
                         href={`/teacher/passports/?learnerId=${encodeURIComponent(student.learnerId)}`}
-                        className="inline-flex items-center min-h-[36px] px-3 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold text-[#122F46] dark:text-white no-underline"
+                        className="inline-flex items-center min-h-[36px] px-3 rounded-xl bg-[#F7F8FF] dark:bg-[#18204D] border border-[#E2E6F8] dark:border-[#252E63] text-xs font-bold text-[#161736] dark:text-white no-underline"
                       >
                         {isNe ? 'पासपोर्ट' : 'Passport'}
                       </Link>
@@ -273,7 +298,7 @@ export default function TeacherHomeDashboard({ onNavigateEmbedded = null }) {
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-slate-600 dark:text-slate-300">
+            <p className="text-sm text-[#59627A] dark:text-[#B8C1E0]">
               {isNe ? 'अहिले व्यक्तिगत सहयोगको अनुरोध छैन।' : 'No individual help requests waiting.'}
             </p>
           )}
@@ -282,7 +307,7 @@ export default function TeacherHomeDashboard({ onNavigateEmbedded = null }) {
             <button
               type="button"
               onClick={() => onNavigateEmbedded('sathi')}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#006E64] dark:text-[#2AB3A6] hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6941D9] dark:text-[#22D3EE] hover:underline cursor-pointer"
             >
               <Users className="w-3.5 h-3.5" aria-hidden="true" />
               {isNe ? 'सिकाऔँ साथीमा जानुहोस्' : 'Open Sikau Sathi'}
@@ -290,7 +315,7 @@ export default function TeacherHomeDashboard({ onNavigateEmbedded = null }) {
           ) : (
             <Link
               href="/teacher/sathi/"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#006E64] dark:text-[#2AB3A6] hover:underline no-underline"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6941D9] dark:text-[#22D3EE] hover:underline no-underline"
             >
               <Users className="w-3.5 h-3.5" aria-hidden="true" />
               {isNe ? 'सिकाऔँ साथीमा जानुहोस्' : 'Open Sikau Sathi'}
@@ -299,101 +324,139 @@ export default function TeacherHomeDashboard({ onNavigateEmbedded = null }) {
         </section>
       </div>
 
-      {/* Recent Classroom Activities */}
-      <section className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] p-5 space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-extrabold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-            {isNe ? 'हालैका कक्षा पाठहरू' : 'Recent Classroom Activities'}
-          </h2>
-          {onNavigateEmbedded ? (
-            <button
-              type="button"
-              onClick={() => onNavigateEmbedded('passports')}
-              className="inline-flex items-center gap-1 text-xs font-bold text-[#006E64] dark:text-[#2AB3A6] hover:underline cursor-pointer"
-            >
-              <Award className="w-3.5 h-3.5" aria-hidden="true" />
-              {isNe ? 'सबै ई-पासपोर्ट' : 'All E-Passports'}
-            </button>
-          ) : (
-            <Link
-              href="/teacher/passports/"
-              className="inline-flex items-center gap-1 text-xs font-bold text-[#006E64] dark:text-[#2AB3A6] hover:underline no-underline"
-            >
-              <Award className="w-3.5 h-3.5" aria-hidden="true" />
-              {isNe ? 'सबै ई-पासपोर्ट' : 'All E-Passports'}
-            </Link>
-          )}
-        </div>
+      {/* Bottom Row: Upcoming Follow-Ups & Recent Classroom Activities */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Upcoming Follow-Ups */}
+        <section className="rounded-2xl border border-[#E2E6F8] dark:border-[#252E63] bg-white dark:bg-[#111638] p-5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#59627A] dark:text-[#B8C1E0] flex items-center gap-1.5">
+              <CalendarClock className="w-4 h-4 text-[#2563EB] dark:text-[#22D3EE]" aria-hidden="true" />
+              {isNe ? 'आगामी पुनः जाँचहरू' : 'Upcoming Follow-ups'}
+            </h2>
+            {onNavigateEmbedded ? (
+              <button
+                type="button"
+                onClick={() => onNavigateEmbedded('passports')}
+                className="text-xs font-bold text-[#6941D9] dark:text-[#22D3EE] hover:underline cursor-pointer"
+              >
+                {isNe ? 'ई-पासपोर्ट' : 'E-Passport'}
+              </button>
+            ) : (
+              <Link
+                href="/teacher/passports/"
+                className="text-xs font-bold text-[#6941D9] dark:text-[#22D3EE] hover:underline no-underline"
+              >
+                {isNe ? 'ई-पासपोर्ट' : 'E-Passport'}
+              </Link>
+            )}
+          </div>
 
-        {recentLessons.length === 0 ? (
-          <p className="text-sm text-slate-600 dark:text-slate-300">
-            {isNe ? 'कुनै पाठ फेला परेन।' : 'No recent lessons yet.'}
-          </p>
-        ) : (
-          <div className="divide-y divide-slate-200 dark:divide-slate-700">
-            {recentLessons.map((ses) => {
-              const isUnderstanding = (ses.sessionType || ses.session_type) === 'understanding_check';
-              const isSample = ses.mode === 'fixture';
-              return (
-                <div key={ses.id} className="py-3 flex flex-wrap items-center justify-between gap-2">
-                  <div className="min-w-0 space-y-0.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-bold text-sm text-[#122F46] dark:text-white">
-                        {ses.title}
-                      </span>
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                          isSample
-                            ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-[#FFC47A]'
-                            : 'bg-teal-50 dark:bg-teal-900/40 text-[#006E64] dark:text-[#2AB3A6]'
-                        }`}
-                      >
-                        {isSample
-                          ? isNe
-                            ? 'नमुना पाठ'
-                            : 'Sample Lesson'
-                          : isNe
-                            ? 'प्रत्यक्ष पाठ'
-                            : 'Live Lesson'}
-                      </span>
+          {upcomingFollowUps.length === 0 ? (
+            <p className="text-sm text-[#59627A] dark:text-[#B8C1E0]">
+              {isNe ? 'तोकिएको आगामी पुनः जाँच मिति छैन।' : 'No follow-up dates scheduled yet.'}
+            </p>
+          ) : (
+            <ul className="divide-y divide-[#E2E6F8] dark:divide-[#252E63]">
+              {upcomingFollowUps.map((item) => (
+                <li key={item.id} className="py-2.5 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="font-bold text-sm text-[#161736] dark:text-white truncate">
+                      {item.studentName} · {item.skillName}
                     </div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400">
-                      {isUnderstanding
-                        ? isNe
-                          ? 'बुझाइ जाँच (अङ्क बिना)'
-                          : 'Understanding Check (ungraded)'
-                        : isNe
-                          ? 'क्विज र सिकाइ जाँच'
-                          : 'Quiz'}
+                    <div className="text-xs text-[#59627A] dark:text-[#B8C1E0] truncate">
+                      {item.nextCheckDate}{item.nextStep ? ` • ${item.nextStep}` : ''}
                     </div>
                   </div>
-                  {onNavigateEmbedded ? (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onNavigateEmbedded('pulse', {
-                          mode: isUnderstanding ? 'understanding' : 'quiz',
-                          sessionId: ses.id,
-                        })
-                      }
-                      className="min-h-[38px] px-3 rounded-lg border border-slate-300 dark:border-slate-600 text-xs font-bold hover:border-[#006E64] cursor-pointer"
-                    >
-                      {isNe ? 'खोल्नुहोस्' : 'Open'}
-                    </button>
-                  ) : (
-                    <Link
-                      href={`/teacher/pulse/?mode=${isUnderstanding ? 'understanding' : 'quiz'}&sessionId=${encodeURIComponent(ses.id)}`}
-                      className="inline-flex items-center min-h-[38px] px-3 rounded-lg border border-slate-300 dark:border-slate-600 text-xs font-bold text-[#122F46] dark:text-white hover:border-[#006E64] no-underline"
-                    >
-                      {isNe ? 'खोल्नुहोस्' : 'Open'}
-                    </Link>
-                  )}
-                </div>
-              );
-            })}
+                  <Link
+                    href={`/teacher/passports/?learnerId=${encodeURIComponent(item.learnerId)}`}
+                    className="shrink-0 min-h-[34px] px-3 inline-flex items-center rounded-xl border border-[#E2E6F8] dark:border-[#252E63] text-xs font-bold no-underline text-inherit hover:border-[#6941D9]"
+                  >
+                    {isNe ? 'खोल्नुहोस्' : 'View'}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        {/* Recent Classroom Activities */}
+        <section className="rounded-2xl border border-[#E2E6F8] dark:border-[#252E63] bg-white dark:bg-[#111638] p-5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#59627A] dark:text-[#B8C1E0]">
+              {isNe ? 'हालैका कक्षा पाठहरू' : 'Recent Classroom Activities'}
+            </h2>
+            {onNavigateEmbedded ? (
+              <button
+                type="button"
+                onClick={() => onNavigateEmbedded('passports')}
+                className="inline-flex items-center gap-1 text-xs font-bold text-[#6941D9] dark:text-[#22D3EE] hover:underline cursor-pointer"
+              >
+                <Award className="w-3.5 h-3.5" aria-hidden="true" />
+                {isNe ? 'सबै ई-पासपोर्ट' : 'All E-Passports'}
+              </button>
+            ) : (
+              <Link
+                href="/teacher/passports/"
+                className="inline-flex items-center gap-1 text-xs font-bold text-[#6941D9] dark:text-[#22D3EE] hover:underline no-underline"
+              >
+                <Award className="w-3.5 h-3.5" aria-hidden="true" />
+                {isNe ? 'सबै ई-पासपोर्ट' : 'All E-Passports'}
+              </Link>
+            )}
           </div>
-        )}
-      </section>
+
+          {recentLessons.length === 0 ? (
+            <p className="text-sm text-[#59627A] dark:text-[#B8C1E0]">
+              {isNe ? 'विद्यार्थीको प्रतिक्रिया पर्खिँदैछ।' : 'Waiting for student responses.'}
+            </p>
+          ) : (
+            <div className="divide-y divide-[#E2E6F8] dark:divide-[#252E63]">
+              {recentLessons.map((ses) => {
+                const isUnderstanding = (ses.sessionType || ses.session_type) === 'understanding_check';
+                return (
+                  <div key={ses.id} className="py-2.5 flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-bold text-sm text-[#161736] dark:text-white truncate">
+                        {ses.title}
+                      </div>
+                      <div className="text-xs text-[#59627A] dark:text-[#B8C1E0]">
+                        {isUnderstanding
+                          ? isNe
+                            ? 'बुझाइ जाँच'
+                            : 'Understanding Check'
+                          : isNe
+                            ? 'क्विज'
+                            : 'Quiz'}
+                      </div>
+                    </div>
+                    {onNavigateEmbedded ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onNavigateEmbedded('pulse', {
+                            mode: isUnderstanding ? 'understanding' : 'quiz',
+                            sessionId: ses.id,
+                          })
+                        }
+                        className="min-h-[36px] px-3 rounded-xl border border-[#E2E6F8] dark:border-[#252E63] text-xs font-bold hover:border-[#6941D9] cursor-pointer shrink-0"
+                      >
+                        {isNe ? 'खोल्नुहोस्' : 'Open'}
+                      </button>
+                    ) : (
+                      <Link
+                        href={`/teacher/pulse/?mode=${isUnderstanding ? 'understanding' : 'quiz'}&sessionId=${encodeURIComponent(ses.id)}`}
+                        className="inline-flex items-center min-h-[36px] px-3 rounded-xl border border-[#E2E6F8] dark:border-[#252E63] text-xs font-bold text-[#161736] dark:text-white hover:border-[#6941D9] no-underline shrink-0"
+                      >
+                        {isNe ? 'खोल्नुहोस्' : 'Open'}
+                      </Link>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

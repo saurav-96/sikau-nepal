@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  AlertTriangle,
   Award,
+  BarChart3,
+  BookOpen,
   Camera,
   ChevronLeft,
   ChevronRight,
@@ -13,19 +14,18 @@ import {
   CloudOff,
   ExternalLink,
   Globe,
+  GraduationCap,
   HelpCircle,
   Home,
   LogOut,
   Moon,
-  Printer,
   RefreshCw,
-  RotateCcw,
+  Settings,
   ShieldAlert,
   Sun,
   User,
   Users,
   Wifi,
-  Wrench,
 } from 'lucide-react';
 import { useAuth, useTheme } from '@/components/providers/AppProviders';
 import { useI18n } from '@/lib/i18n';
@@ -34,11 +34,21 @@ import { useTeacherWorkspace } from '@/components/teacher/TeacherWorkspaceContex
 
 const BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH || '').replace(/\/+$/, '');
 
-const NAV_ITEMS = [
-  { id: 'home', href: '/teacher/', icon: Home, en: 'Home', mobileEn: 'Home', ne: 'गृह', mobileNe: 'गृह' },
-  { id: 'pulse', href: '/teacher/pulse/', icon: Camera, en: 'ClassPulse', mobileEn: 'Pulse', ne: 'क्लासपल्स', mobileNe: 'पल्स' },
-  { id: 'sathi', href: '/teacher/sathi/', icon: Users, en: 'Sikau Sathi', mobileEn: 'Sathi', ne: 'सिकाऔँ साथी', mobileNe: 'साथी' },
-  { id: 'passports', href: '/teacher/passports/', icon: Award, en: 'E-Passport', mobileEn: 'Passport', ne: 'ई-पासपोर्ट', mobileNe: 'पासपोर्ट' },
+const SIDEBAR_ITEMS = [
+  { id: 'home', href: '/teacher/', icon: Home, en: 'Dashboard', ne: 'गृहपृष्ठ' },
+  { id: 'pulse', href: '/teacher/pulse/', icon: Camera, en: 'ClassPulse', ne: 'क्लासपल्स' },
+  { id: 'sathi', href: '/teacher/sathi/', icon: Users, en: 'Sikau Sathi', ne: 'सिकाऔँ साथी' },
+  { id: 'passports', href: '/teacher/passports/', icon: Award, en: 'E-Passport', ne: 'ई-पासपोर्ट' },
+  { id: 'classes', href: '/teacher/classes/', icon: BookOpen, en: 'My Classes', ne: 'मेरा कक्षाहरू' },
+  { id: 'reports', href: '/teacher/reports/', icon: BarChart3, en: 'Reports', ne: 'प्रतिवेदन' },
+  { id: 'settings', href: '/teacher/settings/', icon: Settings, en: 'Settings', ne: 'सेटिङ' },
+];
+
+const MOBILE_NAV_ITEMS = [
+  { id: 'home', href: '/teacher/', icon: Home, en: 'Home', ne: 'गृह' },
+  { id: 'pulse', href: '/teacher/pulse/', icon: Camera, en: 'ClassPulse', ne: 'पल्स' },
+  { id: 'sathi', href: '/teacher/sathi/', icon: Users, en: 'Sathi', ne: 'साथी' },
+  { id: 'passports', href: '/teacher/passports/', icon: Award, en: 'Passport', ne: 'पासपोर्ट' },
 ];
 
 export default function TeacherNavShell({
@@ -48,7 +58,7 @@ export default function TeacherNavShell({
 }) {
   const router = useRouter();
   const { user, authLoading, logout, demoMode } = useAuth();
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, mounted } = useTheme();
   const { lang, toggleLang } = useI18n();
   const isNe = lang === 'ne';
 
@@ -68,11 +78,8 @@ export default function TeacherNavShell({
   const [collapsedSidebar, setCollapsedSidebar] = useState(false);
   const [syncMenuOpen, setSyncMenuOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
-  const [toolsOpen, setToolsOpen] = useState(false);
-  const [resettingDemo, setResettingDemo] = useState(false);
   const shellRef = useRef(null);
 
-  // Close popovers on Escape
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === 'Escape') {
@@ -111,37 +118,21 @@ export default function TeacherNavShell({
     };
   }, [embedded, resolveParentOrigin, activeRoute, selectedClassId]);
 
-  const handleResetDemo = async () => {
-    if (!demoMode || resettingDemo) return;
-    const ok = window.confirm(
-      isNe
-        ? 'के तपाईं सबै काल्पनिक डेमो डाटा सुरुको अवस्थामा फर्काउन चाहनुहुन्छ?'
-        : 'Reset all fictional demo data back to its initial state?'
-    );
-    if (!ok) return;
-    setResettingDemo(true);
-    try {
-      await fetch('/api/demo/reset', { method: 'POST', credentials: 'same-origin' });
-      window.location.reload();
-    } finally {
-      setResettingDemo(false);
-    }
-  };
-
   const handleLogout = async () => {
     await logout();
     router.push('/login/');
   };
 
   const handleStandaloneFallback = () => {
-    const targetPath =
-      activeRoute === 'pulse'
-        ? '/teacher/pulse/'
-        : activeRoute === 'sathi'
-          ? '/teacher/sathi/'
-          : activeRoute === 'passports'
-            ? '/teacher/passports/'
-            : '/teacher/';
+    const routeMap = {
+      pulse: '/teacher/pulse/',
+      sathi: '/teacher/sathi/',
+      passports: '/teacher/passports/',
+      classes: '/teacher/classes/',
+      reports: '/teacher/reports/',
+      settings: '/teacher/settings/',
+    };
+    const targetPath = routeMap[activeRoute] || '/teacher/';
     window.open(`${BASE_PATH}${targetPath}`, '_blank', 'noopener,noreferrer');
   };
 
@@ -160,10 +151,9 @@ export default function TeacherNavShell({
         ? 'अनलाइन'
         : 'Online';
 
-  // Gate unauthenticated / wrong-portal / mismatched-school states BEFORE rendering workspace
   if (authLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F7F8FA] dark:bg-[#0B1620] p-4">
+      <div className="min-h-screen flex items-center justify-center bg-[#F7F8FF] dark:bg-[#080B27] p-4">
         <StatusBanner variant="loading" title={isNe ? 'लोड हुँदैछ...' : 'Loading classroom workspace...'} />
       </div>
     );
@@ -171,7 +161,7 @@ export default function TeacherNavShell({
 
   if (!user || user.role !== 'teacher') {
     return (
-      <div className="min-h-screen bg-[#F7F8FA] dark:bg-[#0B1620] p-4 sm:p-8 flex items-center justify-center">
+      <div className="min-h-screen bg-[#F7F8FF] dark:bg-[#080B27] p-4 sm:p-8 flex items-center justify-center">
         <div className="max-w-lg w-full space-y-4">
           <StatusBanner
             variant="forbidden"
@@ -189,7 +179,7 @@ export default function TeacherNavShell({
           <div className="flex flex-wrap gap-2">
             <Link
               href="/login/?tab=teacher"
-              className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-xl bg-[#006E64] text-white font-bold text-sm no-underline"
+              className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-xl bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] text-white font-bold text-sm no-underline"
             >
               {isNe ? 'शिक्षक साइन इन' : 'Sign in as Teacher'}
             </Link>
@@ -201,18 +191,18 @@ export default function TeacherNavShell({
 
   if (schoolMismatch) {
     return (
-      <div className="min-h-[380px] bg-[#F7F8FA] dark:bg-[#0B1620] p-6 flex items-center justify-center">
-        <div className="max-w-lg w-full rounded-2xl border-2 border-red-300 dark:border-red-800 bg-white dark:bg-[#122333] p-6 space-y-4 shadow-sm">
+      <div className="min-h-[380px] bg-[#F7F8FF] dark:bg-[#080B27] p-6 flex items-center justify-center">
+        <div className="max-w-lg w-full rounded-2xl border-2 border-red-300 dark:border-red-800 bg-white dark:bg-[#111638] p-6 space-y-4 shadow-sm">
           <div className="flex items-start gap-3">
-            <ShieldAlert className="w-6 h-6 text-red-600 dark:text-red-400 shrink-0 mt-0.5" aria-hidden="true" />
+            <ShieldAlert className="w-6 h-6 text-red-600 dark:text-[#F87171] shrink-0 mt-0.5" aria-hidden="true" />
             <div>
-              <h2 className="text-lg font-extrabold text-[#122F46] dark:text-white">
+              <h2 className="text-lg font-extrabold text-[#161736] dark:text-white">
                 {isNe ? 'यो खाता अर्को विद्यालयको हो' : 'This account belongs to another school'}
               </h2>
-              <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
+              <p className="text-sm text-[#59627A] dark:text-[#B8C1E0] mt-1">
                 {isNe
-                  ? `तपाईं हाल ${user.schoolName || user.schoolId} को शिक्षकको रूपमा साइन इन हुनुहुन्छ, त्यसैले अर्को विद्यालय (${hostSchoolId}) को पोर्टल भित्र यो कार्यक्षेत्र देखाउन मिल्दैन।`
-                  : `You are currently signed in to ${user.schoolName || user.schoolId}. For strict school data isolation, this account cannot be mounted inside a different school's ERP frame.`}
+                  ? `तपाईं हाल ${user.schoolName || user.schoolId} को शिक्षकको रूपमा साइन इन हुनुहुन्छ, त्यसैले अर्को विद्यालय (${hostSchoolId}) भित्र देखाउन मिल्दैन।`
+                  : `You are signed in to ${user.schoolName || user.schoolId}. For strict school data isolation, this account cannot be mounted inside another school's portal.`}
               </p>
             </div>
           </div>
@@ -220,14 +210,14 @@ export default function TeacherNavShell({
             <button
               type="button"
               onClick={handleLogout}
-              className="min-h-[44px] px-4 rounded-xl bg-[#006E64] text-white text-sm font-bold cursor-pointer"
+              className="min-h-[44px] px-4 rounded-xl bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] text-white text-sm font-bold cursor-pointer"
             >
               {isNe ? 'अर्को खाताबाट साइन इन गर्नुहोस्' : 'Switch account'}
             </button>
             <button
               type="button"
               onClick={handleStandaloneFallback}
-              className="min-h-[44px] px-4 rounded-xl border border-slate-300 dark:border-slate-600 text-sm font-bold cursor-pointer"
+              className="min-h-[44px] px-4 rounded-xl border border-[#E2E6F8] dark:border-[#252E63] text-sm font-bold cursor-pointer"
             >
               {isNe ? 'आफ्नो विद्यालयको एप खोल्नुहोस्' : 'Open your school workspace'}
             </button>
@@ -240,266 +230,295 @@ export default function TeacherNavShell({
   return (
     <div
       ref={shellRef}
-      className={`${embedded ? 'min-h-[600px]' : 'min-h-screen pb-20 md:pb-0'} flex flex-col bg-[#F7F8FA] dark:bg-[#0B1620] text-[#102436] dark:text-[#F1F5F9]`}
+      className={`${embedded ? 'min-h-[600px]' : 'min-h-screen pb-20 md:pb-0'} flex flex-col bg-[#F7F8FF] dark:bg-[#080B27] text-[#161736] dark:text-white`}
     >
-      {/* Slim Header */}
+      {/* Top Navigation */}
       {!embedded ? (
-        <header className="sticky top-0 z-30 bg-[#122F46] text-white border-b border-white/10">
-          <div className="max-w-7xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <Link
-                href="/teacher/"
-                className="flex items-center gap-2 text-white no-underline shrink-0"
-              >
-                <img
-                  src={`${BASE_PATH}/icons/sikau-icon.svg`}
-                  alt=""
-                  aria-hidden="true"
-                  className="w-7 h-7 rounded-md shrink-0"
-                />
-                <span className="font-extrabold text-sm sm:text-base tracking-tight whitespace-nowrap">
-                  {isNe ? 'सिकाऔँ नेपाल' : 'Sikau Nepal'}
-                </span>
-              </Link>
+        <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#0D1235]/95 backdrop-blur-md border-b border-[#E2E6F8] dark:border-[#252E63]">
+          <div className="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            {/* Row 1 on mobile: Brand + Actions */}
+            <div className="flex items-center justify-between gap-2 min-w-0 sm:flex-1">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Link
+                  href="/teacher/"
+                  className="flex items-center gap-2 text-[#161736] dark:text-white no-underline shrink-0"
+                >
+                  <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#9333EA] via-[#4F46E5] to-[#2563EB] flex items-center justify-center shadow-xs shrink-0">
+                    <GraduationCap className="w-4 h-4 text-white" aria-hidden="true" />
+                  </span>
+                  <span className="font-extrabold text-sm sm:text-base tracking-tight whitespace-nowrap">
+                    {isNe ? 'सिकाऔँ नेपाल' : 'Sikau Nepal'}
+                  </span>
+                </Link>
 
-              {demoMode ? (
-                <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FFB460] text-[#122F46] whitespace-nowrap">
-                  {isNe ? 'डेमो डाटा' : 'Demo data'}
-                </span>
-              ) : null}
+                {demoMode ? (
+                  <span className="hidden lg:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#6941D9]/10 dark:bg-[#8B5CF6]/20 text-[#6941D9] dark:text-[#C4B5FD] whitespace-nowrap">
+                    {isNe ? 'नमुना डेटा' : 'Sample data'}
+                  </span>
+                ) : null}
 
-              {classes.length > 0 ? (
-                <label className="sr-only" htmlFor="teacher-header-class">
+                {classes.length > 0 ? (
+                  <div className="hidden sm:block">
+                    <label className="sr-only" htmlFor="teacher-header-class">
+                      {isNe ? 'कक्षा छान्नुहोस्' : 'Select class'}
+                    </label>
+                    <select
+                      id="teacher-header-class"
+                      value={selectedClassId}
+                      onChange={(e) => setSelectedClassId(e.target.value)}
+                      className="max-w-[230px] min-h-[38px] rounded-xl bg-[#F7F8FF] dark:bg-[#111638] border border-[#E2E6F8] dark:border-[#252E63] px-3 text-xs sm:text-sm font-bold text-[#161736] dark:text-white truncate"
+                    >
+                      {classes.map((cls) => (
+                        <option key={cls.id} value={cls.id}>
+                          {cls.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                ) : null}
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0 relative">
+                {/* Compact Online/Sync Pill */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSyncMenuOpen((o) => !o);
+                    setAccountMenuOpen(false);
+                  }}
+                  aria-expanded={syncMenuOpen}
+                  aria-label={isNe ? 'अफलाइन र सिङ्क स्थिति' : 'Sync status'}
+                  className={`inline-flex items-center gap-1.5 min-h-[38px] px-2.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                    !isOnline
+                      ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-700 text-amber-900 dark:text-[#FBBF24]'
+                      : pendingCount > 0 || conflictCount > 0
+                        ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-700 text-amber-900 dark:text-[#FBBF24]'
+                        : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-[#34D399]'
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`w-2 h-2 rounded-full ${
+                      !isOnline ? 'bg-amber-500' : pendingCount > 0 ? 'bg-amber-500' : 'bg-[#34D399]'
+                    }`}
+                  />
+                  <span className="hidden xs:inline sm:inline whitespace-nowrap">{syncLabel}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={toggleLang}
+                  aria-label={isNe ? 'Switch to English' : 'नेपालीमा बदल्नुहोस्'}
+                  className="inline-flex items-center gap-1 min-h-[38px] px-2.5 rounded-xl border border-[#E2E6F8] dark:border-[#252E63] bg-[#F7F8FF] dark:bg-[#111638] text-xs font-bold cursor-pointer"
+                >
+                  <Globe className="w-3.5 h-3.5 text-[#6941D9] dark:text-[#22D3EE]" aria-hidden="true" />
+                  <span>{isNe ? 'EN' : 'नेपाली'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+                  className="inline-flex items-center justify-center min-h-[38px] min-w-[38px] rounded-xl border border-[#E2E6F8] dark:border-[#252E63] bg-[#F7F8FF] dark:bg-[#111638] cursor-pointer"
+                >
+                  {mounted && theme === 'dark' ? (
+                    <Sun className="w-4 h-4 text-[#FBBF24]" aria-hidden="true" />
+                  ) : (
+                    <Moon className="w-4 h-4 text-[#6941D9]" aria-hidden="true" />
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAccountMenuOpen((o) => !o);
+                    setSyncMenuOpen(false);
+                  }}
+                  aria-label={isNe ? 'शिक्षक प्रोफाइल' : 'Teacher profile'}
+                  aria-expanded={accountMenuOpen}
+                  className="inline-flex items-center gap-1.5 min-h-[38px] px-2.5 rounded-xl border border-[#E2E6F8] dark:border-[#252E63] bg-[#F7F8FF] dark:bg-[#111638] text-xs font-bold cursor-pointer"
+                >
+                  <User className="w-4 h-4 text-[#6941D9] dark:text-[#8B5CF6]" aria-hidden="true" />
+                  <span className="hidden lg:inline max-w-[120px] truncate">{user.fullName}</span>
+                </button>
+
+                {/* Sync Dropdown Popover */}
+                {syncMenuOpen ? (
+                  <div
+                    role="dialog"
+                    aria-label={isNe ? 'सिङ्क विवरण' : 'Sync details'}
+                    className="absolute right-0 top-12 w-72 sm:w-80 rounded-2xl bg-white dark:bg-[#111638] text-[#161736] dark:text-white border border-[#E2E6F8] dark:border-[#252E63] shadow-xl p-4 space-y-3 z-50"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-extrabold uppercase tracking-wider text-[#59627A] dark:text-[#B8C1E0]">
+                        {isNe ? 'अफलाइन र सिङ्क स्थिति' : 'Sync & Offline Status'}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-xs font-bold text-[#6941D9] dark:text-[#22D3EE]">
+                        {isOnline ? <Wifi className="w-3.5 h-3.5" /> : <CloudOff className="w-3.5 h-3.5" />}
+                        {isOnline ? (isNe ? 'अनलाइन' : 'Online') : isNe ? 'अफलाइन' : 'Offline'}
+                      </span>
+                    </div>
+                    <div className="text-xs space-y-1 text-[#59627A] dark:text-[#B8C1E0]">
+                      <div>
+                        <strong className="text-[#161736] dark:text-white">
+                          {isNe ? 'सिङ्क हुन बाँकी परिवर्तनहरू:' : 'Changes waiting to sync:'}
+                        </strong>{' '}
+                        {pendingCount}
+                      </div>
+                      <div>
+                        <strong className="text-[#161736] dark:text-white">
+                          {isNe ? 'पछिल्लो सिङ्क:' : 'Last sync:'}
+                        </strong>{' '}
+                        {offline?.lastSyncAt
+                          ? new Date(offline.lastSyncAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                          : isNe
+                            ? 'अझै भएको छैन'
+                            : 'Not synced yet'}
+                      </div>
+                      <div>
+                        <strong className="text-[#161736] dark:text-white">
+                          {isNe ? 'अफलाइन कक्षा प्याक:' : 'Offline lesson pack:'}
+                        </strong>{' '}
+                        {offline?.packPrepared
+                          ? offline?.packExpired
+                            ? isNe
+                              ? 'म्याद सकियो'
+                              : 'Expired'
+                            : isNe
+                              ? 'तयार छ'
+                              : 'Ready'
+                          : isNe
+                            ? 'तयार गरिएको छैन'
+                            : 'Not prepared'}
+                      </div>
+                    </div>
+
+                    {conflictCount > 0 ? (
+                      <div className="rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 p-2.5 text-xs text-amber-950 dark:text-[#FBBF24]">
+                        {isNe
+                          ? `${conflictCount} सिङ्क द्वन्द्व समीक्षा गर्न आवश्यक छ।`
+                          : `${conflictCount} sync conflict(s) need review.`}
+                      </div>
+                    ) : null}
+
+                    <div className="flex flex-col gap-2">
+                      <button
+                        type="button"
+                        onClick={() => offline?.syncNow?.()}
+                        disabled={!isOnline || offline?.syncStatus === 'syncing'}
+                        className="w-full min-h-[40px] rounded-xl bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] text-white text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                        {offline?.syncStatus === 'syncing'
+                          ? isNe
+                            ? 'सिङ्क हुँदैछ...'
+                            : 'Syncing...'
+                          : isNe
+                            ? 'अहिले सिङ्क गर्नुहोस्'
+                            : 'Sync / Retry Now'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => offline?.preparePack?.()}
+                        className="w-full min-h-[40px] rounded-xl border border-[#E2E6F8] dark:border-[#252E63] text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <CloudDownload className="w-3.5 h-3.5" aria-hidden="true" />
+                        {isNe ? 'अफलाइन प्याक तयार गर्नुहोस्' : 'Prepare Offline Pack'}
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
+
+                {/* Account Dropdown Popover */}
+                {accountMenuOpen ? (
+                  <div
+                    role="dialog"
+                    aria-label={isNe ? 'खाता मेनु' : 'Account menu'}
+                    className="absolute right-0 top-12 w-64 rounded-2xl bg-white dark:bg-[#111638] text-[#161736] dark:text-white border border-[#E2E6F8] dark:border-[#252E63] shadow-xl p-3 space-y-1.5 z-50"
+                  >
+                    <div className="px-2 py-1.5 border-b border-[#E2E6F8] dark:border-[#252E63]">
+                      <div className="text-sm font-bold truncate">{user.fullName}</div>
+                      <div className="text-xs text-[#59627A] dark:text-[#B8C1E0] truncate">
+                        {user.schoolName}
+                      </div>
+                    </div>
+                    <Link
+                      href="/teacher/classes/"
+                      onClick={() => setAccountMenuOpen(false)}
+                      className="flex items-center gap-2 min-h-[38px] px-2 rounded-xl hover:bg-[#F7F8FF] dark:hover:bg-[#18204D] text-xs font-semibold no-underline text-inherit"
+                    >
+                      <BookOpen className="w-4 h-4 text-[#6941D9] dark:text-[#8B5CF6]" aria-hidden="true" />
+                      {isNe ? 'मेरा कक्षाहरू' : 'My Classes'}
+                    </Link>
+                    <Link
+                      href="/teacher/reports/"
+                      onClick={() => setAccountMenuOpen(false)}
+                      className="flex items-center gap-2 min-h-[38px] px-2 rounded-xl hover:bg-[#F7F8FF] dark:hover:bg-[#18204D] text-xs font-semibold no-underline text-inherit"
+                    >
+                      <BarChart3 className="w-4 h-4 text-[#2563EB] dark:text-[#22D3EE]" aria-hidden="true" />
+                      {isNe ? 'प्रतिवेदन' : 'Reports'}
+                    </Link>
+                    <Link
+                      href="/teacher/settings/"
+                      onClick={() => setAccountMenuOpen(false)}
+                      className="flex items-center gap-2 min-h-[38px] px-2 rounded-xl hover:bg-[#F7F8FF] dark:hover:bg-[#18204D] text-xs font-semibold no-underline text-inherit"
+                    >
+                      <Settings className="w-4 h-4 text-[#6941D9] dark:text-[#8B5CF6]" aria-hidden="true" />
+                      {isNe ? 'सेटिङ र कार्ड प्रिन्ट' : 'Settings & Printable Cards'}
+                    </Link>
+                    <Link
+                      href="/help/"
+                      onClick={() => setAccountMenuOpen(false)}
+                      className="flex items-center gap-2 min-h-[38px] px-2 rounded-xl hover:bg-[#F7F8FF] dark:hover:bg-[#18204D] text-xs font-semibold no-underline text-inherit"
+                    >
+                      <HelpCircle className="w-4 h-4 text-[#6941D9] dark:text-[#22D3EE]" aria-hidden="true" />
+                      {isNe ? 'सहायता' : 'Help Center'}
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="w-full flex items-center gap-2 min-h-[38px] px-2 rounded-xl hover:bg-red-50 dark:hover:bg-red-950/30 text-xs font-bold text-[#DC2626] dark:text-[#F87171] cursor-pointer text-left"
+                    >
+                      <LogOut className="w-4 h-4" aria-hidden="true" />
+                      {isNe ? 'साइन आउट' : 'Sign out'}
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+            </div>
+
+            {/* Clean non-overlapping Class Selector row on narrow mobile screens (< sm) */}
+            {classes.length > 0 ? (
+              <div className="sm:hidden w-full">
+                <label className="sr-only" htmlFor="teacher-mobile-class">
                   {isNe ? 'कक्षा छान्नुहोस्' : 'Select class'}
                 </label>
-              ) : null}
-              {classes.length > 0 ? (
                 <select
-                  id="teacher-header-class"
+                  id="teacher-mobile-class"
                   value={selectedClassId}
                   onChange={(e) => setSelectedClassId(e.target.value)}
-                  className="max-w-[145px] sm:max-w-[220px] min-h-[36px] rounded-lg bg-white/10 border border-white/20 px-2.5 text-xs sm:text-sm font-semibold text-white truncate"
+                  className="w-full min-h-[38px] rounded-xl bg-[#F7F8FF] dark:bg-[#111638] border border-[#E2E6F8] dark:border-[#252E63] px-3 text-xs font-bold text-[#161736] dark:text-white"
                 >
                   {classes.map((cls) => (
-                    <option key={cls.id} value={cls.id} className="text-slate-900">
+                    <option key={cls.id} value={cls.id}>
                       {cls.name}
                     </option>
                   ))}
                 </select>
-              ) : null}
-            </div>
-
-            <div className="flex items-center gap-1.5 shrink-0 relative">
-              {/* Tappable compact Sync indicator */}
-              <button
-                type="button"
-                onClick={() => {
-                  setSyncMenuOpen((o) => !o);
-                  setAccountMenuOpen(false);
-                }}
-                aria-expanded={syncMenuOpen}
-                className={`inline-flex items-center gap-1.5 min-h-[36px] px-2.5 rounded-lg text-xs font-bold border cursor-pointer ${
-                  !isOnline
-                    ? 'bg-amber-500/20 border-amber-300/60 text-[#FFC47A]'
-                    : pendingCount > 0 || conflictCount > 0
-                      ? 'bg-amber-500/20 border-amber-300/60 text-[#FFB460]'
-                      : 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200'
-                }`}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`w-2 h-2 rounded-full ${
-                    !isOnline
-                      ? 'bg-amber-400'
-                      : pendingCount > 0
-                        ? 'bg-[#FFB460]'
-                        : 'bg-emerald-400'
-                  }`}
-                />
-                <span className="hidden xs:inline sm:inline whitespace-nowrap">{syncLabel}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={toggleLang}
-                aria-label={isNe ? 'Switch to English' : 'नेपालीमा बदल्नुहोस्'}
-                className="inline-flex items-center gap-1 min-h-[36px] px-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-white cursor-pointer"
-              >
-                <Globe className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{isNe ? 'EN' : 'नेपाली'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-                className="inline-flex items-center justify-center min-h-[36px] min-w-[36px] rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
-              >
-                {theme === 'dark' ? (
-                  <Sun className="w-4 h-4 text-[#FFB460]" aria-hidden="true" />
-                ) : (
-                  <Moon className="w-4 h-4" aria-hidden="true" />
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setAccountMenuOpen((o) => !o);
-                  setSyncMenuOpen(false);
-                }}
-                aria-label={isNe ? 'खाता र उपकरण' : 'Account and tools'}
-                aria-expanded={accountMenuOpen}
-                className="inline-flex items-center gap-1.5 min-h-[36px] px-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-white cursor-pointer"
-              >
-                <User className="w-4 h-4" aria-hidden="true" />
-                <span className="hidden lg:inline max-w-[110px] truncate">{user.fullName}</span>
-              </button>
-
-              {/* Sync Dropdown Popover */}
-              {syncMenuOpen ? (
-                <div
-                  role="dialog"
-                  aria-label={isNe ? 'सिङ्क विवरण' : 'Sync details'}
-                  className="absolute right-0 top-12 w-72 sm:w-80 rounded-xl bg-white dark:bg-[#122333] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 shadow-xl p-4 space-y-3 z-50"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                      {isNe ? 'अफलाइन र सिङ्क स्थिति' : 'Sync & Offline Status'}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-xs font-bold text-[#006E64] dark:text-[#2AB3A6]">
-                      {isOnline ? <Wifi className="w-3.5 h-3.5" /> : <CloudOff className="w-3.5 h-3.5" />}
-                      {isOnline ? (isNe ? 'अनलाइन' : 'Online') : isNe ? 'अफलाइन' : 'Offline'}
-                    </span>
-                  </div>
-                  <div className="text-xs space-y-1 text-slate-600 dark:text-slate-300">
-                    <div>
-                      <strong>{isNe ? 'सिङ्क हुन बाँकी परिवर्तनहरू:' : 'Changes waiting to sync:'}</strong>{' '}
-                      {pendingCount}
-                    </div>
-                    <div>
-                      <strong>{isNe ? 'पछिल्लो सिङ्क:' : 'Last sync:'}</strong>{' '}
-                      {offline?.lastSyncAt
-                        ? new Date(offline.lastSyncAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-                        : isNe
-                          ? 'अझै भएको छैन'
-                          : 'Not synced yet'}
-                    </div>
-                    <div>
-                      <strong>{isNe ? 'अफलाइन कक्षा प्याक:' : 'Offline lesson pack:'}</strong>{' '}
-                      {offline?.packPrepared
-                        ? offline?.packExpired
-                          ? isNe
-                            ? 'म्याद सकियो'
-                            : 'Expired'
-                          : isNe
-                            ? 'तयार छ'
-                            : 'Ready'
-                        : isNe
-                          ? 'तयार गरिएको छैन'
-                          : 'Not prepared'}
-                    </div>
-                  </div>
-
-                  {conflictCount > 0 ? (
-                    <div className="rounded-lg bg-amber-50 dark:bg-amber-900/30 border border-amber-300 dark:border-amber-700 p-2.5 text-xs text-amber-950 dark:text-amber-100">
-                      {isNe
-                        ? `${conflictCount} सिङ्क द्वन्द्व समीक्षा गर्न आवश्यक छ।`
-                        : `${conflictCount} sync conflict(s) need review.`}
-                    </div>
-                  ) : null}
-
-                  <div className="flex flex-col gap-2">
-                    <button
-                      type="button"
-                      onClick={() => offline?.syncNow?.()}
-                      disabled={!isOnline || offline?.syncStatus === 'syncing'}
-                      className="w-full min-h-[40px] rounded-lg bg-[#006E64] text-white text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
-                    >
-                      <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-                      {offline?.syncStatus === 'syncing'
-                        ? isNe
-                          ? 'सिङ्क हुँदैछ...'
-                          : 'Syncing...'
-                        : isNe
-                          ? 'अहिले सिङ्क / पुनःप्रयास गर्नुहोस्'
-                          : 'Sync / Retry Now'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => offline?.preparePack?.()}
-                      className="w-full min-h-[40px] rounded-lg border border-slate-300 dark:border-slate-600 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
-                    >
-                      <CloudDownload className="w-3.5 h-3.5" aria-hidden="true" />
-                      {isNe ? 'अफलाइन प्याक तयार गर्नुहोस्' : 'Prepare Offline Pack'}
-                    </button>
-                  </div>
-                </div>
-              ) : null}
-
-              {/* Account & Tools Popover */}
-              {accountMenuOpen ? (
-                <div
-                  role="dialog"
-                  aria-label={isNe ? 'खाता मेनु' : 'Account menu'}
-                  className="absolute right-0 top-12 w-64 rounded-xl bg-white dark:bg-[#122333] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 shadow-xl p-3 space-y-2 z-50"
-                >
-                  <div className="px-2 py-1 border-b border-slate-200 dark:border-slate-700">
-                    <div className="text-sm font-bold truncate">{user.fullName}</div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                      {user.schoolName}
-                    </div>
-                  </div>
-                  <Link
-                    href="/print/cards/"
-                    onClick={() => setAccountMenuOpen(false)}
-                    className="flex items-center gap-2 min-h-[40px] px-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold no-underline text-inherit"
-                  >
-                    <Printer className="w-4 h-4 text-[#006E64] dark:text-[#2AB3A6]" aria-hidden="true" />
-                    {isNe ? 'कक्षा कार्ड र कार्यपत्र प्रिन्ट' : 'Print Cards & Worksheets'}
-                  </Link>
-                  <Link
-                    href="/help/"
-                    onClick={() => setAccountMenuOpen(false)}
-                    className="flex items-center gap-2 min-h-[40px] px-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold no-underline text-inherit"
-                  >
-                    <HelpCircle className="w-4 h-4 text-[#006E64] dark:text-[#2AB3A6]" aria-hidden="true" />
-                    {isNe ? 'सहायता र गाइड' : 'Help & Guide'}
-                  </Link>
-                  {demoMode ? (
-                    <button
-                      type="button"
-                      onClick={handleResetDemo}
-                      disabled={resettingDemo}
-                      className="w-full flex items-center gap-2 min-h-[40px] px-2 rounded-lg hover:bg-amber-50 dark:hover:bg-amber-950/40 text-xs font-semibold text-amber-800 dark:text-[#FFC47A] cursor-pointer text-left"
-                    >
-                      <RotateCcw className="w-4 h-4" aria-hidden="true" />
-                      {isNe ? 'डेमो डाटा रिसेट गर्नुहोस्' : 'Demo Tools: Reset Demo Data'}
-                    </button>
-                  ) : null}
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="w-full flex items-center gap-2 min-h-[40px] px-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/40 text-xs font-bold text-red-700 dark:text-red-400 cursor-pointer text-left"
-                  >
-                    <LogOut className="w-4 h-4" aria-hidden="true" />
-                    {isNe ? 'साइन आउट' : 'Sign out'}
-                  </button>
-                </div>
-              ) : null}
-            </div>
+              </div>
+            ) : null}
           </div>
         </header>
       ) : (
-        /* Native Embedded Sub-Bar (no nested outer header or duplicate controls) */
-        <div className="bg-white dark:bg-[#122333] border-b border-slate-200 dark:border-slate-700 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        /* Clean Native Embedded Sub-Bar */
+        <div className="bg-white dark:bg-[#111638] border-b border-[#E2E6F8] dark:border-[#252E63] px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2 min-w-0">
             {classes.length > 0 ? (
               <select
                 aria-label={isNe ? 'कक्षा छान्नुहोस्' : 'Select class'}
                 value={selectedClassId}
                 onChange={(e) => setSelectedClassId(e.target.value)}
-                className="min-h-[38px] rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0B1620] px-2.5 text-xs sm:text-sm font-bold text-[#122F46] dark:text-white"
+                className="min-h-[38px] rounded-xl border border-[#E2E6F8] dark:border-[#252E63] bg-[#F7F8FF] dark:bg-[#0D1235] px-2.5 text-xs sm:text-sm font-bold"
               >
                 {classes.map((cls) => (
                   <option key={cls.id} value={cls.id}>
@@ -508,8 +527,8 @@ export default function TeacherNavShell({
                 ))}
               </select>
             ) : null}
-            <nav aria-label={isNe ? 'सिकाऔँ नेपाल कार्यक्षेत्र' : 'Sikau workspace navigation'} className="flex flex-wrap items-center gap-1">
-              {NAV_ITEMS.map((item) => {
+            <nav aria-label={isNe ? 'शिक्षक कार्यक्षेत्र' : 'Teacher workspace navigation'} className="flex flex-wrap items-center gap-1">
+              {SIDEBAR_ITEMS.slice(0, 4).map((item) => {
                 const Icon = item.icon;
                 const active = activeRoute === item.id;
                 return (
@@ -518,10 +537,10 @@ export default function TeacherNavShell({
                     type="button"
                     onClick={() => onNavigateEmbedded && onNavigateEmbedded(item.id)}
                     aria-current={active ? 'page' : undefined}
-                    className={`inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-lg text-xs sm:text-sm font-bold cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-xl text-xs sm:text-sm font-bold cursor-pointer ${
                       active
-                        ? 'bg-[#006E64] text-white'
-                        : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                        ? 'bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] text-white'
+                        : 'text-[#59627A] dark:text-[#B8C1E0] hover:bg-[#F7F8FF] dark:hover:bg-[#18204D]'
                     }`}
                   >
                     <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -532,11 +551,11 @@ export default function TeacherNavShell({
             </nav>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#59627A] dark:text-[#B8C1E0]">
               <span
                 aria-hidden="true"
                 className={`w-2 h-2 rounded-full ${
-                  !isOnline ? 'bg-amber-400' : pendingCount > 0 ? 'bg-[#FFB460]' : 'bg-emerald-500'
+                  !isOnline ? 'bg-amber-400' : pendingCount > 0 ? 'bg-amber-400' : 'bg-[#34D399]'
                 }`}
               />
               {syncLabel}
@@ -544,26 +563,26 @@ export default function TeacherNavShell({
             <button
               type="button"
               onClick={handleStandaloneFallback}
-              className="inline-flex items-center gap-1 min-h-[36px] px-2.5 rounded-lg border border-slate-300 dark:border-slate-600 text-xs font-bold text-[#122F46] dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="inline-flex items-center gap-1 min-h-[36px] px-2.5 rounded-xl border border-[#E2E6F8] dark:border-[#252E63] text-xs font-bold cursor-pointer"
             >
               <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{isNe ? 'सिकाऔँमा खोल्नुहोस्' : 'View in Sikau'}</span>
+              <span>{isNe ? 'सिकाऔँमा खोल्नुहोस्' : 'Open Standalone'}</span>
             </button>
           </div>
         </div>
       )}
 
-      {/* Body Layout: Desktop Collapsible Rail + Main Area */}
+      {/* Body Layout: Desktop Collapsible Sidebar + Main Area */}
       <div className="flex-1 flex max-w-7xl w-full mx-auto">
         {!embedded ? (
           <aside
-            aria-label={isNe ? 'शिक्षक नेभिगेसन' : 'Teacher navigation'}
-            className={`hidden md:flex flex-col shrink-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-[#122333] transition-[width] duration-150 ${
+            aria-label={isNe ? 'शिक्षक नेभिगेसन' : 'Teacher sidebar navigation'}
+            className={`hidden md:flex flex-col shrink-0 border-r border-[#E2E6F8] dark:border-[#252E63] bg-white dark:bg-[#0D1235] transition-[width] duration-150 ${
               collapsedSidebar ? 'w-16' : 'w-56'
             }`}
           >
             <div className="p-2.5 flex-1 flex flex-col gap-1">
-              {NAV_ITEMS.map((item) => {
+              {SIDEBAR_ITEMS.map((item) => {
                 const Icon = item.icon;
                 const active = activeRoute === item.id;
                 return (
@@ -571,10 +590,10 @@ export default function TeacherNavShell({
                     key={item.id}
                     href={item.href}
                     aria-current={active ? 'page' : undefined}
-                    className={`flex items-center gap-3 min-h-[44px] px-3 rounded-xl text-sm font-bold no-underline transition-colors ${
+                    className={`flex items-center gap-3 min-h-[44px] px-3 rounded-xl text-sm font-bold no-underline transition-all ${
                       active
-                        ? 'bg-[#006E64] text-white shadow-sm'
-                        : 'text-[#122F46] dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                        ? 'bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] text-white shadow-sm'
+                        : 'text-[#161736] dark:text-[#B8C1E0] hover:bg-[#F7F8FF] dark:hover:bg-[#111638] hover:text-[#6941D9] dark:hover:text-white'
                     }`}
                   >
                     <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
@@ -585,51 +604,10 @@ export default function TeacherNavShell({
                 );
               })}
 
-              <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-700 space-y-1">
-                <button
-                  type="button"
-                  onClick={() => setToolsOpen((o) => !o)}
-                  aria-expanded={toolsOpen}
-                  className="w-full flex items-center gap-3 min-h-[44px] px-3 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer text-left"
-                >
-                  <Wrench className="w-5 h-5 shrink-0" aria-hidden="true" />
-                  {!collapsedSidebar ? (
-                    <span className="truncate">{isNe ? 'कक्षा उपकरण' : 'Class Tools'}</span>
-                  ) : null}
-                </button>
-                {toolsOpen && !collapsedSidebar ? (
-                  <div className="pl-4 space-y-1">
-                    <Link
-                      href="/print/cards/"
-                      className="flex items-center gap-2 min-h-[38px] px-2.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 no-underline"
-                    >
-                      <Printer className="w-3.5 h-3.5" aria-hidden="true" />
-                      {isNe ? 'प्रिन्ट कार्ड र कार्यपत्र' : 'Print Cards & Sheets'}
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => offline?.preparePack?.()}
-                      className="w-full flex items-center gap-2 min-h-[38px] px-2.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer text-left"
-                    >
-                      <CloudDownload className="w-3.5 h-3.5" aria-hidden="true" />
-                      {isNe ? 'अफलाइन प्याक डाउनलोड' : 'Offline Lesson Pack'}
-                    </button>
-                    {demoMode ? (
-                      <button
-                        type="button"
-                        onClick={handleResetDemo}
-                        className="w-full flex items-center gap-2 min-h-[38px] px-2.5 rounded-lg text-xs font-semibold text-amber-800 dark:text-[#FFC47A] hover:bg-amber-50 dark:hover:bg-amber-950/30 cursor-pointer text-left"
-                      >
-                        <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                        {isNe ? 'डेमो डाटा रिसेट' : 'Reset Demo Data'}
-                      </button>
-                    ) : null}
-                  </div>
-                ) : null}
-
+              <div className="mt-auto pt-3 border-t border-[#E2E6F8] dark:border-[#252E63]">
                 <Link
                   href="/help/"
-                  className="flex items-center gap-3 min-h-[44px] px-3 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 no-underline"
+                  className="flex items-center gap-3 min-h-[42px] px-3 rounded-xl text-sm font-semibold text-[#59627A] dark:text-[#B8C1E0] hover:bg-[#F7F8FF] dark:hover:bg-[#111638] no-underline"
                 >
                   <HelpCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
                   {!collapsedSidebar ? (
@@ -639,12 +617,12 @@ export default function TeacherNavShell({
               </div>
             </div>
 
-            <div className="p-2 border-t border-slate-200 dark:border-slate-800">
+            <div className="p-2 border-t border-[#E2E6F8] dark:border-[#252E63]">
               <button
                 type="button"
                 onClick={() => setCollapsedSidebar((c) => !c)}
                 aria-label={collapsedSidebar ? 'Expand sidebar' : 'Collapse sidebar'}
-                className="w-full flex items-center justify-center min-h-[38px] rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 cursor-pointer"
+                className="w-full flex items-center justify-center min-h-[38px] rounded-xl hover:bg-[#F7F8FF] dark:hover:bg-[#111638] text-[#59627A] dark:text-[#B8C1E0] cursor-pointer"
               >
                 {collapsedSidebar ? (
                   <ChevronRight className="w-4 h-4" aria-hidden="true" />
@@ -695,9 +673,9 @@ export default function TeacherNavShell({
       {!embedded ? (
         <nav
           aria-label={isNe ? 'मोबाइल नेभिगेसन' : 'Mobile navigation'}
-          className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white dark:bg-[#122333] border-t border-slate-200 dark:border-slate-700 grid grid-cols-4 h-16 px-1"
+          className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-[#0D1235]/95 backdrop-blur-md border-t border-[#E2E6F8] dark:border-[#252E63] grid grid-cols-4 h-16 px-1"
         >
-          {NAV_ITEMS.map((item) => {
+          {MOBILE_NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeRoute === item.id;
             return (
@@ -705,15 +683,15 @@ export default function TeacherNavShell({
                 key={item.id}
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
-                className={`flex flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] font-bold no-underline ${
+                className={`flex flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-bold no-underline ${
                   active
-                    ? 'text-[#006E64] dark:text-[#2AB3A6] bg-[#006E64]/10 dark:bg-[#2AB3A6]/15'
-                    : 'text-slate-600 dark:text-slate-300'
+                    ? 'text-[#6941D9] dark:text-[#22D3EE] bg-[#6941D9]/10 dark:bg-[#8B5CF6]/18'
+                    : 'text-[#59627A] dark:text-[#B8C1E0]'
                 }`}
               >
                 <Icon className="w-5 h-5" aria-hidden="true" />
-                <span className="truncate max-w-[76px]">
-                  {isNe ? item.mobileNe : item.mobileEn}
+                <span className="truncate max-w-[74px]">
+                  {isNe ? item.ne : item.en}
                 </span>
               </Link>
             );

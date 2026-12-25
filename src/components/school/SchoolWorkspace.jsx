@@ -19,6 +19,8 @@ import {
   ArrowRightLeft,
   History,
   Settings,
+  BarChart3,
+  Search,
   Plus,
   Archive,
   Pencil,
@@ -82,6 +84,16 @@ export default function SchoolWorkspace({ embedded = false }) {
   const [resMarks, setResMarks] = useState('');
   const [resMaxMarks, setResMaxMarks] = useState('100');
   const [resVerified, setResVerified] = useState(true);
+
+  // Search, filter & pagination controls
+  const [teacherSearch, setTeacherSearch] = useState('');
+  const [teacherStatusFilter, setTeacherStatusFilter] = useState('all');
+  const [studentSearch, setStudentSearch] = useState('');
+  const [studentClassFilter, setStudentClassFilter] = useState('all');
+  const [studentPage, setStudentPage] = useState(0);
+  const [resultSearch, setResultSearch] = useState('');
+  const [credSearch, setCredSearch] = useState('');
+  const [auditSearch, setAuditSearch] = useState('');
 
   // Reissued QR alert
   const [reissuedQr, setReissuedQr] = useState(null);
@@ -493,15 +505,72 @@ export default function SchoolWorkspace({ embedded = false }) {
   const activeClasses = classes.filter((c) => !c.archivedAt);
   const activeStudents = students.filter((s) => s.status === 'active');
 
+  const filteredTeachers = teachers.filter((t) => {
+    const matchesStatus = teacherStatusFilter === 'all' || t.status === teacherStatusFilter;
+    const q = teacherSearch.trim().toLowerCase();
+    const matchesQuery =
+      !q ||
+      String(t.fullName || '').toLowerCase().includes(q) ||
+      String(t.email || '').toLowerCase().includes(q);
+    return matchesStatus && matchesQuery;
+  });
+
+  const filteredStudents = students.filter((st) => {
+    const matchesClass = studentClassFilter === 'all' || st.classId === studentClassFilter;
+    const q = studentSearch.trim().toLowerCase();
+    const matchesQuery =
+      !q ||
+      String(st.fullName || '').toLowerCase().includes(q) ||
+      String(st.learnerRef || '').toLowerCase().includes(q) ||
+      String(st.localAlias || '').toLowerCase().includes(q);
+    return matchesClass && matchesQuery;
+  });
+  const studentPageSize = 10;
+  const totalStudentPages = Math.max(1, Math.ceil(filteredStudents.length / studentPageSize));
+  const pagedStudents = filteredStudents.slice(
+    studentPage * studentPageSize,
+    (studentPage + 1) * studentPageSize
+  );
+
+  const filteredResults = termResults.filter((tr) => {
+    const q = resultSearch.trim().toLowerCase();
+    return (
+      !q ||
+      String(tr.learnerName || '').toLowerCase().includes(q) ||
+      String(tr.learnerRef || '').toLowerCase().includes(q) ||
+      String(tr.subjectName || '').toLowerCase().includes(q)
+    );
+  });
+
+  const filteredCredentials = credentials.filter((c) => {
+    const q = credSearch.trim().toLowerCase();
+    return (
+      !q ||
+      String(c.learnerName || '').toLowerCase().includes(q) ||
+      String(c.learnerRef || '').toLowerCase().includes(q)
+    );
+  });
+
+  const filteredAudit = auditEvents.filter((ev) => {
+    const q = auditSearch.trim().toLowerCase();
+    return (
+      !q ||
+      String(ev.action || '').toLowerCase().includes(q) ||
+      String(ev.actorRole || '').toLowerCase().includes(q) ||
+      String(ev.resourceType || '').toLowerCase().includes(q)
+    );
+  });
+
   const navItems = [
     { id: 'overview', icon: LayoutDashboard, label: isNe ? 'सारांश' : 'Overview' },
     { id: 'classes', icon: BookOpen, label: isNe ? 'कक्षाहरू' : 'Classes' },
     { id: 'teachers', icon: Users, label: isNe ? 'शिक्षकहरू' : 'Teachers', badge: counts.pendingTeachers },
     { id: 'students', icon: GraduationCap, label: isNe ? 'विद्यार्थी' : 'Students' },
-    { id: 'results', icon: ClipboardList, label: isNe ? 'त्रैमासिक अङ्क' : 'Term Results' },
-    { id: 'credentials', icon: QrCode, label: isNe ? 'ID र QR' : 'ID & QR' },
+    { id: 'results', icon: ClipboardList, label: isNe ? 'त्रैमासिक अङ्क' : 'Academic Records' },
+    { id: 'credentials', icon: QrCode, label: isNe ? 'ID कार्ड' : 'ID Cards' },
     { id: 'transfers', icon: ArrowRightLeft, label: isNe ? 'स्थानान्तरण' : 'Transfers', badge: counts.pendingTransfers },
-    { id: 'audit', icon: History, label: isNe ? 'गतिविधि लग' : 'Activity Log' },
+    { id: 'reports', icon: BarChart3, label: isNe ? 'प्रतिवेदन' : 'Reports' },
+    { id: 'audit', icon: History, label: isNe ? 'गतिविधि लग' : 'School Settings & Log' },
     { id: 'integration', icon: Settings, label: isNe ? 'एकीकरण' : 'Integration' },
   ];
 
@@ -757,10 +826,40 @@ export default function SchoolWorkspace({ embedded = false }) {
       {/* TAB 3: TEACHER REQUESTS & ASSIGNMENTS */}
       {activeTab === 'teachers' && (
         <div className="space-y-4">
-          {teachers.length === 0 ? (
-            <StatusBanner variant="empty" message={isNe ? 'कुनै शिक्षक सदस्यता भेटिएन।' : 'No teacher memberships found.'} />
+          <div className="flex flex-col sm:flex-row gap-2.5">
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+              <input
+                type="search"
+                value={teacherSearch}
+                onChange={(e) => setTeacherSearch(e.target.value)}
+                placeholder={isNe ? 'शिक्षकको नाम वा इमेल खोज्नुहोस्...' : 'Search teacher name or email...'}
+                aria-label={isNe ? 'शिक्षक खोज्नुहोस्' : 'Search teachers'}
+                className="w-full min-h-[42px] pl-10 pr-3 rounded-xl border border-[#E2E6F8] dark:border-[#252E63] bg-white dark:bg-[#111638] text-sm"
+              />
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {['all', 'pending', 'approved', 'revoked'].map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => setTeacherStatusFilter(st)}
+                  className={`min-h-[40px] px-3 rounded-xl text-xs font-bold border uppercase cursor-pointer ${
+                    teacherStatusFilter === st
+                      ? 'bg-gradient-to-r from-[#9333EA] to-[#2563EB] text-white border-transparent'
+                      : 'bg-white dark:bg-[#111638] border-[#E2E6F8] dark:border-[#252E63]'
+                  }`}
+                >
+                  {st}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {filteredTeachers.length === 0 ? (
+            <StatusBanner variant="empty" message={isNe ? 'कुनै शिक्षक सदस्यता भेटिएन।' : 'No matching teacher memberships found.'} />
           ) : (
-            teachers.map((t) => {
+            filteredTeachers.map((t) => {
               const draft = getTeacherDraft(t);
               return (
                 <section
@@ -1012,8 +1111,65 @@ export default function SchoolWorkspace({ embedded = false }) {
             </div>
           </form>
 
-          {/* Roster Table */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] overflow-hidden">
+          {/* Search & Class Filter + Paginated Roster Table */}
+          <div className="flex flex-col sm:flex-row gap-2.5">
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+              <input
+                type="search"
+                value={studentSearch}
+                onChange={(e) => {
+                  setStudentSearch(e.target.value);
+                  setStudentPage(0);
+                }}
+                placeholder={isNe ? 'विद्यार्थीको नाम वा सन्दर्भ खोज्नुहोस्...' : 'Search student name, learner ref, or alias...'}
+                aria-label={isNe ? 'विद्यार्थी खोज्नुहोस्' : 'Search students'}
+                className="w-full min-h-[42px] pl-10 pr-3 rounded-xl border border-[#E2E6F8] dark:border-[#252E63] bg-white dark:bg-[#111638] text-sm"
+              />
+            </div>
+            <select
+              aria-label={isNe ? 'कक्षा फिल्टर' : 'Filter by class'}
+              value={studentClassFilter}
+              onChange={(e) => {
+                setStudentClassFilter(e.target.value);
+                setStudentPage(0);
+              }}
+              className="min-h-[42px] rounded-xl border border-[#E2E6F8] dark:border-[#252E63] bg-white dark:bg-[#111638] px-3 text-sm font-semibold"
+            >
+              <option value="all">{isNe ? 'सबै कक्षा' : 'All classes'}</option>
+              {activeClasses.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="rounded-2xl border border-[#E2E6F8] dark:border-[#252E63] bg-white dark:bg-[#111638] overflow-hidden">
+            <div className="px-4 py-2.5 border-b border-[#E2E6F8] dark:border-[#252E63] flex items-center justify-between text-xs font-bold text-[#59627A] dark:text-[#B8C1E0]">
+              <span>{filteredStudents.length} {isNe ? 'विद्यार्थी' : 'students'}</span>
+              {totalStudentPages > 1 ? (
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={studentPage === 0}
+                    onClick={() => setStudentPage((p) => Math.max(0, p - 1))}
+                    className="px-2 py-1 rounded border disabled:opacity-40 cursor-pointer"
+                  >
+                    ‹
+                  </button>
+                  <span>{studentPage + 1} / {totalStudentPages}</span>
+                  <button
+                    type="button"
+                    disabled={studentPage >= totalStudentPages - 1}
+                    onClick={() => setStudentPage((p) => Math.min(totalStudentPages - 1, p + 1))}
+                    className="px-2 py-1 rounded border disabled:opacity-40 cursor-pointer"
+                  >
+                    ›
+                  </button>
+                </div>
+              ) : null}
+            </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm border-collapse">
                 <thead>
@@ -1025,7 +1181,7 @@ export default function SchoolWorkspace({ embedded = false }) {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {students.map((st) => (
+                  {pagedStudents.map((st) => (
                     <tr key={st.id}>
                       <td className="py-3 px-4">
                         <div className="font-bold text-[#122F46] dark:text-white">{st.fullName}</div>
@@ -1207,6 +1363,18 @@ export default function SchoolWorkspace({ embedded = false }) {
             </div>
           </form>
 
+          <div className="relative">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+            <input
+              type="search"
+              value={resultSearch}
+              onChange={(e) => setResultSearch(e.target.value)}
+              placeholder={isNe ? 'विद्यार्थी वा विषय खोज्नुहोस्...' : 'Search by learner or subject...'}
+              aria-label={isNe ? 'नतिजा खोज्नुहोस्' : 'Search academic results'}
+              className="w-full min-h-[42px] pl-10 pr-3 rounded-xl border border-[#E2E6F8] dark:border-[#252E63] bg-white dark:bg-[#111638] text-sm"
+            />
+          </div>
+
           <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm border-collapse">
@@ -1220,7 +1388,7 @@ export default function SchoolWorkspace({ embedded = false }) {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {termResults.map((tr) => (
+                  {filteredResults.map((tr) => (
                     <tr key={tr.id}>
                       <td className="py-3 px-4 font-semibold">{tr.learnerName} ({tr.learnerRef})</td>
                       <td className="py-3 px-3">{tr.academicYear} · {tr.termName}</td>
@@ -1271,6 +1439,18 @@ export default function SchoolWorkspace({ embedded = false }) {
             </div>
           )}
 
+          <div className="relative">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+            <input
+              type="search"
+              value={credSearch}
+              onChange={(e) => setCredSearch(e.target.value)}
+              placeholder={isNe ? 'विद्यार्थीको नाम वा ID खोज्नुहोस्...' : 'Search ID card by learner name or ref...'}
+              aria-label={isNe ? 'ID कार्ड खोज्नुहोस्' : 'Search ID cards'}
+              className="w-full min-h-[42px] pl-10 pr-3 rounded-xl border border-[#E2E6F8] dark:border-[#252E63] bg-white dark:bg-[#111638] text-sm"
+            />
+          </div>
+
           <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm border-collapse">
@@ -1283,7 +1463,7 @@ export default function SchoolWorkspace({ embedded = false }) {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {credentials.map((cred) => (
+                  {filteredCredentials.map((cred) => (
                     <tr key={cred.id}>
                       <td className="py-3 px-4">
                         <div className="font-bold text-[#122F46] dark:text-white">{cred.learnerName}</div>
@@ -1336,43 +1516,109 @@ export default function SchoolWorkspace({ embedded = false }) {
         <TransferManager classes={classes} onTransferRedeemed={loadAll} />
       )}
 
-      {/* TAB 8: ACTIVITY LOG */}
+      {/* TAB 8: REPORTS */}
+      {activeTab === 'reports' && (
+        <div className="space-y-4">
+          <div className="rounded-2xl border border-[#E2E6F8] dark:border-[#252E63] bg-white dark:bg-[#111638] p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-extrabold text-[#161736] dark:text-white m-0">
+                {isNe ? 'विद्यालय सारांश प्रतिवेदन' : 'School Administration Summary Report'}
+              </h2>
+              <p className="text-xs text-[#59627A] dark:text-[#B8C1E0] m-0 mt-0.5">
+                {school.name} · {school.iemisCode ? `IEMIS ${school.iemisCode}` : ''}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="no-print min-h-[40px] px-4 rounded-xl border border-[#E2E6F8] dark:border-[#252E63] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Printer className="w-4 h-4" aria-hidden="true" />
+              {isNe ? 'प्रतिवेदन प्रिन्ट' : 'Print Summary'}
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="rounded-2xl border border-[#E2E6F8] dark:border-[#252E63] bg-white dark:bg-[#111638] p-4">
+              <div className="text-xs text-[#59627A] dark:text-[#B8C1E0]">{isNe ? 'सक्रिय कक्षा' : 'Active Classes'}</div>
+              <div className="text-2xl font-extrabold mt-1">{activeClasses.length}</div>
+            </div>
+            <div className="rounded-2xl border border-[#E2E6F8] dark:border-[#252E63] bg-white dark:bg-[#111638] p-4">
+              <div className="text-xs text-[#59627A] dark:text-[#B8C1E0]">{isNe ? 'स्वीकृत शिक्षक' : 'Approved Teachers'}</div>
+              <div className="text-2xl font-extrabold mt-1">{teachers.filter((t) => t.status === 'approved').length}</div>
+            </div>
+            <div className="rounded-2xl border border-[#E2E6F8] dark:border-[#252E63] bg-white dark:bg-[#111638] p-4">
+              <div className="text-xs text-[#59627A] dark:text-[#B8C1E0]">{isNe ? 'भर्ना विद्यार्थी' : 'Enrolled Students'}</div>
+              <div className="text-2xl font-extrabold mt-1">{activeStudents.length}</div>
+            </div>
+            <div className="rounded-2xl border border-[#E2E6F8] dark:border-[#252E63] bg-white dark:bg-[#111638] p-4">
+              <div className="text-xs text-[#59627A] dark:text-[#B8C1E0]">{isNe ? 'प्रमाणित नतिजा' : 'Verified Term Marks'}</div>
+              <div className="text-2xl font-extrabold mt-1">{termResults.filter((r) => r.verificationStatus === 'verified').length}</div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 9: SCHOOL SETTINGS & ACTIVITY LOG */}
       {activeTab === 'audit' && (
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] overflow-hidden">
-          {auditEvents.length === 0 ? (
-            <div className="p-5">
-              <StatusBanner variant="empty" message={isNe ? 'कुनै गतिविधि अभिलेख छैन।' : 'No audit events recorded yet.'} />
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs sm:text-sm border-collapse">
-                <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#183044]">
-                    <th className="py-3 px-4 font-bold">{isNe ? 'समय' : 'Time'}</th>
-                    <th className="py-3 px-3 font-bold">{isNe ? 'भूमिका' : 'Actor'}</th>
-                    <th className="py-3 px-3 font-bold">{isNe ? 'कार्य' : 'Action'}</th>
-                    <th className="py-3 px-4 font-bold">{isNe ? 'स्रोत' : 'Resource'}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {auditEvents.map((ev) => (
-                    <tr key={ev.id}>
-                      <td className="py-2.5 px-4 text-xs font-mono whitespace-nowrap">
-                        {ev.createdAt ? new Date(ev.createdAt).toLocaleString() : '—'}
-                      </td>
-                      <td className="py-2.5 px-3 uppercase text-xs font-bold">{ev.actorRole}</td>
-                      <td className="py-2.5 px-3 font-mono text-xs font-semibold text-[#006E64] dark:text-[#2AB3A6]">
-                        {ev.action}
-                      </td>
-                      <td className="py-2.5 px-4 text-xs text-slate-600 dark:text-slate-300">
-                        {ev.resourceType} {ev.resourceId ? `(${ev.resourceId})` : ''}
-                      </td>
+        <div className="space-y-4">
+          <div className="rounded-2xl border border-[#E2E6F8] dark:border-[#252E63] bg-white dark:bg-[#111638] p-5 space-y-2">
+            <h2 className="text-base font-extrabold text-[#161736] dark:text-white m-0">
+              {isNe ? 'विद्यालय विवरण र सेटिङ' : 'School Profile & Isolation Settings'}
+            </h2>
+            <p className="text-xs text-[#59627A] dark:text-[#B8C1E0] m-0">
+              {school.name} · IEMIS: {school.iemisCode || '—'} · {school.campusName || 'Main Campus'} · {school.municipality || ''}
+            </p>
+          </div>
+
+          <div className="relative">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+            <input
+              type="search"
+              value={auditSearch}
+              onChange={(e) => setAuditSearch(e.target.value)}
+              placeholder={isNe ? 'गतिविधि वा प्रयोगकर्ता खोज्नुहोस्...' : 'Filter audit log by action or actor...'}
+              aria-label={isNe ? 'गतिविधि खोज्नुहोस्' : 'Filter audit log'}
+              className="w-full min-h-[42px] pl-10 pr-3 rounded-xl border border-[#E2E6F8] dark:border-[#252E63] bg-white dark:bg-[#111638] text-sm"
+            />
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] overflow-hidden">
+            {filteredAudit.length === 0 ? (
+              <div className="p-5">
+                <StatusBanner variant="empty" message={isNe ? 'कुनै गतिविधि अभिलेख छैन।' : 'No matching audit events found.'} />
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs sm:text-sm border-collapse">
+                  <thead>
+                    <tr className="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#183044]">
+                      <th className="py-3 px-4 font-bold">{isNe ? 'समय' : 'Time'}</th>
+                      <th className="py-3 px-3 font-bold">{isNe ? 'भूमिका' : 'Actor'}</th>
+                      <th className="py-3 px-3 font-bold">{isNe ? 'कार्य' : 'Action'}</th>
+                      <th className="py-3 px-4 font-bold">{isNe ? 'स्रोत' : 'Resource'}</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {filteredAudit.map((ev) => (
+                      <tr key={ev.id}>
+                        <td className="py-2.5 px-4 text-xs font-mono whitespace-nowrap">
+                          {ev.createdAt ? new Date(ev.createdAt).toLocaleString() : '—'}
+                        </td>
+                        <td className="py-2.5 px-3 uppercase text-xs font-bold">{ev.actorRole}</td>
+                        <td className="py-2.5 px-3 font-mono text-xs font-semibold text-[#6941D9] dark:text-[#22D3EE]">
+                          {ev.action}
+                        </td>
+                        <td className="py-2.5 px-4 text-xs text-slate-600 dark:text-slate-300">
+                          {ev.resourceType} {ev.resourceId ? `(${ev.resourceId})` : ''}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
         </div>
       )}
 

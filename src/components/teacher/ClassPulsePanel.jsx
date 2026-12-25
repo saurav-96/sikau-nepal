@@ -754,14 +754,13 @@ export default function ClassPulsePanel({
       {/* Mode tabs: Real Camera | Manual Entry | Demo Card Simulation | Paper Tally */}
       <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] p-4 shadow-sm space-y-4">
         <div
-          className="grid grid-cols-2 sm:grid-cols-4 gap-2"
+          className="grid grid-cols-1 sm:grid-cols-3 gap-2"
           role="tablist"
           aria-label={isNe ? 'उत्तर संकलन माध्यम' : 'Response capture method'}
         >
           {[
             { id: 'camera', icon: Camera, label: isNe ? 'वास्तविक क्यामेरा' : 'Camera Scan' },
             { id: 'manual', icon: UserCheck, label: isNe ? 'म्यानुअल प्रवेश' : 'Manual Entry' },
-            { id: 'simulation', icon: Sparkles, label: isNe ? 'नमुना स्क्यान' : 'Demo Simulation' },
             { id: 'paper_tally', icon: ClipboardList, label: isNe ? 'कागज गणना' : 'Paper Tally' },
           ].map((tab) => {
             const Icon = tab.icon;
@@ -914,8 +913,8 @@ export default function ClassPulsePanel({
                   </p>
                   <p className="text-xs text-slate-400">
                     {isNe
-                      ? 'कार्ड नहुँदा "म्यानुअल प्रवेश" वा "नमुना स्क्यान" ट्याब प्रयोग गर्नुहोस्।'
-                      : 'No printed cards handy? Use Manual Entry or the clearly labelled Demo Simulation tab.'}
+                      ? 'कार्ड नहुँदा "म्यानुअल प्रवेश" प्रयोग गर्नुहोस्।'
+                      : 'No printed cards handy? Use Manual Entry or Paper Tally.'}
                   </p>
                 </div>
               )}
@@ -1039,61 +1038,7 @@ export default function ClassPulsePanel({
           </div>
         )}
 
-        {/* 3. DEMO CARD SIMULATION (explicitly labelled) */}
-        {inputMode === 'simulation' && (
-          <div className="space-y-3">
-            <div className="rounded-lg border border-amber-400 bg-amber-50 dark:bg-amber-950/40 p-3 text-xs sm:text-sm text-amber-950 dark:text-amber-100 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <strong>
-                  {isNe
-                    ? 'नमुना क्यामेरा स्क्यान — वास्तविक क्यामेरा परीक्षण होइन'
-                    : 'Simulated Camera Scan — Not a physical camera test'}
-                </strong>
-                <p className="text-xs mt-0.5 opacity-90">
-                  {isNe
-                    ? 'यो केवल डेमो र कार्यप्रवाह परीक्षणको लागि हो। वास्तविक कक्षाको लागि "वास्तविक क्यामेरा" प्रयोग गर्नुहोस्।'
-                    : 'Use this to test the classroom response workflow when no printed cards are present.'}
-                </p>
-              </div>
-              <button
-                type="button"
-                disabled={saving}
-                onClick={handleSimulateQuickClass}
-                className="min-h-[44px] px-3.5 rounded-lg bg-[#122F46] text-white text-xs sm:text-sm font-medium hover:bg-[#1c4260]"
-              >
-                {isNe ? '८ नमुना कार्ड स्क्यान गर्नुहोस्' : 'Simulate 8 Card Scans'}
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-              {students.slice(0, 6).map((st, idx) => (
-                <div
-                  key={st.enrolmentId || st.id}
-                  className="rounded-lg border border-slate-200 dark:border-slate-700 p-2.5 space-y-2 bg-slate-50 dark:bg-[#183044]"
-                >
-                  <p className="text-xs font-semibold text-[#122F46] dark:text-white">
-                    Card {String(idx + 1).padStart(2, '0')} — {st.fullName || st.localAlias}
-                  </p>
-                  <div className="flex gap-1.5">
-                    {CHOICES.map((ch) => (
-                      <button
-                        key={ch}
-                        type="button"
-                        disabled={saving}
-                        onClick={() => handleSimulatedCard(idx, ch)}
-                        className="flex-1 min-h-[38px] rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#122333] hover:bg-[#006E64] hover:text-white text-xs font-bold"
-                      >
-                        {ch}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* 4. SUMMARY-ONLY PAPER TALLY */}
+        {/* Summary-only Paper Tally */}
         {inputMode === 'paper_tally' && (
           <form onSubmit={handleSavePaperTally} className="space-y-3">
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
@@ -1319,7 +1264,7 @@ export default function ClassPulsePanel({
                   <td colSpan={5} className="py-6 text-center text-slate-500 dark:text-slate-400">
                     {isNe
                       ? 'अहिलेसम्म कुनै उत्तर दर्ता भएको छैन। क्यामेरा स्क्यान वा म्यानुअल प्रवेश प्रयोग गर्नुहोस्।'
-                      : 'No responses recorded for this question yet. Use Camera Scan, Manual Entry, or Demo Simulation above.'}
+                      : 'No responses recorded for this question yet. Use Camera Scan or Manual Entry above.'}
                   </td>
                 </tr>
               )}

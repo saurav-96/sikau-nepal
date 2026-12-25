@@ -6,11 +6,11 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   ExternalLink,
   Globe,
+  GraduationCap,
   LogIn,
   LogOut,
   Menu,
   Moon,
-  RotateCcw,
   Sun,
   X,
 } from 'lucide-react';
@@ -41,8 +41,6 @@ export function AppHeader({ embedded = false, activePortal = null, showNav = tru
   const { lang, toggleLang } = useI18n();
 
   const [menuOpen, setMenuOpen] = useState(false);
-  const [resetting, setResetting] = useState(false);
-
   const isNe = lang === 'ne';
 
   const handleSignOut = async () => {
@@ -53,28 +51,6 @@ export function AppHeader({ embedded = false, activePortal = null, showNav = tru
       router.refresh();
     } else {
       router.refresh();
-    }
-  };
-
-  const handleResetDemo = async () => {
-    if (!demoMode || resetting) return;
-    const confirmed = window.confirm(
-      isNe
-        ? 'के तपाईं सबै काल्पनिक डेमो डेटा सुरुको अवस्थामा रिसेट गर्न चाहनुहुन्छ?'
-        : 'Reset all fictional demo data back to its initial state?'
-    );
-    if (!confirmed) return;
-    setResetting(true);
-    try {
-      const res = await fetch('/api/demo/reset', {
-        method: 'POST',
-        credentials: 'same-origin',
-      });
-      if (res.ok) {
-        window.location.reload();
-      }
-    } finally {
-      setResetting(false);
     }
   };
 
@@ -110,7 +86,6 @@ export function AppHeader({ embedded = false, activePortal = null, showNav = tru
           },
         ]
       : []),
-    { href: '/partner-demo', label: isNe ? 'साझेदार डेमो' : 'Partner Demo' },
     { href: '/help', label: isNe ? 'सहायता' : 'Help' },
   ];
 
@@ -129,46 +104,8 @@ export function AppHeader({ embedded = false, activePortal = null, showNav = tru
   return (
     <header
       data-sikau-header="true"
-      className="no-print sticky top-0 z-40 w-full bg-[#122F46] text-white border-b border-white/15 shadow-sm"
+      className="no-print sticky top-0 z-40 w-full bg-[#0D1235] text-white border-b border-white/10 shadow-sm"
     >
-      {/* Dedicated slim Demo Data strip across all viewports so the main nav row never crowds or overlaps */}
-      {demoMode ? (
-        <div className="w-full bg-[#0B1F30] border-b border-white/10">
-          <div className="max-w-7xl mx-auto px-3 sm:px-6 py-1.5 flex items-center justify-between gap-2 text-xs">
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FFB460] text-[#122F46] whitespace-nowrap shrink-0">
-                {isNe ? 'डेमो डेटा' : 'Demo Data'}
-              </span>
-              <span className="text-white/80 truncate hidden sm:inline">
-                {isNe
-                  ? 'काल्पनिक अभ्यास डेटा सक्रिय छ — वास्तविक विद्यार्थी विवरण छैन'
-                  : 'Fictional demo data active — no real student records'}
-              </span>
-            </div>
-            {!embedded ? (
-              <button
-                type="button"
-                onClick={handleResetDemo}
-                disabled={resetting}
-                title={isNe ? 'डेमो डेटा रिसेट गर्नुहोस्' : 'Reset demo data'}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-white/10 hover:bg-white/20 text-white border border-white/20 cursor-pointer min-h-[28px] shrink-0 whitespace-nowrap"
-              >
-                <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>
-                  {resetting
-                    ? isNe
-                      ? 'रिसेट हुँदै...'
-                      : 'Resetting...'
-                    : isNe
-                      ? 'डेमो रिसेट'
-                      : 'Reset Demo'}
-                </span>
-              </button>
-            ) : null}
-          </div>
-        </div>
-      ) : null}
-
       <div className="max-w-7xl mx-auto px-3 sm:px-6">
         <div
           className={`flex items-center justify-between gap-2 sm:gap-3 ${
@@ -187,23 +124,25 @@ export function AppHeader({ embedded = false, activePortal = null, showNav = tru
                     }
                   : undefined
               }
-              className="flex items-center gap-2 text-white no-underline rounded-lg py-1 pr-1 shrink-0 focus-visible:outline-[#FFB460]"
+              className="flex items-center gap-2.5 text-white no-underline rounded-lg py-1 pr-1 shrink-0 focus-visible:outline-[#22D3EE]"
             >
-              <img
-                src={`${BASE_PATH}/icons/sikau-icon.svg`}
-                alt=""
-                aria-hidden="true"
-                className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg shrink-0"
-              />
+              <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-[#9333EA] via-[#4F46E5] to-[#2563EB] flex items-center justify-center shadow-sm shrink-0">
+                <GraduationCap className="w-5 h-5 text-white" aria-hidden="true" />
+              </span>
               <span className="flex flex-col leading-tight">
-                <span className="font-bold text-sm sm:text-base tracking-tight whitespace-nowrap">
+                <span className="font-extrabold text-sm sm:text-base tracking-tight whitespace-nowrap">
                   {isNe ? 'सिकाऔँ नेपाल' : 'Sikau Nepal'}
                 </span>
-                <span className="text-[11px] text-white/80 whitespace-nowrap">
+                <span className="text-[11px] text-[#B8C1E0] whitespace-nowrap">
                   {isNe ? 'Sikau Nepal' : 'सिकाऔँ नेपाल'}
                 </span>
               </span>
             </Link>
+            {demoMode && !embedded ? (
+              <span className="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#8B5CF6]/20 text-[#C4B5FD] border border-[#8B5CF6]/35 whitespace-nowrap">
+                {isNe ? 'नमुना डेटा' : 'Sample data'}
+              </span>
+            ) : null}
           </div>
 
           {/* Desktop nav (standalone only, lg+ so 768px-1023px uses clean drawer without overlap) */}
@@ -223,10 +162,10 @@ export function AppHeader({ embedded = false, activePortal = null, showNav = tru
                     key={item.href}
                     href={item.href}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`px-2.5 xl:px-3 py-2 rounded-lg text-sm font-medium no-underline min-h-[44px] inline-flex items-center whitespace-nowrap transition-colors ${
+                    className={`px-3 py-2 rounded-xl text-sm font-semibold no-underline min-h-[44px] inline-flex items-center whitespace-nowrap transition-colors ${
                       isActive
-                        ? 'bg-white/15 text-[#FFB460]'
-                        : 'text-white/90 hover:bg-white/10 hover:text-white'
+                        ? 'bg-[#8B5CF6]/20 text-[#22D3EE]'
+                        : 'text-[#B8C1E0] hover:bg-white/10 hover:text-white'
                     }`}
                   >
                     {item.label}
@@ -242,9 +181,9 @@ export function AppHeader({ embedded = false, activePortal = null, showNav = tru
               type="button"
               onClick={toggleLang}
               aria-label={isNe ? 'Switch language to English' : 'भाषा नेपालीमा बदल्नुहोस्'}
-              className="inline-flex items-center justify-center gap-1 px-2 sm:px-3 min-h-[44px] min-w-[44px] rounded-lg text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/20 cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1 px-2 sm:px-3 min-h-[44px] min-w-[44px] rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 cursor-pointer whitespace-nowrap"
             >
-              <Globe className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-[#FFB460]" aria-hidden="true" />
+              <Globe className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-[#22D3EE]" aria-hidden="true" />
               <span>{isNe ? 'EN' : 'नेपाली'}</span>
             </button>
 
@@ -260,12 +199,12 @@ export function AppHeader({ embedded = false, activePortal = null, showNav = tru
                     ? 'अँध्यारो मोडमा जानुहोस्'
                     : 'Switch to dark theme'
               }
-              className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 min-h-[44px] min-w-[44px] rounded-lg text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/20 cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 min-h-[44px] min-w-[44px] rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 cursor-pointer whitespace-nowrap"
             >
               {mounted && theme === 'dark' ? (
-                <Sun className="w-4 h-4 shrink-0 text-[#FFB460]" aria-hidden="true" />
+                <Sun className="w-4 h-4 shrink-0 text-[#FBBF24]" aria-hidden="true" />
               ) : (
-                <Moon className="w-4 h-4 shrink-0 text-[#FFB460]" aria-hidden="true" />
+                <Moon className="w-4 h-4 shrink-0 text-[#22D3EE]" aria-hidden="true" />
               )}
               <span className="hidden sm:inline">{themeLabel}</span>
             </button>
@@ -275,7 +214,7 @@ export function AppHeader({ embedded = false, activePortal = null, showNav = tru
                 type="button"
                 onClick={handleOpenStandalone}
                 aria-label={isNe ? 'स्ट्यान्डअलोन खोल्नुहोस्' : 'Open Standalone'}
-                className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 min-h-[44px] min-w-[44px] rounded-lg text-xs sm:text-sm font-semibold bg-[#006E64] hover:bg-[#005850] text-white border border-white/15 cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 min-h-[44px] min-w-[44px] rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] text-white cursor-pointer whitespace-nowrap"
               >
                 <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span className="hidden sm:inline">
@@ -290,14 +229,14 @@ export function AppHeader({ embedded = false, activePortal = null, showNav = tru
                   <>
                     <span
                       title={`${user.fullName || user.email} (${roleLabel(user.role, lang)})`}
-                      className="hidden xl:inline-block text-xs text-white/90 px-2.5 py-1.5 rounded-md bg-white/10 max-w-[140px] truncate"
+                      className="hidden xl:inline-block text-xs text-[#B8C1E0] px-2.5 py-1.5 rounded-lg bg-white/10 max-w-[140px] truncate"
                     >
                       {user.fullName || user.email}
                     </span>
                     <button
                       type="button"
                       onClick={handleSignOut}
-                      className="inline-flex items-center gap-1.5 px-3 min-h-[44px] rounded-lg text-sm font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/20 cursor-pointer whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-3 min-h-[44px] rounded-xl text-sm font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 cursor-pointer whitespace-nowrap"
                     >
                       <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
                       <span>{isNe ? 'बाहिरिनुहोस्' : 'Sign out'}</span>
@@ -306,7 +245,7 @@ export function AppHeader({ embedded = false, activePortal = null, showNav = tru
                 ) : (
                   <Link
                     href="/login"
-                    className="inline-flex items-center gap-1.5 px-3.5 min-h-[44px] rounded-lg text-sm font-semibold bg-[#006E64] hover:bg-[#005850] text-white no-underline whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-4 min-h-[44px] rounded-xl text-sm font-bold bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] hover:brightness-110 text-white no-underline whitespace-nowrap shadow-sm"
                   >
                     <LogIn className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>{isNe ? 'साइन इन' : 'Sign in'}</span>
@@ -330,7 +269,7 @@ export function AppHeader({ embedded = false, activePortal = null, showNav = tru
                       ? 'मेनु खोल्नुहोस्'
                       : 'Open menu'
                 }
-                className="lg:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/20 cursor-pointer"
+                className="lg:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 cursor-pointer"
               >
                 {menuOpen ? (
                   <X className="w-5 h-5" aria-hidden="true" />
@@ -360,9 +299,9 @@ export function AppHeader({ embedded = false, activePortal = null, showNav = tru
                   href={item.href}
                   onClick={() => setMenuOpen(false)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`px-3 py-2.5 rounded-lg text-sm font-medium no-underline min-h-[44px] flex items-center ${
+                  className={`px-3 py-2.5 rounded-xl text-sm font-medium no-underline min-h-[44px] flex items-center ${
                     isActive
-                      ? 'bg-white/15 text-[#FFB460]'
+                      ? 'bg-[#8B5CF6]/20 text-[#22D3EE]'
                       : 'text-white/95 hover:bg-white/10'
                   }`}
                 >
@@ -371,28 +310,16 @@ export function AppHeader({ embedded = false, activePortal = null, showNav = tru
               );
             })}
 
-            {demoMode ? (
-              <button
-                type="button"
-                onClick={handleResetDemo}
-                disabled={resetting}
-                className="mt-1 px-3 py-2.5 rounded-lg text-sm font-semibold text-left bg-[#FFB460]/15 text-[#FFB460] border border-[#FFB460]/40 min-h-[44px] flex items-center gap-2 cursor-pointer"
-              >
-                <RotateCcw className="w-4 h-4" aria-hidden="true" />
-                <span>{isNe ? 'डेमो डेटा रिसेट गर्नुहोस्' : 'Reset Demo Data'}</span>
-              </button>
-            ) : null}
-
             <div className="pt-2 mt-1 border-t border-white/15 flex items-center justify-between gap-2">
               {user ? (
                 <>
-                  <span className="text-xs text-white/85 truncate">
+                  <span className="text-xs text-[#B8C1E0] truncate">
                     {user.fullName || user.email} ({roleLabel(user.role, lang)})
                   </span>
                   <button
                     type="button"
                     onClick={handleSignOut}
-                    className="inline-flex items-center gap-1.5 px-3 min-h-[44px] rounded-lg text-sm font-semibold bg-white/10 text-white border border-white/20 cursor-pointer shrink-0"
+                    className="inline-flex items-center gap-1.5 px-3 min-h-[44px] rounded-xl text-sm font-semibold bg-white/10 text-white border border-white/15 cursor-pointer shrink-0"
                   >
                     <LogOut className="w-4 h-4" aria-hidden="true" />
                     <span>{isNe ? 'बाहिरिनुहोस्' : 'Sign out'}</span>
@@ -402,7 +329,7 @@ export function AppHeader({ embedded = false, activePortal = null, showNav = tru
                 <Link
                   href="/login"
                   onClick={() => setMenuOpen(false)}
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 min-h-[44px] rounded-lg text-sm font-semibold bg-[#006E64] text-white no-underline"
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 min-h-[44px] rounded-xl text-sm font-bold bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] text-white no-underline"
                 >
                   <LogIn className="w-4 h-4" aria-hidden="true" />
                   <span>{isNe ? 'साइन इन' : 'Sign in'}</span>

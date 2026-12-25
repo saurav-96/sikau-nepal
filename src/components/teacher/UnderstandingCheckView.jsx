@@ -8,18 +8,20 @@ import {
   CameraOff,
   CheckCircle2,
   ClipboardList,
+  Clock,
   EyeOff,
   FlipHorizontal2,
   HelpCircle,
+  Maximize2,
+  Monitor,
   Pause,
   Play,
   RefreshCw,
   RotateCcw,
-  Sparkles,
   Undo2,
   Users,
+  X,
 } from 'lucide-react';
-import { useAuth } from '@/components/providers/AppProviders';
 import { useI18n } from '@/lib/i18n';
 import { useTeacherWorkspace } from '@/components/teacher/TeacherWorkspaceContext';
 import {
@@ -30,18 +32,108 @@ import {
 } from '@/lib/domain/understanding';
 
 const CHOICE_META = [
-  { code: 'A', dot: 'bg-[#006E64]', bar: 'bg-[#006E64] dark:bg-[#2AB3A6]', badge: 'bg-teal-50 dark:bg-teal-950/60 text-[#006E64] dark:text-[#2AB3A6] border-teal-200 dark:border-teal-800' },
-  { code: 'B', dot: 'bg-amber-500', bar: 'bg-amber-500', badge: 'bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-[#FFC47A] border-amber-200 dark:border-amber-800' },
-  { code: 'C', dot: 'bg-orange-500', bar: 'bg-orange-500', badge: 'bg-orange-50 dark:bg-orange-950/50 text-orange-900 dark:text-orange-300 border-orange-200 dark:border-orange-800' },
-  { code: 'D', dot: 'bg-rose-600', bar: 'bg-rose-600', badge: 'bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-300 border-rose-200 dark:border-rose-800' },
+  {
+    code: 'A',
+    colorHex: '#34D399',
+    dot: 'bg-[#34D399]',
+    bar: 'bg-emerald-500 dark:bg-[#34D399]',
+    badge: 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-[#34D399] border-emerald-200 dark:border-emerald-800',
+  },
+  {
+    code: 'B',
+    colorHex: '#FBBF24',
+    dot: 'bg-[#FBBF24]',
+    bar: 'bg-amber-400 dark:bg-[#FBBF24]',
+    badge: 'bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-[#FBBF24] border-amber-200 dark:border-amber-800',
+  },
+  {
+    code: 'C',
+    colorHex: '#FB923C',
+    dot: 'bg-orange-400',
+    bar: 'bg-orange-500 dark:bg-orange-400',
+    badge: 'bg-orange-50 dark:bg-orange-950/50 text-orange-900 dark:text-orange-300 border-orange-200 dark:border-orange-800',
+  },
+  {
+    code: 'D',
+    colorHex: '#F87171',
+    dot: 'bg-[#F87171]',
+    bar: 'bg-rose-500 dark:bg-[#F87171]',
+    badge: 'bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-[#F87171] border-rose-200 dark:border-rose-800',
+  },
 ];
+
+function DonutSummaryChart({ bars, totalResponded, isNe }) {
+  const radius = 50;
+  const circumference = 2 * Math.PI * radius;
+  let offsetAccumulator = 0;
+
+  return (
+    <div className="flex items-center justify-center gap-5 flex-wrap">
+      <div className="relative w-32 h-32 shrink-0">
+        <svg viewBox="0 0 128 128" className="w-full h-full -rotate-90" role="img" aria-label={isNe ? 'बुझाइ वितरण चार्ट' : 'Understanding distribution chart'}>
+          <circle
+            cx="64"
+            cy="64"
+            r={radius}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="16"
+            className="text-slate-100 dark:text-[#18204D]"
+          />
+          {totalResponded > 0
+            ? bars.map((bar, idx) => {
+                const count = Number(bar.count ?? 0);
+                if (count <= 0) return null;
+                const fraction = count / totalResponded;
+                const strokeLength = fraction * circumference;
+                const dashOffset = -offsetAccumulator;
+                offsetAccumulator += strokeLength;
+                return (
+                  <circle
+                    key={bar.code}
+                    cx="64"
+                    cy="64"
+                    r={radius}
+                    fill="none"
+                    stroke={CHOICE_META[idx].colorHex}
+                    strokeWidth="16"
+                    strokeDasharray={`${strokeLength} ${circumference}`}
+                    strokeDashoffset={dashOffset}
+                    className="transition-all duration-300"
+                  />
+                );
+              })
+            : null}
+        </svg>
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+          <span className="text-xl font-extrabold text-[#161736] dark:text-white leading-none">
+            {totalResponded}
+          </span>
+          <span className="text-[10px] font-bold uppercase tracking-wide text-[#59627A] dark:text-[#B8C1E0] mt-0.5">
+            {isNe ? 'उत्तर' : 'Replies'}
+          </span>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+        {bars.map((bar, idx) => (
+          <div key={bar.code} className="flex items-center gap-2">
+            <span className={`w-2.5 h-2.5 rounded-full ${CHOICE_META[idx].dot}`} aria-hidden="true" />
+            <span className="font-bold text-[#161736] dark:text-white">
+              {bar.code}: {bar.suppressed ? bar.displayCount : bar.count}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function UnderstandingCheckView({
   initialSessionId = '',
   autoStart = false,
   onNavigateEmbedded = null,
 }) {
-  const { demoMode } = useAuth();
   const { lang } = useI18n();
   const isNe = lang === 'ne';
   const {
@@ -66,7 +158,7 @@ export default function UnderstandingCheckView({
   const [activeSessionId, setActiveSessionId] = useState(initialSessionId || '');
   const [topicInput, setTopicInput] = useState('');
   const [inputMode, setInputMode] = useState('camera'); // camera | manual | paper_tally
-  const [cameraState, setCameraState] = useState('idle'); // idle | loading_sdk | requesting | live | paused | denied | unsupported | error
+  const [cameraState, setCameraState] = useState('idle');
   const [cameraError, setCameraError] = useState('');
   const [mirrored, setMirrored] = useState(false);
   const [projectionSafe, setProjectionSafe] = useState(false);
@@ -79,7 +171,12 @@ export default function UnderstandingCheckView({
   const [tally, setTally] = useState({ A: 0, B: 0, C: 0, D: 0, missing: 0 });
   const [autoStartedOnce, setAutoStartedOnce] = useState(false);
 
-  // Refs for lazy-loaded ArUco & camera loop (avoids roster rerenders on every frame)
+  // Fullscreen Classroom Projection Mode state
+  const [projectionOpen, setProjectionOpen] = useState(false);
+  const [countdownSeconds, setCountdownSeconds] = useState(60);
+  const [countdownRunning, setCountdownRunning] = useState(false);
+
+  // Refs for lazy-loaded ArUco & camera loop
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
   const streamRef = useRef(null);
@@ -88,6 +185,28 @@ export default function UnderstandingCheckView({
   const stabilizerRef = useRef(null);
   const committedMapRef = useRef(new Map());
   const lastFrameTsRef = useRef(0);
+
+  // Countdown tick in Classroom Projection Mode
+  useEffect(() => {
+    if (!projectionOpen || !countdownRunning) return;
+    const id = setInterval(() => {
+      setCountdownSeconds((s) => (s > 0 ? s - 1 : 0));
+    }, 1000);
+    return () => clearInterval(id);
+  }, [projectionOpen, countdownRunning]);
+
+  // Esc exits Classroom Projection Mode
+  useEffect(() => {
+    if (!projectionOpen) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        setProjectionOpen(false);
+        setCountdownRunning(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [projectionOpen]);
 
   // Select default understanding session
   useEffect(() => {
@@ -209,7 +328,6 @@ export default function UnderstandingCheckView({
     );
   }, []);
 
-  // Release camera on unmount or tab background
   useEffect(() => {
     const onVisibility = () => {
       if (document.hidden && streamRef.current) {
@@ -223,7 +341,6 @@ export default function UnderstandingCheckView({
     };
   }, [stopCamera]);
 
-  // Reset scan stabilizer when switching active session
   useEffect(() => {
     committedMapRef.current = new Map();
     stabilizerRef.current = null;
@@ -292,8 +409,8 @@ export default function UnderstandingCheckView({
               ? `चरण ${roundNumber} सुरु भयो। अघिल्लो चरणसँग लिङ्क गरिएको छ।`
               : `Round ${roundNumber} started and linked to the previous check.`
             : isNe
-              ? 'नयाँ बुझाइ जाँच तयार छ। कार्ड स्क्यान वा छिटो ट्याप सुरु गर्नुहोस्।'
-              : 'New Understanding Check ready. Start scanning cards or tap responses.'
+              ? 'नयाँ बुझाइ जाँच तयार छ। कार्ड स्क्यान वा म्यानुअल प्रवेश सुरु गर्नुहोस्।'
+              : 'New Understanding Check ready. Start scanning cards or enter responses.'
         );
       } catch (err) {
         setStatusBanner(err?.message || 'Could not start understanding check.');
@@ -304,7 +421,6 @@ export default function UnderstandingCheckView({
     [selectedClassId, busy, stopCamera, topicInput, isNe, createSession]
   );
 
-  // One-click autostart from Teacher Home "Check Understanding"
   useEffect(() => {
     if (!autoStart || autoStartedOnce || !selectedClassId || !workspace) return;
     setAutoStartedOnce(true);
@@ -321,7 +437,6 @@ export default function UnderstandingCheckView({
   const commitEntries = useCallback(
     async (entries, feedbackText) => {
       if (!activeSession || !activeQuestion || !entries.length) return;
-      // Save previous snapshot for Undo
       const previousSnapshot = entries.map((entry) => {
         const prev = responseByEnrolment.get(entry.enrolmentId);
         return {
@@ -502,40 +617,20 @@ export default function UnderstandingCheckView({
         setShowPrivateList(true);
       }
       setStatusBanner(
-        actionKey === 'show_another_example'
+        actionKey === 'explain_again'
           ? isNe
-            ? 'अर्को उदाहरण देखाउने कदम सुरक्षित गरियो।'
-            : 'Saved action: Explaining with another example.'
-          : isNe
-            ? 'व्यक्तिगत जाँच कदम सुरक्षित गरियो।'
-            : 'Saved action: Checking privately with learners who asked for help.'
+            ? 'फेरि बुझाउने कदम सुरक्षित गरियो।'
+            : 'Saved action: Explaining topic again.'
+          : actionKey === 'show_another_example'
+            ? isNe
+              ? 'अर्को उदाहरण दिने कदम सुरक्षित गरियो।'
+              : 'Saved action: Giving another example.'
+            : isNe
+              ? 'व्यक्तिगत सहायता सूची खोलियो।'
+              : 'Showing private help requests.'
       );
     } catch (err) {
       setStatusBanner(err?.message || 'Could not save action.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleSimulateSampleScan = async () => {
-    if (!activeSession || !activeQuestion || roster.length === 0) return;
-    setBusy(true);
-    try {
-      // Lazy-load ArUco to confirm simulated scan uses exact marker codes
-      await loadArucoModule();
-      const pattern = ['A', 'A', 'A', 'C', 'B', 'A', 'D', 'C', 'A', 'B', 'C', 'A'];
-      const entries = roster.slice(0, 12).map((student, idx) => ({
-        enrolmentId: student.id,
-        choice: pattern[idx % pattern.length],
-        evidenceType: 'simulation',
-        isMissing: false,
-      }));
-      await commitEntries(
-        entries,
-        isNe
-          ? 'डेमो सिमुलेसन: १२ कार्ड स्क्यान नक्कल गरियो (वास्तविक क्यामेरा होइन)।'
-          : 'Demo Simulation: recorded 12 simulated card reads (not a physical camera test).'
-      );
     } finally {
       setBusy(false);
     }
@@ -559,27 +654,42 @@ export default function UnderstandingCheckView({
     }
   };
 
+  const toggleBrowserFullscreen = async () => {
+    try {
+      if (typeof document !== 'undefined') {
+        if (!document.fullscreenElement) {
+          await document.documentElement.requestFullscreen?.();
+        } else {
+          await document.exitFullscreen?.();
+        }
+      }
+    } catch {
+      // Fullscreen API optional
+    }
+  };
+
   const isCompleted = activeSession?.status === 'completed';
   const projectionView = projectionSafe ? buildProjectionSafeSummary(summary, { minGroupSize: 3 }) : null;
-
-  // Paginated manual roster (8 per page for low-end mobile performance)
   const pageSize = 8;
   const totalPages = Math.max(1, Math.ceil(roster.length / pageSize));
   const pagedRoster = roster.slice(manualPage * pageSize, (manualPage + 1) * pageSize);
 
+  const cdMin = String(Math.floor(countdownSeconds / 60)).padStart(2, '0');
+  const cdSec = String(countdownSeconds % 60).padStart(2, '0');
+
   return (
     <div className="space-y-4">
-      {/* Compact Session Bar + Quick Start */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] p-4 space-y-3">
+      {/* Compact Session Bar + Quick Start + Present to Class */}
+      <div className="rounded-2xl border border-[#E2E6F8] dark:border-[#252E63] bg-white dark:bg-[#111638] p-4 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-extrabold text-[#122F46] dark:text-white">
+            <h2 className="text-lg font-extrabold text-[#161736] dark:text-white m-0">
               {isNe ? 'कक्षाको बुझाइ कस्तो छ?' : 'How is this lesson going?'}
             </h2>
-            <p className="text-xs text-slate-600 dark:text-slate-300">
+            <p className="text-xs text-[#59627A] dark:text-[#B8C1E0] m-0">
               {isNe
                 ? 'कुनै उत्तर कुञ्जी वा अङ्क बिना विद्यार्थीको तत्काल बुझाइ सुन्नुहोस्।'
-                : 'No answer key, no marks — hear how your class is feeling right now.'}
+                : 'No answer key, no marks — hear how your class is responding right now.'}
             </p>
           </div>
 
@@ -592,7 +702,7 @@ export default function UnderstandingCheckView({
                   stopCamera('idle');
                   setActiveSessionId(e.target.value);
                 }}
-                className="min-h-[40px] max-w-[230px] rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0B1620] px-2.5 text-xs font-bold"
+                className="min-h-[40px] max-w-[210px] rounded-xl border border-[#E2E6F8] dark:border-[#252E63] bg-[#F7F8FF] dark:bg-[#0D1235] px-2.5 text-xs font-bold"
               >
                 {understandingSessions.map((ses) => (
                   <option key={ses.id} value={ses.id}>
@@ -605,17 +715,28 @@ export default function UnderstandingCheckView({
 
             <button
               type="button"
+              onClick={() => {
+                setProjectionOpen(true);
+                setCountdownRunning(false);
+              }}
+              className="min-h-[40px] px-3.5 rounded-xl border border-[#6941D9]/40 dark:border-[#8B5CF6]/50 bg-[#6941D9]/8 dark:bg-[#8B5CF6]/15 text-[#6941D9] dark:text-[#C4B5FD] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Monitor className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{isNe ? 'कक्षामा देखाउनुहोस्' : 'Present to Class'}</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => handleStartFreshCheck()}
               disabled={busy}
-              className="min-h-[40px] px-3.5 rounded-xl bg-[#006E64] hover:bg-[#005850] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[40px] px-3.5 rounded-xl bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Play className="w-3.5 h-3.5" aria-hidden="true" />
-              {isNe ? 'नयाँ जाँच सुरु गर्नुहोस्' : 'Start Fresh Check'}
+              {isNe ? 'नयाँ जाँच' : 'Start Fresh Check'}
             </button>
           </div>
         </div>
 
-        {/* Optional Topic Input */}
         <div className="flex flex-wrap items-center gap-2">
           <input
             type="text"
@@ -627,11 +748,11 @@ export default function UnderstandingCheckView({
                 : 'Optional topic (e.g. Equivalent fractions)'
             }
             aria-label={isNe ? 'विषयवस्तु' : 'Optional topic'}
-            className="flex-1 min-w-[200px] min-h-[40px] rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0B1620] px-3 text-xs sm:text-sm"
+            className="flex-1 min-w-[200px] min-h-[40px] rounded-xl border border-[#E2E6F8] dark:border-[#252E63] bg-[#F7F8FF] dark:bg-[#0D1235] px-3 text-xs sm:text-sm"
           />
           {activeSession?.mode === 'fixture' ? (
-            <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-[#FFC47A]">
-              {isNe ? 'नमुना पाठ (अलग्गै)' : 'Sample Lesson (Isolated)'}
+            <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-[#6941D9]/10 dark:bg-[#8B5CF6]/20 text-[#6941D9] dark:text-[#C4B5FD]">
+              {isNe ? 'नमुना पाठ' : 'Sample Lesson'}
             </span>
           ) : null}
         </div>
@@ -640,18 +761,18 @@ export default function UnderstandingCheckView({
       {statusBanner ? (
         <div
           role="status"
-          className="rounded-xl border border-teal-300 dark:border-teal-800 bg-teal-50 dark:bg-teal-950/40 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#122F46] dark:text-teal-100"
+          className="rounded-xl border border-[#6941D9]/30 dark:border-[#8B5CF6]/40 bg-[#6941D9]/8 dark:bg-[#8B5CF6]/15 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#161736] dark:text-white"
         >
           {statusBanner}
         </div>
       ) : null}
 
       {/* Readable 4-Choice Card Legend */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] p-4 space-y-2.5">
-        <div className="text-xs font-extrabold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+      <div className="rounded-2xl border border-[#E2E6F8] dark:border-[#252E63] bg-white dark:bg-[#111638] p-4 space-y-2.5">
+        <div className="text-xs font-extrabold uppercase tracking-wide text-[#59627A] dark:text-[#B8C1E0]">
           {isNe
-            ? 'तपाईंको उत्तर अक्षर माथि पारेर कार्ड देखाउनुहोस्'
-            : 'Students rotate their card with their chosen letter on top'}
+            ? 'विद्यार्थीले रोजेको अक्षर माथि पारेर कार्ड समाउँछन्'
+            : 'Students rotate their printed card with their chosen letter on top'}
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
           {CHOICE_META.map((item) => {
@@ -673,21 +794,26 @@ export default function UnderstandingCheckView({
         </div>
       </div>
 
-      {/* Live Check Capture vs Completed Results */}
+      {/* Live Check Capture */}
       {activeSession && !isCompleted ? (
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] p-4 sm:p-5 space-y-4">
-          {/* Top Counter + Action Controls */}
+        <div className="rounded-2xl border border-[#E2E6F8] dark:border-[#252E63] bg-white dark:bg-[#111638] p-4 sm:p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              <div className="text-xs font-bold uppercase tracking-wide text-[#59627A] dark:text-[#B8C1E0]">
                 {isNe ? 'प्रत्यक्ष प्रतिक्रिया' : 'Live Responses'}
               </div>
-              <div className="text-2xl sm:text-3xl font-extrabold text-[#122F46] dark:text-white">
-                {summary?.respondedCount || 0}
-                <span className="text-base font-semibold text-slate-500 dark:text-slate-400">
-                  /{summary?.totalRoster || roster.length} {isNe ? 'उत्तर प्राप्त' : 'Responded'}
-                </span>
-              </div>
+              {summary?.respondedCount > 0 ? (
+                <div className="text-2xl sm:text-3xl font-extrabold text-[#161736] dark:text-white">
+                  {summary.respondedCount}
+                  <span className="text-base font-semibold text-[#59627A] dark:text-[#B8C1E0]">
+                    /{summary.totalRoster || roster.length} {isNe ? 'उत्तर प्राप्त' : 'Responded'}
+                  </span>
+                </div>
+              ) : (
+                <div className="text-sm font-bold text-[#59627A] dark:text-[#B8C1E0] mt-0.5">
+                  {isNe ? 'विद्यार्थीको प्रतिक्रिया पर्खिँदैछ।' : 'Waiting for student responses.'}
+                </div>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -695,7 +821,7 @@ export default function UnderstandingCheckView({
                 type="button"
                 onClick={handleUndoLast}
                 disabled={!lastUndoBatch || busy}
-                className="min-h-[40px] px-3 rounded-xl border border-slate-300 dark:border-slate-600 text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40 cursor-pointer"
+                className="min-h-[40px] px-3 rounded-xl border border-[#E2E6F8] dark:border-[#252E63] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-40 cursor-pointer"
               >
                 <Undo2 className="w-4 h-4" aria-hidden="true" />
                 {isNe ? 'पछाडि' : 'Undo'}
@@ -704,7 +830,7 @@ export default function UnderstandingCheckView({
                 type="button"
                 onClick={handleFinishCheck}
                 disabled={busy}
-                className="min-h-[40px] px-4 rounded-xl bg-[#006E64] hover:bg-[#005850] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[40px] px-4 rounded-xl bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
                 {isNe ? 'जाँच समाप्त गर्नुहोस्' : 'Finish Check'}
@@ -712,8 +838,24 @@ export default function UnderstandingCheckView({
             </div>
           </div>
 
-          {/* Input Mode Switcher (Scan Cards | Manual Entry | Paper Tally) */}
-          <div className="flex flex-wrap gap-2 border-b border-slate-200 dark:border-slate-700 pb-3">
+          {/* 4 Live Colored Count Pills */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {(summary?.bars || []).map((bar, idx) => (
+              <div
+                key={bar.code}
+                className="rounded-xl border border-[#E2E6F8] dark:border-[#252E63] bg-[#F7F8FF] dark:bg-[#0D1235] px-3 py-2 flex items-center justify-between gap-2"
+              >
+                <span className="flex items-center gap-1.5 text-xs font-bold truncate">
+                  <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${CHOICE_META[idx].dot}`} aria-hidden="true" />
+                  <span className="truncate">{bar.code} · {isNe ? bar.shortNe : bar.shortEn}</span>
+                </span>
+                <span className="text-sm font-extrabold">{bar.count}</span>
+              </div>
+            ))}
+          </div>
+
+          {/* Input Mode Switcher */}
+          <div className="flex flex-wrap gap-2 border-b border-[#E2E6F8] dark:border-[#252E63] pb-3">
             {[
               { id: 'camera', icon: Camera, en: 'Scan Cards', ne: 'कार्ड स्क्यान' },
               { id: 'manual', icon: ClipboardList, en: 'Manual Entry', ne: 'म्यानुअल प्रविष्टि' },
@@ -731,8 +873,8 @@ export default function UnderstandingCheckView({
                   }}
                   className={`min-h-[40px] px-3.5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 border cursor-pointer ${
                     active
-                      ? 'bg-[#122F46] text-white border-[#122F46]'
-                      : 'border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200'
+                      ? 'bg-[#0D1235] dark:bg-[#8B5CF6] text-white border-transparent'
+                      : 'border-[#E2E6F8] dark:border-[#252E63] text-[#59627A] dark:text-[#B8C1E0]'
                   }`}
                 >
                   <Icon className="w-4 h-4" aria-hidden="true" />
@@ -742,7 +884,7 @@ export default function UnderstandingCheckView({
             })}
           </div>
 
-          {/* Mode A: On-device Camera Scanner (Lazy loaded ONLY on Start Camera) */}
+          {/* Mode A: On-device Camera Scanner */}
           {inputMode === 'camera' ? (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
@@ -750,7 +892,7 @@ export default function UnderstandingCheckView({
                   <button
                     type="button"
                     onClick={startCamera}
-                    className="min-h-[44px] px-4 rounded-xl bg-[#006E64] hover:bg-[#005850] text-white text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
+                    className="min-h-[44px] px-4 rounded-xl bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] text-white text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
                   >
                     <Camera className="w-4 h-4" aria-hidden="true" />
                     {cameraState === 'loading_sdk'
@@ -766,7 +908,7 @@ export default function UnderstandingCheckView({
                     <button
                       type="button"
                       onClick={() => stopCamera('paused')}
-                      className="min-h-[44px] px-4 rounded-xl bg-amber-500 text-[#122F46] text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
+                      className="min-h-[44px] px-4 rounded-xl bg-[#FBBF24] text-[#161736] text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
                     >
                       <Pause className="w-4 h-4" aria-hidden="true" />
                       {isNe ? 'रोक्नुहोस्' : 'Pause'}
@@ -774,10 +916,10 @@ export default function UnderstandingCheckView({
                     <button
                       type="button"
                       onClick={handleRescan}
-                      className="min-h-[44px] px-3.5 rounded-xl border border-slate-300 dark:border-slate-600 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                      className="min-h-[44px] px-3.5 rounded-xl border border-[#E2E6F8] dark:border-[#252E63] text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       <RefreshCw className="w-4 h-4" aria-hidden="true" />
-                      {isNe ? 'फेरि स्क्यान' : 'Rescan'}
+                      {isNe ? 'फेरि स्क्यान' : 'Scan Again'}
                     </button>
                   </>
                 )}
@@ -788,8 +930,8 @@ export default function UnderstandingCheckView({
                   aria-pressed={mirrored}
                   className={`min-h-[44px] px-3 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer ${
                     mirrored
-                      ? 'border-[#006E64] bg-teal-50 dark:bg-teal-950/40 text-[#006E64] dark:text-[#2AB3A6]'
-                      : 'border-slate-300 dark:border-slate-600'
+                      ? 'border-[#6941D9] bg-[#6941D9]/10 text-[#6941D9] dark:text-[#22D3EE]'
+                      : 'border-[#E2E6F8] dark:border-[#252E63]'
                   }`}
                 >
                   <FlipHorizontal2 className="w-4 h-4" aria-hidden="true" />
@@ -798,11 +940,11 @@ export default function UnderstandingCheckView({
               </div>
 
               {cameraError ? (
-                <div className="rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 p-3 text-xs sm:text-sm text-amber-950 dark:text-amber-100 flex items-start gap-2">
+                <div className="rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 p-3 text-xs sm:text-sm text-amber-950 dark:text-[#FBBF24] flex items-start gap-2">
                   <CameraOff className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                   <div className="space-y-1">
-                    <p className="font-semibold">{cameraError}</p>
-                    <div className="flex flex-wrap gap-2 pt-1">
+                    <p className="font-semibold m-0">{cameraError}</p>
+                    <div className="flex flex-wrap gap-3 pt-1">
                       <button
                         type="button"
                         onClick={() => setInputMode('manual')}
@@ -820,7 +962,7 @@ export default function UnderstandingCheckView({
                 </div>
               ) : null}
 
-              <div className="relative rounded-xl overflow-hidden bg-slate-900 aspect-video max-h-[300px] flex items-center justify-center">
+              <div className="relative rounded-2xl overflow-hidden bg-[#080B27] aspect-video max-h-[320px] flex items-center justify-center border border-[#252E63]">
                 <video
                   ref={videoRef}
                   playsInline
@@ -829,9 +971,9 @@ export default function UnderstandingCheckView({
                 />
                 <canvas ref={canvasRef} className="hidden" />
                 {cameraState !== 'live' ? (
-                  <div className="text-center text-slate-300 p-4 space-y-1">
-                    <Camera className="w-8 h-8 mx-auto text-slate-400" aria-hidden="true" />
-                    <p className="text-xs sm:text-sm font-semibold">
+                  <div className="text-center text-[#B8C1E0] p-4 space-y-2">
+                    <Camera className="w-9 h-9 mx-auto text-[#8B5CF6]" aria-hidden="true" />
+                    <p className="text-xs sm:text-sm font-semibold m-0">
                       {isNe
                         ? 'तस्बिर वा अनुहार डेटा कहिल्यै सुरक्षित हुँदैन। स्क्यान गर्न माथि "क्यामेरा सुरु गर्नुहोस्" थिच्नुहोस्।'
                         : 'No photos or faces are ever stored. Tap Start Camera above when ready to scan cards.'}
@@ -842,13 +984,13 @@ export default function UnderstandingCheckView({
 
               {scanFlags.length > 0 ? (
                 <div className="rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/30 p-3 space-y-2">
-                  <div className="text-xs font-extrabold text-amber-950 dark:text-amber-100 flex items-center gap-1.5">
+                  <div className="text-xs font-extrabold text-amber-950 dark:text-[#FBBF24] flex items-center gap-1.5">
                     <AlertTriangle className="w-4 h-4" aria-hidden="true" />
                     {isNe ? 'पुष्टि गर्नुपर्ने कार्डहरू' : 'Unresolved Card Reads — Confirm'}
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {scanFlags.map((flag) => (
-                      <div key={flag.markerId} className="flex items-center gap-1.5 bg-white dark:bg-[#122333] px-2.5 py-1.5 rounded-lg border text-xs">
+                      <div key={flag.markerId} className="flex items-center gap-1.5 bg-white dark:bg-[#111638] px-2.5 py-1.5 rounded-lg border text-xs">
                         <span className="font-bold">{flag.localAlias}:</span>
                         {(flag.candidates || ['A', 'B', 'C', 'D']).map((c) => (
                           <button
@@ -858,7 +1000,7 @@ export default function UnderstandingCheckView({
                               commitEntries([{ enrolmentId: flag.enrolmentId, choice: c, evidenceType: 'scan', isMissing: false }]);
                               setScanFlags((prev) => prev.filter((f) => f.markerId !== flag.markerId));
                             }}
-                            className="px-2 py-0.5 rounded bg-[#006E64] text-white font-bold cursor-pointer"
+                            className="px-2 py-0.5 rounded bg-[#6941D9] text-white font-bold cursor-pointer"
                           >
                             {c}
                           </button>
@@ -871,10 +1013,10 @@ export default function UnderstandingCheckView({
             </div>
           ) : null}
 
-          {/* Mode B: Manual Entry (Paginated + Private Help Flag) */}
+          {/* Mode B: Manual Entry */}
           {inputMode === 'manual' ? (
             <div className="space-y-3">
-              <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
+              <div className="flex items-center justify-between text-xs text-[#59627A] dark:text-[#B8C1E0]">
                 <span>
                   {isNe
                     ? 'कागजी पर्ची वा मौखिक अनुरोधका लागि विद्यार्थीको उत्तर छान्नुहोस्।'
@@ -905,7 +1047,7 @@ export default function UnderstandingCheckView({
                 ) : null}
               </div>
 
-              <div className="divide-y divide-slate-200 dark:divide-slate-700 border border-slate-200 dark:border-slate-700 rounded-xl">
+              <div className="divide-y divide-[#E2E6F8] dark:divide-[#252E63] border border-[#E2E6F8] dark:border-[#252E63] rounded-xl">
                 {pagedRoster.map((student) => {
                   const current = responseByEnrolment.get(student.id);
                   const currentChoice = current && !current.isMissing ? current.choice : null;
@@ -915,7 +1057,7 @@ export default function UnderstandingCheckView({
                       className="px-3 py-2.5 flex flex-wrap items-center justify-between gap-2"
                     >
                       <div className="min-w-0">
-                        <span className="font-bold text-sm text-[#122F46] dark:text-white">
+                        <span className="font-bold text-sm text-[#161736] dark:text-white">
                           {student.localAlias} · {student.fullName}
                         </span>
                       </div>
@@ -937,8 +1079,8 @@ export default function UnderstandingCheckView({
                             aria-pressed={currentChoice === code}
                             className={`min-w-[40px] min-h-[40px] rounded-lg text-xs font-extrabold border cursor-pointer ${
                               currentChoice === code
-                                ? 'bg-[#006E64] text-white border-[#006E64]'
-                                : 'border-slate-300 dark:border-slate-600 hover:border-[#006E64]'
+                                ? 'bg-gradient-to-r from-[#9333EA] to-[#2563EB] text-white border-transparent'
+                                : 'border-[#E2E6F8] dark:border-[#252E63] hover:border-[#6941D9]'
                             }`}
                           >
                             {code}
@@ -954,8 +1096,8 @@ export default function UnderstandingCheckView({
                           aria-pressed={current?.isMissing === true}
                           className={`min-h-[40px] px-2.5 rounded-lg text-xs font-semibold border cursor-pointer ${
                             current?.isMissing
-                              ? 'bg-slate-700 text-white border-slate-700'
-                              : 'border-slate-300 dark:border-slate-600'
+                              ? 'bg-[#0D1235] text-white border-transparent'
+                              : 'border-[#E2E6F8] dark:border-[#252E63]'
                           }`}
                         >
                           {isNe ? 'छुटेको' : 'Missed'}
@@ -971,10 +1113,10 @@ export default function UnderstandingCheckView({
           {/* Mode C: Summary-Only Paper Tally */}
           {inputMode === 'paper_tally' ? (
             <form onSubmit={handleSavePaperTally} className="space-y-3">
-              <p className="text-xs text-slate-600 dark:text-slate-300">
+              <p className="text-xs text-[#59627A] dark:text-[#B8C1E0]">
                 {isNe
                   ? 'कागजी ट्यालीले समग्र कक्षा सङ्ख्या मात्र सुरक्षित गर्छ। यसबाट व्यक्तिगत सहयोग सूची बनाइँदैन।'
-                  : 'Paper tally stores anonymous class totals only and never attributes responses or generates individual help assignments.'}
+                  : 'Paper tally stores anonymous class totals only and never creates individual help assignments.'}
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
                 {['A', 'B', 'C', 'D', 'missing'].map((field) => (
@@ -992,7 +1134,7 @@ export default function UnderstandingCheckView({
                       max="120"
                       value={tally[field]}
                       onChange={(e) => setTally((prev) => ({ ...prev, [field]: Number(e.target.value || 0) }))}
-                      className="w-full min-h-[42px] rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#0B1620] px-3 text-sm font-bold"
+                      className="w-full min-h-[42px] rounded-xl border border-[#E2E6F8] dark:border-[#252E63] bg-[#F7F8FF] dark:bg-[#0D1235] px-3 text-sm font-bold"
                     />
                   </label>
                 ))}
@@ -1000,58 +1142,32 @@ export default function UnderstandingCheckView({
               <button
                 type="submit"
                 disabled={busy}
-                className="min-h-[44px] px-5 rounded-xl bg-[#006E64] text-white text-sm font-bold cursor-pointer"
+                className="min-h-[44px] px-5 rounded-xl bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] text-white text-sm font-bold cursor-pointer"
               >
                 {isNe ? 'ट्याली सुरक्षित गर्नुहोस्' : 'Save Anonymous Paper Tally'}
               </button>
             </form>
           ) : null}
-
-          {/* Collapsed Demo Tools (strictly separated) */}
-          {demoMode ? (
-            <details className="rounded-xl border border-amber-300/70 dark:border-amber-700/60 bg-amber-50/50 dark:bg-amber-950/20 px-3.5 py-2.5">
-              <summary className="text-xs font-bold text-amber-900 dark:text-[#FFC47A] cursor-pointer">
-                {isNe ? 'डेमो उपकरण (सिमुलेटेड स्क्यानर / नमुना)' : 'Demo Tools (Simulated Scan — Not a physical camera test)'}
-              </summary>
-              <div className="pt-3 flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleSimulateSampleScan}
-                  disabled={busy}
-                  className="min-h-[40px] px-3.5 rounded-lg bg-[#FFB460] text-[#122F46] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Sparkles className="w-4 h-4" aria-hidden="true" />
-                  {isNe ? '१२ कार्ड सिमुलेट स्क्यान' : 'Simulate 12 Card Scans (Demo)'}
-                </button>
-                <span className="text-xs text-slate-600 dark:text-slate-300">
-                  {isNe
-                    ? 'डेमो सिमुलेसनले प्रत्यक्ष पाठमा मात्र अस्थायी उत्तर थप्छ।'
-                    : 'Simulation populates the current check only; never mixed with Sample Lesson counts.'}
-                </span>
-              </div>
-            </details>
-          ) : null}
         </div>
       ) : null}
 
-      {/* Live / Finished Results Summary */}
+      {/* Finished / Live Results with Lightweight Animated Bar + Donut Chart */}
       {summary && (summary.respondedCount > 0 || isCompleted) ? (
         <section
           aria-label={isNe ? 'बुझाइ नतिजा' : 'Reported understanding results'}
-          className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#122333] p-5 space-y-4"
+          className="rounded-2xl border border-[#E2E6F8] dark:border-[#252E63] bg-white dark:bg-[#111638] p-5 space-y-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-base sm:text-lg font-extrabold text-[#122F46] dark:text-white">
+              <h3 className="text-base sm:text-lg font-extrabold text-[#161736] dark:text-white m-0">
                 {activeSession?.title || (isNe ? 'बुझाइ सारांश' : 'Class Pulse Results')}
               </h3>
-              <p className="text-xs text-slate-600 dark:text-slate-300">
-                {summary.respondedCount}/{summary.totalRoster}{' '}
-                {isNe ? 'उत्तर प्राप्त' : 'responded'} • {summary.missingCount}{' '}
-                {isNe ? 'रेकर्ड नभएको' : 'not captured'} •{' '}
-                {isNe
-                  ? 'विद्यार्थीले बताएको बुझाइ (अङ्क होइन)'
-                  : 'Reported understanding only (ungraded)'}
+              <p className="text-xs text-[#59627A] dark:text-[#B8C1E0] m-0 mt-0.5">
+                {summary.respondedCount > 0
+                  ? `${summary.respondedCount}/${summary.totalRoster} ${isNe ? 'उत्तर प्राप्त' : 'responded'} • ${summary.missingCount} ${isNe ? 'रेकर्ड नभएको' : 'not captured'} • ${isNe ? 'विद्यार्थीले बताएको बुझाइ' : 'Reported understanding (ungraded)'}`
+                  : isNe
+                    ? 'विद्यार्थीको प्रतिक्रिया पर्खिँदैछ।'
+                    : 'Waiting for student responses.'}
               </p>
             </div>
 
@@ -1061,8 +1177,8 @@ export default function UnderstandingCheckView({
               aria-pressed={projectionSafe}
               className={`min-h-[38px] px-3 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer ${
                 projectionSafe
-                  ? 'bg-[#122F46] text-white border-[#122F46]'
-                  : 'border-slate-300 dark:border-slate-600'
+                  ? 'bg-[#0D1235] text-white border-transparent'
+                  : 'border-[#E2E6F8] dark:border-[#252E63]'
               }`}
             >
               <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1071,93 +1187,100 @@ export default function UnderstandingCheckView({
           </div>
 
           {projectionView?.suppressedSmallGroups ? (
-            <div className="text-xs text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-3 py-2 rounded-lg">
+            <div className="text-xs text-[#59627A] dark:text-[#B8C1E0] bg-[#F7F8FF] dark:bg-[#0D1235] px-3 py-2 rounded-lg">
               {isNe
                 ? 'प्रोजेक्टर-सुरक्षित दृश्य सक्रिय छ: विद्यार्थीको नाम, कार्ड नम्बर र ३ भन्दा कम सङ्ख्या भएका समूह लुकाइएका छन्।'
                 : 'Projection-Safe View: student names, card numbers, and groups under 3 learners are hidden.'}
             </div>
           ) : null}
 
-          {/* 4 Accessible Bars */}
-          <div className="space-y-3">
-            {(projectionSafe ? projectionView.bars : summary.bars).map((bar, idx) => {
-              const meta = CHOICE_META[idx];
-              const pct =
-                projectionSafe && bar.suppressed
-                  ? 8
-                  : summary.respondedCount > 0
-                    ? Math.round(((bar.count ?? 0) / summary.respondedCount) * 100)
-                    : 0;
-              return (
-                <div key={bar.code} className="space-y-1">
-                  <div className="flex items-center justify-between text-xs sm:text-sm font-bold">
-                    <span className="flex items-center gap-2">
-                      <span className={`w-2.5 h-2.5 rounded-full ${meta.dot}`} aria-hidden="true" />
-                      <span>
-                        {bar.code} — {isNe ? bar.labelNe : bar.labelEn}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+            <div className="lg:col-span-7 space-y-3">
+              {(projectionSafe ? projectionView.bars : summary.bars).map((bar, idx) => {
+                const meta = CHOICE_META[idx];
+                const pct =
+                  projectionSafe && bar.suppressed
+                    ? 8
+                    : summary.respondedCount > 0
+                      ? Math.round(((bar.count ?? 0) / summary.respondedCount) * 100)
+                      : 0;
+                return (
+                  <div key={bar.code} className="space-y-1">
+                    <div className="flex items-center justify-between text-xs sm:text-sm font-bold">
+                      <span className="flex items-center gap-2">
+                        <span className={`w-2.5 h-2.5 rounded-full ${meta.dot}`} aria-hidden="true" />
+                        <span>
+                          {bar.code} — {isNe ? bar.labelNe : bar.labelEn}
+                        </span>
                       </span>
-                    </span>
-                    <span className="font-extrabold">
-                      {projectionSafe
-                        ? bar.displayCount
-                        : `${bar.count} / ${summary.respondedCount}`}
-                    </span>
+                      <span className="font-extrabold">
+                        {projectionSafe
+                          ? bar.displayCount
+                          : `${bar.count} / ${summary.respondedCount}`}
+                      </span>
+                    </div>
+                    <div className="h-3.5 w-full rounded-full bg-[#EEF0FF] dark:bg-[#18204D] overflow-hidden">
+                      <div
+                        className={`h-full rounded-full transition-all duration-300 ${meta.bar}`}
+                        style={{ width: `${Math.max(pct, (bar.count ?? 0) > 0 ? 4 : 0)}%` }}
+                      />
+                    </div>
                   </div>
-                  <div className="h-3.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                    <div
-                      className={`h-full rounded-full transition-all duration-300 ${meta.bar}`}
-                      style={{ width: `${Math.max(pct, (bar.count ?? 0) > 0 ? 4 : 0)}%` }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
+                );
+              })}
 
-            <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-200 dark:border-slate-700">
-              <span>{isNe ? 'रेकर्ड नभएको' : 'Not captured'}</span>
-              <span>
-                {summary.missingCount} / {summary.totalRoster}
-              </span>
+              <div className="flex items-center justify-between text-xs font-semibold text-[#59627A] dark:text-[#B8C1E0] pt-1 border-t border-[#E2E6F8] dark:border-[#252E63]">
+                <span>{isNe ? 'रेकर्ड नभएको' : 'Missing / Not captured'}</span>
+                <span>
+                  {summary.missingCount} / {summary.totalRoster}
+                </span>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 flex justify-center">
+              <DonutSummaryChart
+                bars={projectionSafe ? projectionView.bars : summary.bars}
+                totalResponded={summary.respondedCount}
+                isNe={isNe}
+              />
             </div>
           </div>
 
-          {/* Takeaway & Recommended Action */}
-          <div className="rounded-xl bg-slate-50 dark:bg-[#0F2130] border border-slate-200 dark:border-slate-700 p-4 space-y-2">
-            <p className="text-sm font-bold text-[#122F46] dark:text-white">
+          <div className="rounded-xl bg-[#F7F8FF] dark:bg-[#0D1235] border border-[#E2E6F8] dark:border-[#252E63] p-4 space-y-1.5">
+            <p className="text-sm font-bold text-[#161736] dark:text-white m-0">
               {isNe ? summary.summaryNe : summary.summaryEn}
             </p>
-            <p className="text-xs sm:text-sm text-[#006E64] dark:text-[#2AB3A6] font-semibold">
+            <p className="text-xs sm:text-sm text-[#6941D9] dark:text-[#22D3EE] font-semibold m-0">
               <strong>{isNe ? 'सुझाइएको कदम:' : 'Recommended action:'}</strong>{' '}
               {isNe ? summary.recommendedActionNe : summary.recommendedActionEn}
             </p>
           </div>
 
-          {summary.isAnonymousTally ? (
-            <div className="text-xs text-slate-600 dark:text-slate-300">
-              {isNe
-                ? 'कागजी ट्यालीमा अज्ञात सङ्ख्या मात्र भएकाले व्यक्तिगत सहयोग सूची बनाइँदैन।'
-                : 'Paper tally stores anonymous class totals only and cannot create individual help assignments.'}
-            </div>
-          ) : null}
-
-          {/* Post-Check 3 Primary Teacher Actions */}
-          <div className="flex flex-wrap gap-2.5 pt-1">
+          <div className="flex flex-wrap gap-2.5">
+            <button
+              type="button"
+              onClick={() => handleRecordTeacherAction('explain_again')}
+              disabled={busy}
+              className="min-h-[44px] px-4 rounded-xl bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] text-white text-xs sm:text-sm font-bold cursor-pointer"
+            >
+              {isNe ? 'फेरि बुझाउनुहोस्' : 'Explain Again'}
+            </button>
             <button
               type="button"
               onClick={() => handleRecordTeacherAction('show_another_example')}
               disabled={busy}
-              className="min-h-[44px] px-4 rounded-xl bg-[#006E64] hover:bg-[#005850] text-white text-xs sm:text-sm font-bold cursor-pointer"
+              className="min-h-[44px] px-4 rounded-xl border border-[#E2E6F8] dark:border-[#252E63] text-xs sm:text-sm font-bold cursor-pointer"
             >
-              {isNe ? 'अर्को उदाहरण देखाउनुहोस्' : 'Show Another Example'}
+              {isNe ? 'अर्को उदाहरण दिनुहोस्' : 'Give Another Example'}
             </button>
             <button
               type="button"
               onClick={() => handleRecordTeacherAction('check_privately')}
               disabled={busy}
-              className="min-h-[44px] px-4 rounded-xl border border-slate-300 dark:border-slate-600 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[44px] px-4 rounded-xl border border-[#E2E6F8] dark:border-[#252E63] text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <HelpCircle className="w-4 h-4 text-[#006E64] dark:text-[#2AB3A6]" aria-hidden="true" />
-              {isNe ? 'व्यक्तिगत रूपमा हेर्नुहोस्' : 'Check Privately'}
+              <HelpCircle className="w-4 h-4 text-[#6941D9] dark:text-[#22D3EE]" aria-hidden="true" />
+              {isNe ? 'सहयोग अनुरोध हेर्नुहोस्' : 'View Help Requests'}
             </button>
             <button
               type="button"
@@ -1169,23 +1292,22 @@ export default function UnderstandingCheckView({
                 })
               }
               disabled={busy}
-              className="min-h-[44px] px-4 rounded-xl border border-slate-300 dark:border-slate-600 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[44px] px-4 rounded-xl border border-[#E2E6F8] dark:border-[#252E63] text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" aria-hidden="true" />
               {isNe ? 'फेरि सोध्नुहोस् (चरण २)' : 'Ask Again'}
             </button>
           </div>
 
-          {/* Private Teacher-Only Help List (hidden when projectionSafe is on) */}
           {showPrivateList && !projectionSafe ? (
             <div className="rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50/60 dark:bg-rose-950/20 p-4 space-y-2">
-              <div className="text-xs font-extrabold uppercase tracking-wide text-rose-900 dark:text-rose-200">
+              <div className="text-xs font-extrabold uppercase tracking-wide text-rose-900 dark:text-[#F87171]">
                 {isNe
                   ? 'गोप्य शिक्षक सूची — सहयोग मागेका विद्यार्थी'
                   : 'Private Teacher Follow-Up List'}
               </div>
               {summary.helpRequestEnrolmentIds.length === 0 ? (
-                <p className="text-xs text-slate-600 dark:text-slate-300">
+                <p className="text-xs text-[#59627A] dark:text-[#B8C1E0] m-0">
                   {summary.isAnonymousTally
                     ? isNe
                       ? 'अज्ञात कागजी ट्यालीबाट व्यक्तिगत नाम देखिँदैन।'
@@ -1202,21 +1324,21 @@ export default function UnderstandingCheckView({
                     return (
                       <div
                         key={enrolId}
-                        className="rounded-lg bg-white dark:bg-[#122333] border border-slate-200 dark:border-slate-700 px-3 py-2 flex items-center gap-2.5 text-xs"
+                        className="rounded-lg bg-white dark:bg-[#111638] border border-[#E2E6F8] dark:border-[#252E63] px-3 py-2 flex items-center gap-2.5 text-xs"
                       >
                         <span className="font-bold">{st.fullName}</span>
                         {onNavigateEmbedded ? (
                           <button
                             type="button"
                             onClick={() => onNavigateEmbedded('sathi', { sessionId: activeSession.id })}
-                            className="text-[#006E64] dark:text-[#2AB3A6] font-bold underline cursor-pointer"
+                            className="text-[#6941D9] dark:text-[#22D3EE] font-bold underline cursor-pointer"
                           >
                             {isNe ? 'सिकाऔँ साथी' : 'Sikau Sathi'}
                           </button>
                         ) : (
                           <Link
                             href={`/teacher/sathi/?sessionId=${encodeURIComponent(activeSession.id)}`}
-                            className="text-[#006E64] dark:text-[#2AB3A6] font-bold underline"
+                            className="text-[#6941D9] dark:text-[#22D3EE] font-bold underline"
                           >
                             {isNe ? 'सिकाऔँ साथी' : 'Sikau Sathi'}
                           </Link>
@@ -1229,16 +1351,15 @@ export default function UnderstandingCheckView({
             </div>
           ) : null}
 
-          {/* Round 1 vs Round 2 Comparison */}
           {roundComparison ? (
-            <div className="rounded-xl border border-teal-200 dark:border-teal-800 bg-teal-50/50 dark:bg-teal-950/20 p-4 space-y-2">
-              <div className="text-xs font-extrabold text-[#006E64] dark:text-[#2AB3A6]">
+            <div className="rounded-xl border border-[#6941D9]/30 dark:border-[#8B5CF6]/40 bg-[#6941D9]/6 dark:bg-[#8B5CF6]/12 p-4 space-y-2">
+              <div className="text-xs font-extrabold text-[#6941D9] dark:text-[#22D3EE]">
                 {isNe
                   ? `बताइएको बुझाइ तुलना — चरण ${parentSession.roundNumber || 1} र चरण ${activeSession.roundNumber || 2}`
                   : `Reported Understanding — Round ${parentSession.roundNumber || 1} vs Round ${activeSession.roundNumber || 2}`}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div className="bg-white dark:bg-[#122333] rounded-lg p-3 border border-slate-200 dark:border-slate-700">
+                <div className="bg-white dark:bg-[#111638] rounded-lg p-3 border border-[#E2E6F8] dark:border-[#252E63]">
                   <div className="font-bold">Round {parentSession.roundNumber || 1}</div>
                   <div>
                     Understood: {roundComparison.round1.counts.A}/{roundComparison.round1.respondedCount} answered (
@@ -1246,7 +1367,7 @@ export default function UnderstandingCheckView({
                     {roundComparison.round1.totalRoster} class ({roundComparison.round1.understoodPctOfRoster}%)
                   </div>
                 </div>
-                <div className="bg-white dark:bg-[#122333] rounded-lg p-3 border border-slate-200 dark:border-slate-700">
+                <div className="bg-white dark:bg-[#111638] rounded-lg p-3 border border-[#E2E6F8] dark:border-[#252E63]">
                   <div className="font-bold">Round {activeSession.roundNumber || 2}</div>
                   <div>
                     Understood: {roundComparison.round2.counts.A}/{roundComparison.round2.respondedCount} answered (
@@ -1256,7 +1377,7 @@ export default function UnderstandingCheckView({
                 </div>
               </div>
               {roundComparison.matched ? (
-                <p className="text-xs text-slate-700 dark:text-slate-300">
+                <p className="text-xs text-[#59627A] dark:text-[#B8C1E0] m-0">
                   {isNe
                     ? `दुवै चरणमा उत्तर दिएका ${roundComparison.matched.matchedCount} विद्यार्थीमध्ये ${roundComparison.matched.shiftedToUnderstood} जनाले अब बुझेको बताएका छन्।`
                     : `Matched learners (${roundComparison.matched.matchedCount} who responded in both rounds): ${roundComparison.matched.understoodBefore} -> ${roundComparison.matched.understoodAfter} reported understanding (+${roundComparison.matched.shiftedToUnderstood} shifted).`}
@@ -1265,6 +1386,132 @@ export default function UnderstandingCheckView({
             </div>
           ) : null}
         </section>
+      ) : null}
+
+      {/* FULLSCREEN CLASSROOM PROJECTION MODE (Strictly anonymous — zero student names/answers!) */}
+      {projectionOpen ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={isNe ? 'कक्षाकोठा प्रोजेक्सन मोड' : 'Classroom Projection Mode'}
+          className="fixed inset-0 z-50 bg-[#080B27] text-white flex flex-col justify-between p-5 sm:p-10 overflow-y-auto"
+          style={{
+            backgroundImage:
+              'radial-gradient(ellipse at 10% 10%, rgba(147,51,234,0.35) 0%, transparent 45%), radial-gradient(circle at 90% 90%, rgba(37,99,235,0.3) 0%, transparent 48%)',
+          }}
+        >
+          {/* Top Projection Toolbar */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#8B5CF6]/20 border border-[#8B5CF6]/40 text-xs font-bold text-[#C4B5FD]">
+              <Monitor className="w-4 h-4" aria-hidden="true" />
+              <span>{isNe ? 'कक्षाकोठा प्रोजेक्सन · व्यक्तिगत विवरण लुकाइएको छ' : 'Classroom Projection · Student identities hidden'}</span>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={toggleBrowserFullscreen}
+                className="min-h-[40px] px-3 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Maximize2 className="w-4 h-4" aria-hidden="true" />
+                <span>{isNe ? 'पूरा स्क्रिन' : 'Fullscreen'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setProjectionOpen(false);
+                  setCountdownRunning(false);
+                }}
+                aria-label={isNe ? 'प्रोजेक्सन बन्द गर्नुहोस्' : 'Close projection'}
+                className="min-h-[40px] px-3.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+                <span>{isNe ? 'बन्द गर्नुहोस्' : 'Close'}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Prompt + 4 Large Meaning Tiles */}
+          <div className="max-w-5xl w-full mx-auto my-auto py-6 space-y-8">
+            <div className="text-center space-y-2">
+              <div className="text-sm uppercase tracking-widest font-bold text-[#22D3EE]">
+                {topicInput.trim() || activeSession?.title || (isNe ? 'कक्षा बुझाइ जाँच' : 'Class Understanding Check')}
+              </div>
+              <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white m-0">
+                {isNe ? 'आजको पाठ कस्तो लाग्यो? कार्ड देखाउनुहोस्' : 'How is this lesson going? Hold up your card'}
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+              {CHOICE_META.map((item) => {
+                const leg = activeLegend?.choices?.[item.code] || UNDERSTANDING_LEGEND_V1.choices[item.code];
+                return (
+                  <div
+                    key={item.code}
+                    className="rounded-2xl border border-white/15 bg-[#111638]/90 p-5 sm:p-6 flex items-center gap-4 shadow-lg"
+                  >
+                    <span
+                      className={`w-12 h-12 rounded-2xl ${item.dot} text-[#080B27] font-extrabold text-2xl flex items-center justify-center shrink-0`}
+                    >
+                      {item.code}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="text-lg sm:text-2xl font-extrabold text-white">
+                        {isNe ? leg.labelNe : leg.labelEn}
+                      </div>
+                      <div className="text-sm text-[#B8C1E0]">
+                        {isNe ? leg.labelEn : leg.labelNe}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Bottom Total Participation & Optional Countdown (NO names or breakdown!) */}
+          <div className="max-w-5xl w-full mx-auto flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-4">
+            <div>
+              <div className="text-xs uppercase tracking-wider font-bold text-[#B8C1E0]">
+                {isNe ? 'कुल सहभागिता' : 'Total Participation'}
+              </div>
+              <div className="text-2xl sm:text-3xl font-extrabold text-white">
+                {(summary?.respondedCount || 0) > 0
+                  ? `${summary.respondedCount} / ${summary.totalRoster || roster.length} ${isNe ? 'जनाले देखाए' : 'Responded'}`
+                  : isNe
+                    ? 'विद्यार्थीको प्रतिक्रिया पर्खिँदैछ।'
+                    : 'Waiting for student responses.'}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 text-lg font-mono font-extrabold bg-[#111638] border border-[#252E63] px-3.5 py-2 rounded-xl">
+                <Clock className="w-4 h-4 text-[#22D3EE]" aria-hidden="true" />
+                {cdMin}:{cdSec}
+              </span>
+              {[30, 60, 120].map((sec) => (
+                <button
+                  key={sec}
+                  type="button"
+                  onClick={() => {
+                    setCountdownRunning(false);
+                    setCountdownSeconds(sec);
+                  }}
+                  className="min-h-[40px] px-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer"
+                >
+                  {sec}s
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => setCountdownRunning((r) => !r)}
+                className="min-h-[40px] px-4 rounded-xl bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] text-white text-xs font-bold cursor-pointer"
+              >
+                {countdownRunning ? (isNe ? 'रोक्नुहोस्' : 'Pause') : isNe ? 'सुरु' : 'Start Timer'}
+              </button>
+            </div>
+          </div>
+        </div>
       ) : null}
     </div>
   );

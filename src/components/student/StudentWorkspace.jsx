@@ -137,7 +137,7 @@ export default function StudentWorkspace() {
           action={
             <Link
               href="/login?tab=student"
-              className="inline-flex items-center justify-center min-h-[42px] px-4 rounded-xl bg-[#006E64] text-white text-sm font-bold no-underline"
+              className="inline-flex items-center justify-center min-h-[42px] px-4 rounded-xl bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] text-white text-sm font-bold no-underline"
             >
               {isNe ? 'विद्यार्थी साइन इन' : 'Student Sign in'}
             </Link>
@@ -182,7 +182,7 @@ export default function StudentWorkspace() {
         <div className="flex flex-wrap gap-2 no-print">
           <Link
             href={`/print/passport/${encodeURIComponent(learnerIdForPrint)}`}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl bg-[#006E64] hover:bg-[#005850] text-white text-sm font-bold no-underline"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] text-white text-sm font-bold no-underline"
           >
             <Printer className="w-4 h-4" aria-hidden="true" />
             <span>{isNe ? 'छाप्न मिल्ने पासपोर्ट र QR' : 'Printable Passport & QR'}</span>
@@ -190,7 +190,7 @@ export default function StudentWorkspace() {
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-[#122333] text-sm font-bold cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl border border-[#E2E6F8] dark:border-[#252E63] bg-white dark:bg-[#111638] text-sm font-bold cursor-pointer"
           >
             <Printer className="w-4 h-4" aria-hidden="true" />
             <span>{isNe ? 'यो पृष्ठ छाप्नुहोस्' : 'Print page'}</span>
@@ -210,8 +210,8 @@ export default function StudentWorkspace() {
     >
       <div className="space-y-6">
         {/* Privacy Guarantee Strip */}
-        <div className="rounded-xl border border-teal-200 dark:border-teal-800 bg-teal-50/60 dark:bg-teal-950/30 p-3.5 flex items-start gap-3 text-xs sm:text-sm text-slate-700 dark:text-slate-200">
-          <Lock className="w-4 h-4 shrink-0 mt-0.5 text-[#006E64] dark:text-[#2AB3A6]" aria-hidden="true" />
+        <div className="rounded-xl border border-[#6941D9]/30 dark:border-[#8B5CF6]/40 bg-[#6941D9]/8 dark:bg-[#111638] p-3.5 flex items-start gap-3 text-xs sm:text-sm text-[#161736] dark:text-[#B8C1E0]">
+          <Lock className="w-4 h-4 shrink-0 mt-0.5 text-[#6941D9] dark:text-[#22D3EE]" aria-hidden="true" />
           <div>
             <strong>{isNe ? 'निजी दृश्य:' : 'Private read-only view:'}</strong>{' '}
             {isNe
@@ -501,7 +501,7 @@ export default function StudentWorkspace() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full min-h-[44px] px-4 rounded-xl bg-[#006E64] hover:bg-[#005850] text-white text-sm font-bold cursor-pointer"
+                className="w-full min-h-[44px] px-4 rounded-xl bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] text-white text-sm font-bold cursor-pointer"
               >
                 {submitting ? (isNe ? 'पठाउँदै...' : 'Sending...') : isNe ? 'पठाउनुहोस्' : 'Submit'}
               </button>
