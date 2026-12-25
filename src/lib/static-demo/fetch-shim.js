@@ -31,6 +31,7 @@ function writeStorage(key, value) {
 }
 
 function readStaticStore() {
+  writeStorage('sikau_static_demo_store_v1', null);
   const raw = readStorage(STORE_KEY);
   if (raw) {
     try {

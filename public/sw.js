@@ -5,11 +5,12 @@
  * - NEVER caches /api/* responses, authenticated portal HTML, student PII, or passport tokens.
  */
 
-const CACHE_NAME = 'sikau-app-shell-v2';
+const CACHE_NAME = 'sikau-app-shell-v3';
+const BASE_PREFIX = self.location.pathname.startsWith('/sikau-nepal/') ? '/sikau-nepal' : '';
 const PUBLIC_SHELL_ASSETS = [
-  '/manifest.json',
-  '/icons/sikau-icon.svg',
-  '/learner.webp',
+  `${BASE_PREFIX}/manifest.json`,
+  `${BASE_PREFIX}/icons/sikau-icon.svg`,
+  `${BASE_PREFIX}/learner.webp`,
 ];
 
 const PRIVATE_PATH_PREFIXES = [
@@ -22,17 +23,25 @@ const PRIVATE_PATH_PREFIXES = [
   '/print',
 ];
 
+function stripBasePrefix(pathname) {
+  if (BASE_PREFIX && pathname.startsWith(BASE_PREFIX)) {
+    return pathname.slice(BASE_PREFIX.length) || '/';
+  }
+  return pathname;
+}
+
 function isPublicStaticAsset(url) {
   if (url.origin !== self.location.origin) {
     return false;
   }
   const pathname = url.pathname;
+  const normalizedPath = stripBasePrefix(pathname);
   for (const prefix of PRIVATE_PATH_PREFIXES) {
-    if (pathname === prefix || pathname.startsWith(prefix)) {
+    if (normalizedPath === prefix || normalizedPath.startsWith(prefix)) {
       return false;
     }
   }
-  if (pathname.startsWith('/_next/static/')) {
+  if (normalizedPath.startsWith('/_next/static/')) {
     return true;
   }
   return PUBLIC_SHELL_ASSETS.includes(pathname);

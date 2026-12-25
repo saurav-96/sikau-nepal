@@ -524,7 +524,7 @@ export default function ClassPulsePanel({
 
       {/* Question selector & Create Question */}
       <div className="rounded-xl border border-[#E0E5F6] dark:border-[#252E63] bg-white dark:bg-[#111638] p-4 shadow-sm space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-semibold text-[#161736] dark:text-[#F1F5F9]">
               {isNe ? '१. ClassPulse प्रश्न छान्नुहोस्' : '1. Active Check Question'}
@@ -538,7 +538,7 @@ export default function ClassPulsePanel({
           <button
             type="button"
             onClick={() => setShowNewQuestion((v) => !v)}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-lg bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] hover:brightness-110 text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#8B5CF6]"
+            className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-lg bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] hover:brightness-110 text-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#8B5CF6]"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             {isNe ? 'नयाँ प्रश्न' : 'New Question'}
@@ -695,7 +695,7 @@ export default function ClassPulsePanel({
               <button
                 type="submit"
                 disabled={saving}
-                className="min-h-[44px] px-4 rounded-lg bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] text-white text-sm font-medium hover:bg-[#5832C4] disabled:opacity-50"
+                className="min-h-[44px] px-4 rounded-lg bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] text-white text-sm font-medium hover:brightness-110 disabled:opacity-50"
               >
                 {isNe ? 'प्रश्न सुरक्षित गर्नुहोस्' : 'Save Question'}
               </button>
@@ -777,7 +777,7 @@ export default function ClassPulsePanel({
                 }}
                 className={`min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border transition focus:outline-none focus:ring-2 focus:ring-[#8B5CF6] ${
                   active
-                    ? 'bg-[#0D1235] text-white border-[#6941D9] dark:bg-[#8B5CF6] dark:text-white dark:border-[#8B5CF6]'
+                    ? 'bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] text-white border-transparent shadow-sm'
                     : 'bg-[#F4F6FD] dark:bg-[#18204D] text-slate-700 dark:text-slate-200 border-[#E0E5F6] dark:border-[#252E63] hover:border-[#6941D9]'
                 }`}
               >
@@ -1110,7 +1110,7 @@ export default function ClassPulsePanel({
         {overrideTarget && (
           <form
             onSubmit={handleConfirmOverride}
-            className="rounded-lg border border-[#6941D9] bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB]/5 dark:bg-[#8B5CF6]/10 p-3 grid grid-cols-1 sm:grid-cols-4 gap-2 items-end"
+            className="rounded-lg border border-[#6941D9] bg-[#6941D9]/8 dark:bg-[#8B5CF6]/12 p-3 grid grid-cols-1 sm:grid-cols-4 gap-2 items-end"
           >
             <div>
               <p className="text-xs font-semibold text-[#161736] dark:text-white">

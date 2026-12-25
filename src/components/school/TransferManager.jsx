@@ -499,7 +499,7 @@ export default function TransferManager({ classes = [], onTransferRedeemed }) {
                   )}
 
                   {grantInfo && (
-                    <div className="rounded-xl border-2 border-[#6941D9] bg-teal-50/70 dark:bg-teal-950/40 p-4 space-y-2">
+                    <div className="rounded-xl border-2 border-[#6941D9] bg-[#6941D9]/8 dark:bg-[#8B5CF6]/15 p-4 space-y-2">
                       <div className="text-xs font-extrabold text-[#6941D9] dark:text-[#22D3EE]">
                         {isNe ? 'एकपटक प्रयोग हुने स्थानान्तरण टोकन (अहिले सुरक्षित गर्नुहोस्):' : 'One-Time Expiring Grant Token (Copy now — bound to destination school):'}
                       </div>

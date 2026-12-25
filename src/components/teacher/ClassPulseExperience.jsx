@@ -178,20 +178,20 @@ export default function ClassPulseExperience({
         <div
           role="tablist"
           aria-label={isNe ? 'क्लासपल्स मोड' : 'ClassPulse mode'}
-          className="inline-flex rounded-xl bg-[#EEF0FF] dark:bg-[#111638] border border-[#E2E6F8] dark:border-[#252E63] p-1 gap-1 self-start"
+          className="inline-flex shrink-0 rounded-xl bg-[#EEF0FF] dark:bg-[#111638] border border-[#E2E6F8] dark:border-[#252E63] p-1 gap-1 self-start"
         >
           <button
             type="button"
             role="tab"
             aria-selected={mode === 'understanding'}
             onClick={() => switchMode('understanding')}
-            className={`min-h-[40px] px-3.5 rounded-lg text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer transition-all ${
+            className={`min-h-[40px] px-3.5 rounded-lg text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-all ${
               mode === 'understanding'
                 ? 'bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] text-white shadow-sm'
                 : 'text-[#59627A] dark:text-[#B8C1E0]'
             }`}
           >
-            <Camera className="w-4 h-4" aria-hidden="true" />
+            <Camera className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>{isNe ? 'बुझाइ जाँच्नुहोस्' : 'Check Understanding'}</span>
           </button>
           <button
@@ -199,13 +199,13 @@ export default function ClassPulseExperience({
             role="tab"
             aria-selected={mode === 'quiz'}
             onClick={() => switchMode('quiz')}
-            className={`min-h-[40px] px-3.5 rounded-lg text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer transition-all ${
+            className={`min-h-[40px] px-3.5 rounded-lg text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-all ${
               mode === 'quiz'
                 ? 'bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] text-white shadow-sm'
                 : 'text-[#59627A] dark:text-[#B8C1E0]'
             }`}
           >
-            <ClipboardCheck className="w-4 h-4" aria-hidden="true" />
+            <ClipboardCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>{isNe ? 'क्विज मोड' : 'Quiz Mode'}</span>
           </button>
         </div>
@@ -231,7 +231,7 @@ export default function ClassPulseExperience({
                     setSelectedQuizSessionId(e.target.value);
                     setQuizStep('questions');
                   }}
-                  className="min-h-[42px] rounded-xl border border-[#E2E6F8] dark:border-[#252E63] bg-[#F7F8FF] dark:bg-[#0D1235] px-3 text-xs sm:text-sm font-bold"
+                  className="h-[42px] py-2 leading-snug rounded-xl border border-[#E2E6F8] dark:border-[#252E63] bg-[#F7F8FF] dark:bg-[#0D1235] px-3 text-xs sm:text-sm font-bold"
                 >
                   {sampleQuizzes.length > 0 ? (
                     <optgroup label={isNe ? 'नमुना पाठ (अलग्गै)' : 'Sample Lesson (Isolated)'}>

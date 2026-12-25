@@ -1423,7 +1423,7 @@ export default function SchoolWorkspace({ embedded = false }) {
               </div>
               {reissuedQr.rawToken && (
                 <div className="flex flex-wrap items-center gap-2">
-                  <code className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#0D1235] border border-teal-300 font-mono text-xs sm:text-sm font-bold">
+                  <code className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#0D1235] border border-[#6941D9]/40 dark:border-[#8B5CF6]/40 font-mono text-xs sm:text-sm font-bold">
                     {reissuedQr.rawToken}
                   </code>
                   <button

@@ -266,7 +266,7 @@ export default function TeacherNavShell({
                       id="teacher-header-class"
                       value={selectedClassId}
                       onChange={(e) => setSelectedClassId(e.target.value)}
-                      className="max-w-[230px] min-h-[38px] rounded-xl bg-[#F7F8FF] dark:bg-[#111638] border border-[#E2E6F8] dark:border-[#252E63] px-3 text-xs sm:text-sm font-bold text-[#161736] dark:text-white truncate"
+                      className="max-w-[230px] h-[38px] py-1.5 leading-snug rounded-xl bg-[#F7F8FF] dark:bg-[#111638] border border-[#E2E6F8] dark:border-[#252E63] px-3 text-xs sm:text-sm font-bold text-[#161736] dark:text-white truncate"
                     >
                       {classes.map((cls) => (
                         <option key={cls.id} value={cls.id}>
@@ -497,7 +497,7 @@ export default function TeacherNavShell({
                   id="teacher-mobile-class"
                   value={selectedClassId}
                   onChange={(e) => setSelectedClassId(e.target.value)}
-                  className="w-full min-h-[38px] rounded-xl bg-[#F7F8FF] dark:bg-[#111638] border border-[#E2E6F8] dark:border-[#252E63] px-3 text-xs font-bold text-[#161736] dark:text-white"
+                  className="w-full h-[38px] py-1.5 leading-snug rounded-xl bg-[#F7F8FF] dark:bg-[#111638] border border-[#E2E6F8] dark:border-[#252E63] px-3 text-xs font-bold text-[#161736] dark:text-white"
                 >
                   {classes.map((cls) => (
                     <option key={cls.id} value={cls.id}>
@@ -518,7 +518,7 @@ export default function TeacherNavShell({
                 aria-label={isNe ? 'कक्षा छान्नुहोस्' : 'Select class'}
                 value={selectedClassId}
                 onChange={(e) => setSelectedClassId(e.target.value)}
-                className="min-h-[38px] rounded-xl border border-[#E2E6F8] dark:border-[#252E63] bg-[#F7F8FF] dark:bg-[#0D1235] px-2.5 text-xs sm:text-sm font-bold"
+                className="h-[38px] py-1.5 leading-snug rounded-xl border border-[#E2E6F8] dark:border-[#252E63] bg-[#F7F8FF] dark:bg-[#0D1235] px-2.5 text-xs sm:text-sm font-bold"
               >
                 {classes.map((cls) => (
                   <option key={cls.id} value={cls.id}>
