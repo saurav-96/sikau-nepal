@@ -5,12 +5,13 @@
  * - NEVER caches /api/* responses, authenticated portal HTML, student PII, or passport tokens.
  */
 
-const CACHE_NAME = 'sikau-app-shell-v3';
+const CACHE_NAME = 'sikau-app-shell-v4';
 const BASE_PREFIX = self.location.pathname.startsWith('/sikau-nepal/') ? '/sikau-nepal' : '';
 const PUBLIC_SHELL_ASSETS = [
   `${BASE_PREFIX}/manifest.json`,
   `${BASE_PREFIX}/icons/sikau-icon.svg`,
   `${BASE_PREFIX}/learner.webp`,
+  `${BASE_PREFIX}/cards/card-01-bikash.png`,
 ];
 
 const PRIVATE_PATH_PREFIXES = [

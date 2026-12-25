@@ -1,11 +1,18 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Printer } from 'lucide-react';
+import { ArrowLeft, Download, ExternalLink, Printer } from 'lucide-react';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { renderCardSvg } from '@/lib/domain/aruco';
+import {
+  downloadCardPng,
+  readCustomCardAliases,
+  saveCustomCardAlias,
+} from '@/lib/client/card-download';
 import { useI18n } from '@/lib/i18n';
+
+const BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH || '').replace(/\/+$/, '');
 
 export default function PrintableCards() {
   const { lang } = useI18n();
@@ -15,6 +22,31 @@ export default function PrintableCards() {
   const [endCard, setEndCard] = useState(40);
   const [includeGuide, setIncludeGuide] = useState(true);
   const [includeObservationSheet, setIncludeObservationSheet] = useState(true);
+  const [customAliases, setCustomAliases] = useState({});
+  const [dlMessage, setDlMessage] = useState('');
+
+  useEffect(() => {
+    setCustomAliases(readCustomCardAliases());
+  }, []);
+
+  const card01Name =
+    customAliases['1'] !== undefined ? customAliases['1'] : 'Bikash Gurung';
+
+  const handleCard01NameChange = (value) => {
+    const next = saveCustomCardAlias(1, value);
+    setCustomAliases(next);
+  };
+
+  const handleDownloadPng = async (num, alias) => {
+    try {
+      const filename = await downloadCardPng(num, alias);
+      setDlMessage(
+        isNe ? `डाउनलोड भयो: ${filename}` : `Downloaded ${filename} (ready for your phone).`
+      );
+    } catch (err) {
+      setDlMessage(err?.message || 'Could not download card PNG.');
+    }
+  };
 
   const cardNumbers = useMemo(() => {
     const lo = Math.max(1, Math.min(40, Number(startCard) || 1));
@@ -72,6 +104,61 @@ export default function PrintableCards() {
             <Printer className="h-4 w-4" aria-hidden="true" />
             {isNe ? 'प्रिन्ट / PDF सेभ गर्नुहोस्' : 'Print / Save as PDF'}
           </button>
+        </div>
+
+        {/* Quick Mobile Demo Card 01 PNG Download */}
+        <div className="rounded-xl border-2 border-[#6941D9]/35 dark:border-[#8B5CF6]/45 bg-white dark:bg-[#111638] p-4 space-y-3 shadow-sm">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-extrabold text-[#161736] dark:text-white">
+                {isNe
+                  ? 'मोबाइल डेमो — कार्ड ०१ PNG डाउनलोड (ID 00)'
+                  : 'Quick Mobile Demo — Download Card 01 PNG (Phone)'}
+              </h2>
+              <p className="text-xs text-[#59627A] dark:text-[#B8C1E0] mt-0.5">
+                {isNe
+                  ? 'फोनमा Auto-rotate बन्द राख्नुहोस् र स्क्रीन brightness ~५०% राखेर क्यामेरामा देखाउनुहोस्।'
+                  : 'Lock phone auto-rotate and keep brightness ~50% when holding up to a webcam.'}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                href={`${BASE_PATH}/cards/card-01-bikash.png`}
+                download="card-01-bikash.png"
+                className="min-h-[42px] px-3.5 rounded-lg border border-[#DCE1F7] dark:border-[#252E63] text-xs font-bold inline-flex items-center gap-1.5 text-[#161736] dark:text-white no-underline hover:border-[#6941D9]"
+              >
+                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                {isNe ? 'सिधा PNG' : 'Direct PNG'}
+              </a>
+              <button
+                type="button"
+                onClick={() => handleDownloadPng(1, card01Name)}
+                className="min-h-[42px] px-4 rounded-lg bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] hover:brightness-110 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Download className="w-4 h-4" aria-hidden="true" />
+                {isNe ? 'कार्ड ०१ PNG डाउनलोड गर्नुहोस्' : 'Download Card 01 PNG (Phone)'}
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <label htmlFor="card-01-name-input" className="text-xs font-bold text-[#59627A] dark:text-[#B8C1E0]">
+              {isNe ? 'कार्ड ०१ विद्यार्थीको नाम:' : 'Card 01 student name:'}
+            </label>
+            <input
+              id="card-01-name-input"
+              type="text"
+              value={card01Name}
+              onChange={(e) => handleCard01NameChange(e.target.value)}
+              placeholder="e.g. Bikash Gurung"
+              className="h-[38px] min-w-[200px] rounded-lg border border-[#DCE1F7] dark:border-[#252E63] bg-[#F4F6FD] dark:bg-[#0D1235] px-3 text-sm font-semibold text-[#161736] dark:text-white"
+            />
+            {dlMessage ? (
+              <span role="status" className="text-xs font-bold text-emerald-700 dark:text-[#34D399]">
+                {dlMessage}
+              </span>
+            ) : null}
+          </div>
         </div>
 
         {/* Range & Section Controls */}
@@ -246,13 +333,24 @@ export default function PrintableCards() {
             style={{ minHeight: '260mm' }}
           >
             {pair.map((cardNum, slotIdx) => {
-              const svgMarkup = renderCardSvg(cardNum);
+              const alias = customAliases[String(cardNum)] || '';
+              const svgMarkup = renderCardSvg(cardNum, alias ? { studentAlias: alias } : {});
               return (
                 <div key={cardNum} className="flex-1 flex flex-col items-center justify-center">
                   <div
                     className="w-full max-w-[140mm] mx-auto bg-white flex items-center justify-center"
                     dangerouslySetInnerHTML={{ __html: svgMarkup }}
                   />
+                  <div className="no-print mt-2">
+                    <button
+                      type="button"
+                      onClick={() => handleDownloadPng(cardNum, alias || (cardNum === 1 ? 'Bikash Gurung' : ''))}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-800 hover:bg-slate-100 cursor-pointer"
+                    >
+                      <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                      {isNe ? `कार्ड ${String(cardNum).padStart(2, '0')} PNG` : `Download PNG`}
+                    </button>
+                  </div>
                   {slotIdx === 0 && pair.length === 2 && (
                     <div className="w-full border-t-2 border-dashed border-neutral-400 my-4 relative text-center">
                       <span className="bg-white px-2 text-[10px] text-neutral-500 uppercase tracking-widest relative -top-2">

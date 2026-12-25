@@ -1,5 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { decodePngToRgba } from '../../scripts/generate-card-01-png.mjs';
 import {
   CARD_COUNT,
   CHOICES,
@@ -252,5 +255,69 @@ describe('ClassPulse Scan Stabilizer — Stabilization, Deduplication & Conflict
     stabilizer.observe({ id: 2, choice: 'B', hammingDistance: 1, confidence: 0.72 }, { questionId: qId, now: 1000 });
     const r2 = stabilizer.observe({ id: 2, choice: 'B', hammingDistance: 1, confidence: 0.72 }, { questionId: qId, now: 1300 });
     assert.equal(r2.status, 'low_confidence');
+  });
+
+  it('smoothly updates Card 01 across A -> B -> C -> D when allowLiveUpdate is enabled', () => {
+    const stabilizer = createScanStabilizer({
+      minConsistentReads: 2,
+      windowMs: 4000,
+      allowLiveUpdate: true,
+    });
+    const qId = 'q-live-card-01';
+    let t = 1000;
+    for (const expected of ['A', 'B', 'C', 'D']) {
+      const first = stabilizer.observe(
+        { id: 0, choice: expected, hammingDistance: 0, confidence: 1 },
+        { questionId: qId, now: t }
+      );
+      assert.equal(first.status, 'low_confidence');
+      t += 250;
+      const second = stabilizer.observe(
+        { id: 0, choice: expected, hammingDistance: 0, confidence: 1 },
+        { questionId: qId, now: t }
+      );
+      assert.equal(second.status, 'confirmed');
+      assert.equal(second.choice, expected);
+      assert.equal(second.lockedChoice, expected);
+      t += 250;
+    }
+  });
+
+  it('decodes public/cards/card-01-bikash.png cleanly across 0°, 90° CCW, 180°, and 270° CCW', () => {
+    const pngPath = path.resolve(process.cwd(), 'public', 'cards', 'card-01-bikash.png');
+    assert.equal(fs.existsSync(pngPath), true, 'public/cards/card-01-bikash.png must exist');
+    const baseImg = decodePngToRgba(fs.readFileSync(pngPath));
+
+    const rotateCCW = (img, steps) => {
+      let cur = img;
+      for (let s = 0; s < steps; s += 1) {
+        const nextW = cur.height;
+        const nextH = cur.width;
+        const out = new Uint8ClampedArray(nextW * nextH * 4);
+        for (let y = 0; y < cur.height; y += 1) {
+          for (let x = 0; x < cur.width; x += 1) {
+            const nx = y;
+            const ny = cur.width - 1 - x;
+            const src = (y * cur.width + x) * 4;
+            const dst = (ny * nextW + nx) * 4;
+            out[dst] = cur.data[src];
+            out[dst + 1] = cur.data[src + 1];
+            out[dst + 2] = cur.data[src + 2];
+            out[dst + 3] = cur.data[src + 3];
+          }
+        }
+        cur = { data: out, width: nextW, height: nextH };
+      }
+      return cur;
+    };
+
+    for (let step = 0; step < 4; step += 1) {
+      const detections = detectMarkersInImageData(rotateCCW(baseImg, step), { maxHamming: 0 });
+      assert.equal(detections.length, 1);
+      assert.equal(detections[0].id, 0);
+      assert.equal(detections[0].cardNumber, 1);
+      assert.equal(detections[0].choice, CHOICES[step]);
+      assert.equal(detections[0].hammingDistance, 0);
+    }
   });
 });

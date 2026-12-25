@@ -2,7 +2,7 @@ import { createInitialDemoStore } from '../data/fixtures.js';
 import { createDemoCore } from '../data/demo-core.js';
 import { parseRosterCsv } from '../domain/csv.js';
 
-const STORE_KEY = 'sikau_static_demo_store_v2';
+const STORE_KEY = 'sikau_static_demo_store_v3';
 const SESSION_KEY = 'sikau_static_demo_session_v1';
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
@@ -32,6 +32,7 @@ function writeStorage(key, value) {
 
 function readStaticStore() {
   writeStorage('sikau_static_demo_store_v1', null);
+  writeStorage('sikau_static_demo_store_v2', null);
   const raw = readStorage(STORE_KEY);
   if (raw) {
     try {

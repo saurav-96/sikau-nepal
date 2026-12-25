@@ -7,6 +7,7 @@ import {
   CameraOff,
   CheckCircle2,
   ClipboardList,
+  Download,
   FlipHorizontal2,
   History,
   Plus,
@@ -16,6 +17,12 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
+import {
+  downloadCardPng,
+  drawMarkerOverlay,
+  readCustomCardAliases,
+  saveCustomCardAlias,
+} from '@/lib/client/card-download';
 
 const CHOICES = ['A', 'B', 'C', 'D'];
 
@@ -62,6 +69,9 @@ export default function ClassPulsePanel({
   const [overrideChoice, setOverrideChoice] = useState('A');
   const [overrideReason, setOverrideReason] = useState('');
   const [expandedHistoryId, setExpandedHistoryId] = useState(null);
+  const [customAliases, setCustomAliases] = useState({});
+  const [lastScanned, setLastScanned] = useState(null);
+  const [downloadingCard, setDownloadingCard] = useState(false);
 
   // Paper tally state
   const [paperTally, setPaperTally] = useState({ A: 0, B: 0, C: 0, D: 0, missing: 0 });
@@ -81,12 +91,52 @@ export default function ClassPulsePanel({
 
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
+  const overlayCanvasRef = useRef(null);
   const streamRef = useRef(null);
   const rafRef = useRef(null);
   const lastFrameTimeRef = useRef(0);
   const arucoModRef = useRef(null);
   const stabilizerRef = useRef(null);
-  const committedKeysRef = useRef(new Set());
+  const committedKeysRef = useRef(new Map());
+
+  useEffect(() => {
+    setCustomAliases(readCustomCardAliases());
+  }, []);
+
+  const getStudentDisplayName = useCallback(
+    (markerId, fallback) => {
+      const cardNum = String(Number(markerId) + 1);
+      if (customAliases[cardNum]) return customAliases[cardNum];
+      return fallback || `Card ${cardNum.padStart(2, '0')}`;
+    },
+    [customAliases]
+  );
+
+  const card01Name =
+    customAliases['1'] !== undefined
+      ? customAliases['1']
+      : students[0]?.fullName || 'Bikash Gurung';
+
+  const handleCard01NameChange = (value) => {
+    const next = saveCustomCardAlias(1, value);
+    setCustomAliases(next);
+  };
+
+  const handleDownloadCard01 = async () => {
+    setDownloadingCard(true);
+    try {
+      await downloadCardPng(1, card01Name);
+      setFeedbackMsg(
+        isNe
+          ? `कार्ड ०१ (${card01Name || 'विद्यार्थी'}) PNG डाउनलोड भयो।`
+          : `Downloaded Card 01 (${card01Name || 'Student'}) PNG for phone.`
+      );
+    } catch (err) {
+      setFeedbackMsg(err?.message || 'Could not download Card 01 PNG.');
+    } finally {
+      setDownloadingCard(false);
+    }
+  };
 
   const questionResponses = useMemo(() => {
     if (!activeQuestion) return [];
@@ -144,12 +194,17 @@ export default function ClassPulsePanel({
     } else {
       setPaperTally({ A: 0, B: 0, C: 0, D: 0, missing: 0 });
     }
-    committedKeysRef.current = new Set();
+    committedKeysRef.current = new Map();
     stabilizerRef.current = arucoModRef.current
-      ? arucoModRef.current.createScanStabilizer({ minConsistentReads: 2, windowMs: 4000 })
+      ? arucoModRef.current.createScanStabilizer({
+          minConsistentReads: 2,
+          windowMs: 4000,
+          allowLiveUpdate: true,
+        })
       : null;
     setLiveDetections([]);
     setScanFlags([]);
+    setLastScanned(null);
   }, [activeQuestion?.id, activeQuestionTally]);
 
   const stopCamera = useCallback(() => {
@@ -165,6 +220,12 @@ export default function ClassPulsePanel({
     }
     if (videoRef.current) {
       videoRef.current.srcObject = null;
+    }
+    if (overlayCanvasRef.current) {
+      const oCtx = overlayCanvasRef.current.getContext('2d');
+      if (oCtx) {
+        oCtx.clearRect(0, 0, overlayCanvasRef.current.width, overlayCanvasRef.current.height);
+      }
     }
     setCameraState((prev) => (prev === 'live' || prev === 'requesting' ? 'idle' : prev));
   }, []);
@@ -201,7 +262,7 @@ export default function ClassPulsePanel({
   const processFrame = useCallback(() => {
     if (!videoRef.current || !canvasRef.current || !streamRef.current) return;
     const now = performance.now();
-    if (now - lastFrameTimeRef.current >= 220) {
+    if (now - lastFrameTimeRef.current >= 180) {
       lastFrameTimeRef.current = now;
       const video = videoRef.current;
       const canvas = canvasRef.current;
@@ -222,17 +283,43 @@ export default function ClassPulsePanel({
 
           try {
             if (!arucoModRef.current) return;
-            const rawDetections = arucoModRef.current.detectMarkersInImageData(imageData, { mirrored });
+            let rawDetections = arucoModRef.current.detectMarkersInImageData(imageData, {
+              mirrored: false,
+              maxHamming: 1,
+            });
+            if (rawDetections.length === 0 && mirrored) {
+              rawDetections = arucoModRef.current.detectMarkersInImageData(imageData, {
+                mirrored: true,
+                maxHamming: 0,
+              });
+            }
+
+            drawMarkerOverlay(overlayCanvasRef.current, rawDetections, {
+              frameWidth: targetW,
+              frameHeight: targetH,
+              mirrored,
+              resolveLabel: (det) => {
+                const markerId = Number(det.id);
+                const mapping = mappingByMarker.get(markerId);
+                const student = mapping
+                  ? studentByEnrolment.get(mapping.enrolmentId || mapping.enrolment_id)
+                  : null;
+                const name = getStudentDisplayName(markerId, student?.fullName || mapping?.localAlias);
+                return `CARD ${String(markerId + 1).padStart(2, '0')} · ${name} → ${det.choice}`;
+              },
+            });
+
             if (!stabilizerRef.current) {
               stabilizerRef.current = arucoModRef.current.createScanStabilizer({
                 minConsistentReads: 2,
                 windowMs: 4000,
+                allowLiveUpdate: true,
               });
             }
             const qId = activeQuestion?.id || 'q';
             const nowMs = Date.now();
             for (const det of rawDetections) {
-              stabilizerRef.current.observe(qId, det, nowMs);
+              stabilizerRef.current.observe(det, { questionId: qId, now: nowMs });
             }
             const snapshot = stabilizerRef.current.getSnapshot(qId);
 
@@ -244,18 +331,26 @@ export default function ClassPulsePanel({
               const markerId = Number(item.markerId ?? item.id);
               const mapping = mappingByMarker.get(markerId);
               const cardNum = String(markerId + 1).padStart(2, '0');
+              const student = mapping
+                ? studentByEnrolment.get(mapping.enrolmentId || mapping.enrolment_id)
+                : null;
+              const displayName = getStudentDisplayName(
+                markerId,
+                student?.fullName || mapping?.localAlias
+              );
+
               if (item.status === 'confirmed') {
                 displayList.push({
                   markerId,
                   cardNum,
                   choice: item.choice,
-                  alias: mapping?.localAlias || `Card ${cardNum}`,
+                  alias: displayName,
                   confidenceFlag: 'confirmed',
                 });
 
-                const dedupKey = `${qId}:${markerId}:${item.choice}`;
-                if (mapping && !committedKeysRef.current.has(dedupKey)) {
-                  committedKeysRef.current.add(dedupKey);
+                const prevChoice = committedKeysRef.current.get(markerId);
+                if (mapping && prevChoice !== item.choice) {
+                  committedKeysRef.current.set(markerId, item.choice);
                   readyEntries.push({
                     enrolmentId: mapping.enrolmentId || mapping.enrolment_id,
                     choice: item.choice,
@@ -263,12 +358,21 @@ export default function ClassPulsePanel({
                     confidenceFlag: 'confirmed',
                     isMissing: false,
                   });
+                  setLastScanned({
+                    cardNumber: markerId + 1,
+                    name: displayName,
+                    choice: item.choice,
+                    at: nowMs,
+                  });
                 }
-              } else if (item.status === 'conflict' || item.status === 'low_confidence') {
+              } else if (
+                (item.status === 'conflict' || item.status === 'low_confidence') &&
+                rawDetections.some((d) => Number(d.id) === markerId)
+              ) {
                 flags.push({
                   markerId,
                   cardNum,
-                  alias: mapping?.localAlias || `Card ${cardNum}`,
+                  alias: displayName,
                   reason: item.status,
                   choices:
                     Array.isArray(item.conflictingChoices) && item.conflictingChoices.length > 0
@@ -297,7 +401,15 @@ export default function ClassPulsePanel({
       }
     }
     rafRef.current = requestAnimationFrame(processFrame);
-  }, [activeQuestion?.id, mirrored, mappingByMarker, commitScanBatch, isNe]);
+  }, [
+    activeQuestion?.id,
+    mirrored,
+    mappingByMarker,
+    studentByEnrolment,
+    getStudentDisplayName,
+    commitScanBatch,
+    isNe,
+  ]);
 
   const startCamera = useCallback(async () => {
     setCameraError('');
@@ -893,6 +1005,36 @@ export default function ClassPulsePanel({
               </div>
             )}
 
+            <div className="rounded-xl border border-[#6941D9]/25 dark:border-[#8B5CF6]/35 bg-[#F4F6FD] dark:bg-[#0D1235] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="flex flex-wrap items-center gap-2 min-w-0 flex-1">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#6941D9]/15 dark:bg-[#8B5CF6]/25 text-[#6941D9] dark:text-[#C4B5FD] text-xs font-extrabold whitespace-nowrap">
+                  {isNe ? 'कार्ड ०१ (ID 00)' : 'Card 01 (ID 00)'}
+                </span>
+                <input
+                  type="text"
+                  aria-label={isNe ? 'कार्ड ०१ विद्यार्थीको नाम' : 'Card 01 assigned student name'}
+                  value={card01Name}
+                  onChange={(e) => handleCard01NameChange(e.target.value)}
+                  placeholder={isNe ? 'विद्यार्थीको नाम' : 'Assigned student name'}
+                  className="h-[36px] min-w-[160px] flex-1 max-w-[240px] rounded-lg border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#111638] px-2.5 text-xs sm:text-sm font-semibold text-[#161736] dark:text-white"
+                />
+                <span className="text-[11px] text-[#59627A] dark:text-[#B8C1E0]">
+                  {isNe
+                    ? 'A=माथि · B=९०° बायाँ · C=उल्टो · D=९०° दायाँ (फोन Auto-rotate बन्द राख्नुहोस्)'
+                    : 'A=Top · B=90° left · C=Upside down · D=90° right (lock phone auto-rotate)'}
+                </span>
+              </div>
+              <button
+                type="button"
+                disabled={downloadingCard}
+                onClick={handleDownloadCard01}
+                className="min-h-[38px] px-3 rounded-lg bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] hover:brightness-110 text-white text-xs font-bold inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap cursor-pointer disabled:opacity-60"
+              >
+                <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                {isNe ? 'कार्ड ०१ PNG डाउनलोड' : 'Download Card 01 PNG'}
+              </button>
+            </div>
+
             <div className="relative rounded-xl overflow-hidden bg-slate-900 aspect-video max-h-[340px] flex items-center justify-center border border-slate-700">
               <video
                 ref={videoRef}
@@ -901,6 +1043,11 @@ export default function ClassPulsePanel({
                 className={`w-full h-full object-cover ${mirrored ? 'scale-x-[-1]' : ''} ${
                   cameraState === 'live' ? 'block' : 'hidden'
                 }`}
+              />
+              <canvas
+                ref={overlayCanvasRef}
+                className="pointer-events-none absolute inset-0 w-full h-full object-cover"
+                aria-hidden="true"
               />
               <canvas ref={canvasRef} className="hidden" aria-hidden="true" />
               {cameraState !== 'live' && (
@@ -919,6 +1066,24 @@ export default function ClassPulsePanel({
                 </div>
               )}
             </div>
+
+            {lastScanned && (
+              <div
+                role="status"
+                className="rounded-lg border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm"
+              >
+                <div className="flex items-center gap-2 font-bold text-emerald-900 dark:text-[#34D399]">
+                  <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>
+                    {isNe ? 'दर्ता भयो:' : 'Recorded:'}{' '}
+                    {`CARD ${String(lastScanned.cardNumber).padStart(2, '0')} · ${lastScanned.name} → ${lastScanned.choice}`}
+                  </span>
+                </div>
+                <span className="text-[11px] font-semibold text-emerald-800/80 dark:text-emerald-200/80">
+                  {isNe ? 'नयाँ अक्षरमा घुमाए स्वतः अद्यावधिक हुन्छ' : 'Rotate card to update live'}
+                </span>
+              </div>
+            )}
 
             {liveDetections.length > 0 && (
               <div className="flex flex-wrap gap-2">
@@ -1186,7 +1351,16 @@ export default function ClassPulsePanel({
                 return (
                   <tr key={r.id || enrolId} className="align-top">
                     <td className="py-2 pr-3 font-medium text-[#161736] dark:text-white">
-                      {student?.fullName || student?.localAlias || enrolId}
+                      {(() => {
+                        const markerIdx = cardMappings.find(
+                          (cm) => (cm.enrolmentId || cm.enrolment_id) === enrolId
+                        );
+                        const custom =
+                          markerIdx !== undefined
+                            ? customAliases[String(Number(markerIdx.markerId ?? markerIdx.marker_id) + 1)]
+                            : null;
+                        return custom || student?.fullName || student?.localAlias || enrolId;
+                      })()}
                     </td>
                     <td className="py-2 pr-3">
                       <span

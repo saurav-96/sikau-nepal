@@ -871,7 +871,11 @@ function escapeSvgText(str) {
  * Stabilize repeated camera frame detections, deduplicate by (questionId, markerId),
  * and flag `conflict` (flipped choice) or `low_confidence` (hamming > 0 or single read).
  */
-export function createScanStabilizer({ minConsistentReads = 2, windowMs = 4000 } = {}) {
+export function createScanStabilizer({
+  minConsistentReads = 2,
+  windowMs = 4000,
+  allowLiveUpdate = false,
+} = {}) {
   const entries = new Map();
 
   function makeKey(questionId, markerId) {
@@ -938,6 +942,42 @@ export function createScanStabilizer({ minConsistentReads = 2, windowMs = 4000 }
       (state.lockedChoice && state.lockedChoice !== detection.choice) ||
       distinctChoices.length > 1
     ) {
+      if (allowLiveUpdate) {
+        let trailingCount = 0;
+        let trailingHasHammingError = false;
+        for (let i = state.history.length - 1; i >= 0; i -= 1) {
+          if (state.history[i].choice === detection.choice) {
+            trailingCount += 1;
+            if (state.history[i].hammingDistance > 0) trailingHasHammingError = true;
+          } else {
+            break;
+          }
+        }
+        state.consistentReads = trailingCount;
+        state.choice = detection.choice;
+        state.hammingDistance = detection.hammingDistance ?? 0;
+
+        if (trailingCount >= minConsistentReads && !trailingHasHammingError) {
+          state.history = state.history.filter((h) => h.choice === detection.choice);
+          state.lockedChoice = detection.choice;
+          state.status = 'confirmed';
+          state.conflictingChoices = [];
+          state.confidence = 1.0;
+          return {
+            ...formatState(state),
+            duplicate: false,
+            updated: true,
+          };
+        }
+
+        state.status = 'low_confidence';
+        state.confidence = trailingHasHammingError ? 0.55 : 0.65;
+        return {
+          ...formatState(state),
+          duplicate: false,
+        };
+      }
+
       const mergedChoices = new Set(distinctChoices);
       if (state.lockedChoice) mergedChoices.add(state.lockedChoice);
       state.status = 'conflict';

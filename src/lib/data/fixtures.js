@@ -590,6 +590,24 @@ export function createInitialDemoStore() {
       completedAt: fourteenDaysAgo,
     },
     {
+      id: 'session-a-understanding-live',
+      schoolId: 'school-a',
+      classId: 'class-a-6a',
+      subjectId: 'subj-a-math',
+      teacherUserId: 'user-sita-teacher',
+      title: 'Live Understanding Check — Ready to Scan',
+      skillId: 'skill-frac-equiv',
+      mode: 'live',
+      sessionType: 'understanding_check',
+      responseLegend: UNDERSTANDING_LEGEND_V1,
+      parentSessionId: null,
+      roundNumber: 1,
+      teacherAction: null,
+      status: 'active',
+      createdAt: nowIso,
+      completedAt: null,
+    },
+    {
       id: 'session-a-reviewed',
       schoolId: 'school-a',
       classId: 'class-a-6a',
@@ -647,6 +665,26 @@ export function createInitialDemoStore() {
       orderIndex: 1,
       paperTallyJson: null,
       createdAt: fourteenDaysAgo,
+    },
+    {
+      id: 'q-understand-live',
+      schoolId: 'school-a',
+      sessionId: 'session-a-understanding-live',
+      skillId: 'skill-frac-equiv',
+      questionType: 'understanding_check',
+      promptEn: 'How is this lesson going? (Hold up Card 01–24)',
+      promptNe: 'यो पाठ कस्तो लागिरहेको छ? (कार्ड ०१–२४ देखाउनुहोस्)',
+      optionsJson: {
+        A: 'I understand',
+        B: 'Please slow down',
+        C: 'Show another example',
+        D: 'I need help',
+      },
+      responseLegend: UNDERSTANDING_LEGEND_V1,
+      answerKey: null,
+      orderIndex: 1,
+      paperTallyJson: null,
+      createdAt: nowIso,
     },
     {
       id: 'q-initial',
@@ -727,7 +765,12 @@ export function createInitialDemoStore() {
   ];
 
   const cardMappings = [];
-  for (const sessionId of ['session-a-understanding-sample', 'session-a-reviewed', 'session-a-live']) {
+  for (const sessionId of [
+    'session-a-understanding-sample',
+    'session-a-understanding-live',
+    'session-a-reviewed',
+    'session-a-live',
+  ]) {
     GRADE_6A_PUPILS.forEach((p, idx) => {
       cardMappings.push({
         id: `cm-${sessionId}-${String(idx + 1).padStart(2, '0')}`,

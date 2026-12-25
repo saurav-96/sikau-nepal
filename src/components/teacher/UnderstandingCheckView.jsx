@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   ClipboardList,
   Clock,
+  Download,
   EyeOff,
   FlipHorizontal2,
   HelpCircle,
@@ -24,6 +25,12 @@ import {
 } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import { useTeacherWorkspace } from '@/components/teacher/TeacherWorkspaceContext';
+import {
+  downloadCardPng,
+  drawMarkerOverlay,
+  readCustomCardAliases,
+  saveCustomCardAlias,
+} from '@/lib/client/card-download';
 import {
   buildProjectionSafeSummary,
   compareUnderstandingRounds,
@@ -170,6 +177,9 @@ export default function UnderstandingCheckView({
   const [manualPage, setManualPage] = useState(0);
   const [tally, setTally] = useState({ A: 0, B: 0, C: 0, D: 0, missing: 0 });
   const [autoStartedOnce, setAutoStartedOnce] = useState(false);
+  const [customAliases, setCustomAliases] = useState({});
+  const [lastScanned, setLastScanned] = useState(null);
+  const [downloadingCard, setDownloadingCard] = useState(false);
 
   // Fullscreen Classroom Projection Mode state
   const [projectionOpen, setProjectionOpen] = useState(false);
@@ -179,12 +189,52 @@ export default function UnderstandingCheckView({
   // Refs for lazy-loaded ArUco & camera loop
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
+  const overlayCanvasRef = useRef(null);
   const streamRef = useRef(null);
   const rafRef = useRef(null);
   const arucoModRef = useRef(null);
   const stabilizerRef = useRef(null);
   const committedMapRef = useRef(new Map());
   const lastFrameTsRef = useRef(0);
+
+  useEffect(() => {
+    setCustomAliases(readCustomCardAliases());
+  }, []);
+
+  const getStudentDisplayName = useCallback(
+    (markerId, fallback) => {
+      const cardNum = String(Number(markerId) + 1);
+      if (customAliases[cardNum]) return customAliases[cardNum];
+      return fallback || `Card ${cardNum.padStart(2, '0')}`;
+    },
+    [customAliases]
+  );
+
+  const card01Name =
+    customAliases['1'] !== undefined
+      ? customAliases['1']
+      : roster[0]?.fullName || 'Bikash Gurung';
+
+  const handleCard01NameChange = (value) => {
+    const next = saveCustomCardAlias(1, value);
+    setCustomAliases(next);
+  };
+
+  const handleDownloadCard01 = async () => {
+    setDownloadingCard(true);
+    try {
+      await downloadCardPng(1, card01Name);
+      setStatusBanner(
+        isNe
+          ? `कार्ड ०१ (${card01Name || 'विद्यार्थी'}) PNG डाउनलोड भयो।`
+          : `Downloaded Card 01 (${card01Name || 'Student'}) PNG for phone.`
+      );
+    } catch (err) {
+      setStatusBanner(err?.message || 'Could not download Card 01 PNG.');
+    } finally {
+      setDownloadingCard(false);
+    }
+  };
 
   // Countdown tick in Classroom Projection Mode
   useEffect(() => {
@@ -323,6 +373,12 @@ export default function UnderstandingCheckView({
     if (videoRef.current) {
       videoRef.current.srcObject = null;
     }
+    if (overlayCanvasRef.current) {
+      const oCtx = overlayCanvasRef.current.getContext('2d');
+      if (oCtx) {
+        oCtx.clearRect(0, 0, overlayCanvasRef.current.width, overlayCanvasRef.current.height);
+      }
+    }
     setCameraState((prev) =>
       prev === 'denied' || prev === 'unsupported' ? prev : nextState
     );
@@ -345,6 +401,7 @@ export default function UnderstandingCheckView({
     committedMapRef.current = new Map();
     stabilizerRef.current = null;
     setScanFlags([]);
+    setLastScanned(null);
     setLastUndoBatch(null);
     setShowPrivateList(false);
     if (activeQuestion?.paperTallyJson) {
@@ -368,6 +425,7 @@ export default function UnderstandingCheckView({
       stabilizerRef.current = arucoModRef.current.createScanStabilizer({
         minConsistentReads: 2,
         windowMs: 4000,
+        allowLiveUpdate: true,
       });
     }
     return arucoModRef.current;
@@ -470,7 +528,7 @@ export default function UnderstandingCheckView({
   const processCameraFrame = useCallback(() => {
     if (!videoRef.current || !canvasRef.current || !streamRef.current || !arucoModRef.current) return;
     const now = performance.now();
-    if (now - lastFrameTsRef.current >= 240) {
+    if (now - lastFrameTsRef.current >= 180) {
       lastFrameTsRef.current = now;
       const video = videoRef.current;
       const canvas = canvasRef.current;
@@ -480,53 +538,110 @@ export default function UnderstandingCheckView({
         canvas.width = w;
         canvas.height = h;
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
-        ctx.drawImage(video, 0, 0, w, h);
-        const imageData = ctx.getImageData(0, 0, w, h);
-        const detections = arucoModRef.current.detectMarkersInImageData(imageData, {
-          mirrored,
-          maxHamming: 1,
-        });
+        if (ctx) {
+          ctx.drawImage(video, 0, 0, w, h);
+          const imageData = ctx.getImageData(0, 0, w, h);
+          // Privacy invariant: clear captured frame immediately after reading pixels
+          ctx.clearRect(0, 0, w, h);
 
-        if (detections.length > 0 && stabilizerRef.current && activeQuestion) {
-          const stabilized = stabilizerRef.current.observe(activeQuestion.id, detections, Date.now());
-          const newFlags = [];
-          const entriesToSave = [];
-
-          for (const item of stabilized) {
-            const mapping = cardMappingByMarker.get(Number(item.id));
-            if (!mapping) continue;
-            if (item.status === 'conflict' || item.status === 'low_confidence') {
-              newFlags.push({
-                markerId: item.id,
-                enrolmentId: mapping.enrolmentId,
-                localAlias: mapping.localAlias,
-                status: item.status,
-                choice: item.choice,
-                candidates: item.candidates || [item.choice],
-              });
-            } else if (item.status === 'confirmed') {
-              const prevChoice = committedMapRef.current.get(item.id);
-              if (prevChoice !== item.choice) {
-                committedMapRef.current.set(item.id, item.choice);
-                entriesToSave.push({
-                  enrolmentId: mapping.enrolmentId,
-                  choice: item.choice,
-                  evidenceType: 'scan',
-                  isMissing: false,
-                });
-              }
-            }
+          let detections = arucoModRef.current.detectMarkersInImageData(imageData, {
+            mirrored: false,
+            maxHamming: 1,
+          });
+          if (detections.length === 0 && mirrored) {
+            detections = arucoModRef.current.detectMarkersInImageData(imageData, {
+              mirrored: true,
+              maxHamming: 0,
+            });
           }
 
-          setScanFlags(newFlags);
-          if (entriesToSave.length > 0) {
-            commitEntries(entriesToSave).catch(() => {});
+          drawMarkerOverlay(overlayCanvasRef.current, detections, {
+            frameWidth: w,
+            frameHeight: h,
+            mirrored,
+            resolveLabel: (det) => {
+              const markerId = Number(det.id);
+              const mapping = cardMappingByMarker.get(markerId);
+              const student = mapping ? rosterByEnrolment.get(mapping.enrolmentId) : null;
+              const name = getStudentDisplayName(markerId, student?.fullName || mapping?.localAlias);
+              return `CARD ${String(markerId + 1).padStart(2, '0')} · ${name} → ${det.choice}`;
+            },
+          });
+
+          if (detections.length > 0 && stabilizerRef.current && activeQuestion) {
+            const nowMs = Date.now();
+            for (const det of detections) {
+              stabilizerRef.current.observe(det, {
+                questionId: activeQuestion.id,
+                now: nowMs,
+              });
+            }
+            const snapshot = stabilizerRef.current.getSnapshot(activeQuestion.id);
+            const newFlags = [];
+            const entriesToSave = [];
+
+            for (const item of snapshot) {
+              const markerId = Number(item.markerId);
+              const mapping = cardMappingByMarker.get(markerId);
+              if (!mapping) continue;
+              const student = rosterByEnrolment.get(mapping.enrolmentId);
+              const displayName = getStudentDisplayName(markerId, student?.fullName || mapping.localAlias);
+
+              if (item.status === 'conflict' || item.status === 'low_confidence') {
+                if (detections.some((d) => Number(d.id) === markerId)) {
+                  newFlags.push({
+                    markerId,
+                    enrolmentId: mapping.enrolmentId,
+                    localAlias: displayName,
+                    status: item.status,
+                    choice: item.choice,
+                    candidates:
+                      Array.isArray(item.conflictingChoices) && item.conflictingChoices.length > 0
+                        ? item.conflictingChoices
+                        : [item.choice],
+                  });
+                }
+              } else if (item.status === 'confirmed') {
+                const prevChoice = committedMapRef.current.get(markerId);
+                if (prevChoice !== item.choice) {
+                  committedMapRef.current.set(markerId, item.choice);
+                  entriesToSave.push({
+                    enrolmentId: mapping.enrolmentId,
+                    choice: item.choice,
+                    evidenceType: 'scan',
+                    isMissing: false,
+                  });
+                  const legendEntry = activeLegend?.choices?.[item.choice];
+                  setLastScanned({
+                    cardNumber: markerId + 1,
+                    name: displayName,
+                    choice: item.choice,
+                    meaning: isNe ? legendEntry?.ne || item.choice : legendEntry?.en || item.choice,
+                    at: nowMs,
+                  });
+                }
+              }
+            }
+
+            setScanFlags(newFlags);
+            if (entriesToSave.length > 0) {
+              commitEntries(entriesToSave).catch(() => {});
+            }
           }
         }
       }
     }
     rafRef.current = requestAnimationFrame(processCameraFrame);
-  }, [mirrored, activeQuestion, cardMappingByMarker, commitEntries]);
+  }, [
+    mirrored,
+    activeQuestion,
+    cardMappingByMarker,
+    rosterByEnrolment,
+    getStudentDisplayName,
+    activeLegend,
+    isNe,
+    commitEntries,
+  ]);
 
   const startCamera = async () => {
     setCameraError('');
@@ -962,12 +1077,47 @@ export default function UnderstandingCheckView({
                 </div>
               ) : null}
 
+              <div className="rounded-xl border border-[#6941D9]/25 dark:border-[#8B5CF6]/35 bg-[#F4F6FD] dark:bg-[#0D1235] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div className="flex flex-wrap items-center gap-2 min-w-0 flex-1">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#6941D9]/15 dark:bg-[#8B5CF6]/25 text-[#6941D9] dark:text-[#C4B5FD] text-xs font-extrabold whitespace-nowrap">
+                    {isNe ? 'कार्ड ०१ (ID 00)' : 'Card 01 (ID 00)'}
+                  </span>
+                  <input
+                    type="text"
+                    aria-label={isNe ? 'कार्ड ०१ विद्यार्थीको नाम' : 'Card 01 assigned student name'}
+                    value={card01Name}
+                    onChange={(e) => handleCard01NameChange(e.target.value)}
+                    placeholder={isNe ? 'विद्यार्थीको नाम' : 'Assigned student name'}
+                    className="h-[36px] min-w-[160px] flex-1 max-w-[240px] rounded-lg border border-[#DCE1F7] dark:border-[#252E63] bg-white dark:bg-[#111638] px-2.5 text-xs sm:text-sm font-semibold text-[#161736] dark:text-white"
+                  />
+                  <span className="text-[11px] text-[#59627A] dark:text-[#B8C1E0]">
+                    {isNe
+                      ? 'A=माथि · B=९०° बायाँ · C=उल्टो · D=९०° दायाँ (फोन Auto-rotate बन्द राख्नुहोस्)'
+                      : 'A=Top · B=90° left · C=Upside down · D=90° right (lock phone auto-rotate)'}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  disabled={downloadingCard}
+                  onClick={handleDownloadCard01}
+                  className="min-h-[38px] px-3 rounded-lg bg-gradient-to-r from-[#9333EA] via-[#4F46E5] to-[#2563EB] hover:brightness-110 text-white text-xs font-bold inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap cursor-pointer disabled:opacity-60"
+                >
+                  <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                  {isNe ? 'कार्ड ०१ PNG डाउनलोड' : 'Download Card 01 PNG'}
+                </button>
+              </div>
+
               <div className="relative rounded-2xl overflow-hidden bg-[#080B27] aspect-video max-h-[320px] flex items-center justify-center border border-[#252E63]">
                 <video
                   ref={videoRef}
                   playsInline
                   muted
                   className={`w-full h-full object-cover ${cameraState === 'live' ? 'block' : 'hidden'} ${mirrored ? '-scale-x-100' : ''}`}
+                />
+                <canvas
+                  ref={overlayCanvasRef}
+                  className="pointer-events-none absolute inset-0 w-full h-full object-cover"
+                  aria-hidden="true"
                 />
                 <canvas ref={canvasRef} className="hidden" />
                 {cameraState !== 'live' ? (
@@ -981,6 +1131,24 @@ export default function UnderstandingCheckView({
                   </div>
                 ) : null}
               </div>
+
+              {lastScanned ? (
+                <div
+                  role="status"
+                  className="rounded-xl border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm"
+                >
+                  <div className="flex items-center gap-2 font-bold text-emerald-900 dark:text-[#34D399]">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>
+                      {isNe ? 'दर्ता भयो:' : 'Recorded:'}{' '}
+                      {`CARD ${String(lastScanned.cardNumber).padStart(2, '0')} · ${lastScanned.name} → ${lastScanned.choice} (${lastScanned.meaning})`}
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-semibold text-emerald-800/80 dark:text-emerald-200/80">
+                    {isNe ? 'नयाँ अक्षरमा घुमाए स्वतः अद्यावधिक हुन्छ' : 'Rotate card to update live'}
+                  </span>
+                </div>
+              ) : null}
 
               {scanFlags.length > 0 ? (
                 <div className="rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/30 p-3 space-y-2">
