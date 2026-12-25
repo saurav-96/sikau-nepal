@@ -43,6 +43,7 @@ export const REPOSITORY_METHODS = [
   'getClassWorkspace',
   'listSessions',
   'createSession',
+  'updateSession',
   'createQuestion',
   'recordResponses',
   'confirmCauses',
@@ -198,6 +199,10 @@ export function computeSathiRecommendations({
     (options.excludedPairs || []).map((pair) => [pair[0], pair[1]].sort().join('::'))
   );
   const optedOutIds = new Set(options.optedOutEnrolmentIds || []);
+  const explicitHelpIds = new Set(options.helpRequestIds || []);
+  const verifiedTutorIds = Array.isArray(options.verifiedTutorEnrolmentIds)
+    ? new Set(options.verifiedTutorEnrolmentIds)
+    : null;
   const maxTutorLoad = Number(options.maxTutorLoad ?? 2);
 
   const responseByEnrolment = new Map();
@@ -226,18 +231,69 @@ export function computeSathiRecommendations({
   for (const enrol of enrolments || []) {
     if (enrol.status !== 'active') continue;
     const resp = responseByEnrolment.get(enrol.id);
-    if (!resp || resp.isMissing || !resp.choice) {
-      checkInList.push({
-        enrolmentId: enrol.id,
-        learnerId: enrol.learnerId,
-        localAlias: enrol.localAlias,
-        fullName: enrol.fullName,
-        reason: 'Missing response evidence — check in privately before pairing.',
-      });
+    const explicitlyRequestedHelp = explicitHelpIds.has(enrol.id);
+
+    // Understanding checks (answerKey == null): NEVER treat B/C as failure or A as competence.
+    // Only confirmed explicit help requests enter priorityQueue; verified tutors come strictly from verifiedTutorIds.
+    if (!answerKey) {
+      if (explicitlyRequestedHelp) {
+        priorityQueue.push({
+          enrolmentId: enrol.id,
+          learnerId: enrol.learnerId,
+          localAlias: enrol.localAlias,
+          fullName: enrol.fullName,
+          choice: resp?.choice || 'D',
+          causeCode: 'requested_help',
+          causeLabelEn: 'Requested individual help',
+          priorityScore: 35,
+          optedOut: optedOutIds.has(enrol.id),
+        });
+      } else if (verifiedTutorIds && verifiedTutorIds.has(enrol.id) && !optedOutIds.has(enrol.id)) {
+        tutorPool.push({
+          enrolmentId: enrol.id,
+          learnerId: enrol.learnerId,
+          localAlias: enrol.localAlias,
+          fullName: enrol.fullName,
+          currentLoad: tutorLoadMap.get(enrol.id) || 0,
+        });
+      } else if (!resp || resp.isMissing || !resp.choice) {
+        checkInList.push({
+          enrolmentId: enrol.id,
+          learnerId: enrol.learnerId,
+          localAlias: enrol.localAlias,
+          fullName: enrol.fullName,
+          reason: 'Not captured yet — check in gently in person.',
+        });
+      }
       continue;
     }
 
-    if (answerKey && resp.choice === answerKey) {
+    if (!resp || resp.isMissing || !resp.choice) {
+      if (explicitlyRequestedHelp) {
+        priorityQueue.push({
+          enrolmentId: enrol.id,
+          learnerId: enrol.learnerId,
+          localAlias: enrol.localAlias,
+          fullName: enrol.fullName,
+          choice: null,
+          causeCode: 'requested_help',
+          causeLabelEn: 'Requested individual help',
+          priorityScore: 25,
+          optedOut: optedOutIds.has(enrol.id),
+        });
+      } else {
+        checkInList.push({
+          enrolmentId: enrol.id,
+          learnerId: enrol.learnerId,
+          localAlias: enrol.localAlias,
+          fullName: enrol.fullName,
+          reason: 'Missing response evidence — check in privately before pairing.',
+        });
+      }
+      continue;
+    }
+
+    if (resp.choice === answerKey && !explicitlyRequestedHelp) {
       if (!optedOutIds.has(enrol.id)) {
         tutorPool.push({
           enrolmentId: enrol.id,
@@ -247,9 +303,10 @@ export function computeSathiRecommendations({
           currentLoad: tutorLoadMap.get(enrol.id) || 0,
         });
       }
-    } else if (answerKey) {
+    } else {
       const cause = causeByEnrolment.get(enrol.id);
       const priorityScore =
+        (explicitlyRequestedHelp ? 35 : 0) +
         (cause?.causeCode === 'equivalent_fractions' ? 30 : 20) +
         (resp.evidenceType === 'private' ? 10 : 0);
       priorityQueue.push({
@@ -258,8 +315,10 @@ export function computeSathiRecommendations({
         localAlias: enrol.localAlias,
         fullName: enrol.fullName,
         choice: resp.choice,
-        causeCode: cause?.causeCode || 'unconfirmed',
-        causeLabelEn: cause?.causeLabelEn || 'Needs teacher cause check',
+        causeCode: cause?.causeCode || (explicitlyRequestedHelp ? 'requested_help' : 'unconfirmed'),
+        causeLabelEn:
+          cause?.causeLabelEn ||
+          (explicitlyRequestedHelp ? 'Requested help' : 'Needs teacher check'),
         priorityScore,
         optedOut: optedOutIds.has(enrol.id),
       });

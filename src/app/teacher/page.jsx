@@ -1,5 +1,15 @@
-import TeacherWorkspace from '@/components/teacher/TeacherWorkspace';
+'use client';
+
+import { TeacherWorkspaceProvider } from '@/components/teacher/TeacherWorkspaceContext';
+import TeacherNavShell from '@/components/teacher/TeacherNavShell';
+import TeacherHomeDashboard from '@/components/teacher/TeacherHomeDashboard';
 
 export default function TeacherPage() {
-  return <TeacherWorkspace embedded={false} />;
+  return (
+    <TeacherWorkspaceProvider>
+      <TeacherNavShell activeRoute="home">
+        <TeacherHomeDashboard />
+      </TeacherNavShell>
+    </TeacherWorkspaceProvider>
+  );
 }

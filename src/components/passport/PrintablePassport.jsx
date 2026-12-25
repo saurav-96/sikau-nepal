@@ -183,6 +183,8 @@ export default function PrintablePassport({ learnerId }) {
           skillMap = Object.fromEntries(skillsList.map((sk) => [sk.id, sk]));
           const allReviews = found.workspace.skillReviews || [];
           reviews = allReviews.filter((r) => r.learnerId === learnerData.id);
+          const allResults = found.workspace.termResults || [];
+          results = allResults.filter((r) => r.learnerId === learnerData.id);
           tokenPreview = found.enrol.activeCredentialPreview || null;
           if (learnerData.id === 'learner-asha') {
             rawToken = 'SKN-QR-DEMO-ASHA-2026A';

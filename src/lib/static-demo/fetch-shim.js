@@ -654,17 +654,39 @@ async function handleStaticApiRequest(input, init = {}) {
           return jsonResponse({ ok: true, question }, 201);
         }
         const classId = String(body.classId || body.class_id || '').trim();
-        const title = String(body.title || '').trim();
+        const sessionType =
+          body.sessionType === 'understanding_check' || body.session_type === 'understanding_check'
+            ? 'understanding_check'
+            : 'quiz';
+        const title = String(
+          body.title || (sessionType === 'understanding_check' ? 'Understanding Check' : '')
+        ).trim();
         if (!classId || !title) return jsonResponse({ error: 'VALIDATION_ERROR', message: 'classId and title are required.' }, 400);
         const session = await repo.createSession(auth.user, {
           classId,
           subjectId: body.subjectId || body.subject_id || null,
           skillId: body.skillId || body.skill_id || null,
           title,
+          topic: body.topic ? String(body.topic).trim() : undefined,
           mode: body.mode === 'paper_tally' ? 'paper_tally' : 'live',
+          sessionType,
+          responseLegend: body.responseLegend || body.response_legend_json || undefined,
+          parentSessionId: body.parentSessionId || body.parent_session_id || null,
+          roundNumber: body.roundNumber ?? body.round_number ?? 1,
           initialQuestion: body.initialQuestion || null,
         });
         return jsonResponse({ ok: true, session }, 201);
+      }
+      if (method === 'PATCH') {
+        const body = await readRequestJson(init, input);
+        const sessionId = String(body.sessionId || body.session_id || body.id || '').trim();
+        if (!sessionId) return jsonResponse({ error: 'VALIDATION_ERROR', message: 'sessionId is required.' }, 400);
+        const session = await repo.updateSession(auth.user, sessionId, {
+          title: body.title,
+          status: body.status,
+          teacherAction: body.teacherAction || body.teacher_action_json,
+        });
+        return jsonResponse({ ok: true, session });
       }
       if (method === 'PUT') {
         const body = await readRequestJson(init, input);

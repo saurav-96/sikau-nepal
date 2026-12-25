@@ -62,7 +62,14 @@ export async function POST(request) {
     }
 
     const classId = String(body.classId || body.class_id || '').trim();
-    const title = String(body.title || '').trim();
+    const sessionType =
+      body.sessionType === 'understanding_check' || body.session_type === 'understanding_check'
+        ? 'understanding_check'
+        : 'quiz';
+    const title = String(
+      body.title ||
+        (sessionType === 'understanding_check' ? 'Understanding Check' : '')
+    ).trim();
     if (!classId || !title) {
       return apiJson(
         { error: 'VALIDATION_ERROR', message: 'classId and session title are required.' },
@@ -75,13 +82,44 @@ export async function POST(request) {
       subjectId: body.subjectId || body.subject_id || null,
       skillId: body.skillId || body.skill_id || null,
       title,
+      topic: body.topic ? String(body.topic).trim() : undefined,
       mode: body.mode === 'paper_tally' ? 'paper_tally' : 'live',
+      sessionType,
+      responseLegend: body.responseLegend || body.response_legend_json || undefined,
+      parentSessionId: body.parentSessionId || body.parent_session_id || null,
+      roundNumber: body.roundNumber ?? body.round_number ?? 1,
       initialQuestion: body.initialQuestion || null,
     });
 
     return apiJson({ ok: true, session }, 201);
   } catch (err) {
     return apiError(err, 400, 'TEACHER_SESSION_CREATE_FAILED');
+  }
+}
+
+export async function PATCH(request) {
+  const auth = await requireSessionUser(request, ['teacher']);
+  if (auth.error) return authErrorResponse(auth);
+
+  try {
+    const body = await readJsonBody(request);
+    const sessionId = String(body.sessionId || body.session_id || body.id || '').trim();
+    if (!sessionId) {
+      return apiJson(
+        { error: 'VALIDATION_ERROR', message: 'sessionId is required.' },
+        400
+      );
+    }
+
+    const repo = getRepository();
+    const session = await repo.updateSession(auth.user, sessionId, {
+      title: body.title,
+      status: body.status,
+      teacherAction: body.teacherAction || body.teacher_action_json,
+    });
+    return apiJson({ ok: true, session });
+  } catch (err) {
+    return apiError(err, 400, 'TEACHER_SESSION_UPDATE_FAILED');
   }
 }
 

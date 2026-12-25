@@ -13,6 +13,10 @@ import {
   computeSathiRecommendations,
   RepositoryError,
 } from './repository.js';
+import {
+  summarizeUnderstandingCheck,
+  UNDERSTANDING_LEGEND_V1,
+} from '../domain/understanding.js';
 
 function makeId(prefix) {
   return `${prefix}-${globalThis.crypto.randomUUID().slice(0, 12)}`;
@@ -1373,10 +1377,12 @@ export function createDemoCore({ readStore: readStoreFn, writeStore: writeStoreF
         .map((e) => hydrateEnrolment(store, e));
 
       const rosterEnrolmentIds = new Set(roster.map((r) => r.id));
+      const rosterLearnerIds = new Set(roster.map((r) => r.learnerId));
 
       const sessions = store.sessions
         .filter((s) => s.classId === cls.id && s.schoolId === live.schoolId)
         .map((ses) => {
+          const sessionType = ses.sessionType || 'quiz';
           const sesQuestions = store.questions
             .filter((q) => q.sessionId === ses.id)
             .sort((a, b) => a.orderIndex - b.orderIndex);
@@ -1385,30 +1391,55 @@ export function createDemoCore({ readStore: readStoreFn, writeStore: writeStoreF
           const sesCauses = store.confirmedCauses.filter((c) => c.sessionId === ses.id);
           const sesPeerActivities = store.peerActivities.filter((pa) => pa.sessionId === ses.id);
 
-          const primaryQuestion =
-            sesQuestions.find((q) => q.questionType === 'knowledge_check') || sesQuestions[0] || null;
-          const pareto = primaryQuestion
-            ? computeParetoFromRecords({
-                totalRoster: roster.length,
-                responses: sesResponses.filter((r) => r.questionId === primaryQuestion.id),
-                confirmedCauses: sesCauses.filter((c) => c.questionId === primaryQuestion.id),
-                answerKey: primaryQuestion.answerKey,
-              })
-            : null;
+          let pareto = null;
+          let understandingSummary = null;
+
+          if (sessionType === 'understanding_check') {
+            const primaryQ = sesQuestions[0] || null;
+            const qResponses = primaryQ
+              ? sesResponses.filter((r) => r.questionId === primaryQ.id)
+              : sesResponses;
+            understandingSummary = summarizeUnderstandingCheck({
+              totalRoster: roster.length,
+              responses: qResponses,
+              paperTally: primaryQ?.paperTallyJson || null,
+              legend: ses.responseLegend || primaryQ?.responseLegend || UNDERSTANDING_LEGEND_V1,
+            });
+          } else {
+            const primaryQuestion =
+              sesQuestions.find((q) => q.questionType === 'knowledge_check') || sesQuestions[0] || null;
+            pareto = primaryQuestion
+              ? computeParetoFromRecords({
+                  totalRoster: roster.length,
+                  responses: sesResponses.filter((r) => r.questionId === primaryQuestion.id),
+                  confirmedCauses: sesCauses.filter((c) => c.questionId === primaryQuestion.id),
+                  answerKey: primaryQuestion.answerKey,
+                })
+              : null;
+          }
 
           return {
             ...ses,
+            sessionType,
+            roundNumber: ses.roundNumber || 1,
             questions: sesQuestions,
             cardMappings: sesMappings,
             responses: sesResponses,
             confirmedCauses: sesCauses,
             peerActivities: sesPeerActivities,
             pareto,
+            understandingSummary,
           };
         });
 
       const skillReviews = store.skillReviews.filter(
         (sr) => sr.schoolId === live.schoolId && rosterEnrolmentIds.has(sr.enrolmentId)
+      );
+      const termResults = store.termResults.filter(
+        (tr) => tr.schoolId === live.schoolId && rosterLearnerIds.has(tr.learnerId)
+      );
+      const correctionRequests = store.correctionRequests.filter(
+        (cr) => cr.schoolId === live.schoolId && rosterLearnerIds.has(cr.learnerId)
       );
 
       return {
@@ -1419,6 +1450,8 @@ export function createDemoCore({ readStore: readStoreFn, writeStore: writeStoreF
         skills: store.skills,
         sessions,
         skillReviews,
+        termResults,
+        correctionRequests,
       };
     },
 
@@ -1440,7 +1473,25 @@ export function createDemoCore({ readStore: readStoreFn, writeStore: writeStoreF
       );
       const subjectId = data?.subjectId || assignment?.subjectId || store.subjects.find((s) => s.schoolId === live.schoolId)?.id;
       const mode = ['live', 'fixture', 'paper_tally'].includes(data?.mode) ? data.mode : 'live';
+      const sessionType = data?.sessionType === 'understanding_check' ? 'understanding_check' : 'quiz';
       const nowIso = new Date().toISOString();
+
+      let roundNumber = Number(data?.roundNumber || 1);
+      const parentSessionId = data?.parentSessionId || null;
+      if (parentSessionId) {
+        const parentSes = store.sessions.find(
+          (s) => s.id === parentSessionId && s.classId === cls.id && s.schoolId === live.schoolId
+        );
+        if (!parentSes) {
+          throw new RepositoryError('NOT_FOUND', 404, 'Parent session not found in this class.');
+        }
+        roundNumber = Math.max(roundNumber, (parentSes.roundNumber || 1) + 1);
+      }
+
+      const responseLegend =
+        sessionType === 'understanding_check'
+          ? data?.responseLegend || UNDERSTANDING_LEGEND_V1
+          : data?.responseLegend || null;
 
       const session = {
         id: makeId('session'),
@@ -1448,11 +1499,22 @@ export function createDemoCore({ readStore: readStoreFn, writeStore: writeStoreF
         classId: cls.id,
         subjectId,
         teacherUserId: live.id,
-        title: String(data?.title || 'Live ClassPulse Session').trim(),
-        skillId: data?.skillId || 'skill-frac-unlike',
+        title: String(
+          data?.title ||
+            (sessionType === 'understanding_check'
+              ? 'Understanding Check'
+              : 'Live ClassPulse Quiz')
+        ).trim(),
+        skillId: data?.skillId || null,
         mode,
+        sessionType,
+        responseLegend,
+        parentSessionId,
+        roundNumber,
+        teacherAction: null,
         status: 'active',
         createdAt: nowIso,
+        completedAt: null,
       };
       store.sessions.push(session);
 
@@ -1472,22 +1534,58 @@ export function createDemoCore({ readStore: readStoreFn, writeStore: writeStoreF
         });
       });
 
+      let initialCreatedQuestion = null;
       if (data?.initialQuestion) {
         const q = data.initialQuestion;
-        store.questions.push({
+        const qType =
+          sessionType === 'understanding_check'
+            ? 'understanding_check'
+            : q.questionType || 'knowledge_check';
+        initialCreatedQuestion = {
           id: makeId('q'),
           schoolId: live.schoolId,
           sessionId: session.id,
           skillId: q.skillId || session.skillId,
-          questionType: q.questionType || 'knowledge_check',
+          questionType: qType,
           promptEn: String(q.promptEn || '').trim(),
           promptNe: String(q.promptNe || '').trim(),
           optionsJson: q.optionsJson || { A: 'A', B: 'B', C: 'C', D: 'D' },
-          answerKey: q.questionType === 'confidence_poll' ? null : q.answerKey || null,
+          responseLegend: qType === 'understanding_check' ? responseLegend : q.responseLegend || null,
+          answerKey:
+            qType === 'confidence_poll' || qType === 'understanding_check'
+              ? null
+              : q.answerKey || null,
           orderIndex: 1,
           paperTallyJson: null,
           createdAt: nowIso,
-        });
+        };
+        store.questions.push(initialCreatedQuestion);
+      } else if (sessionType === 'understanding_check') {
+        initialCreatedQuestion = {
+          id: makeId('q'),
+          schoolId: live.schoolId,
+          sessionId: session.id,
+          skillId: session.skillId,
+          questionType: 'understanding_check',
+          promptEn: data?.topic
+            ? `How is this lesson going? (${String(data.topic).trim()})`
+            : 'How is this lesson going?',
+          promptNe: data?.topic
+            ? `यो पाठ कस्तो लागिरहेको छ? (${String(data.topic).trim()})`
+            : 'यो पाठ कस्तो लागिरहेको छ?',
+          optionsJson: {
+            A: 'I understand',
+            B: 'Please slow down',
+            C: 'Show another example',
+            D: 'I need help',
+          },
+          responseLegend,
+          answerKey: null,
+          orderIndex: 1,
+          paperTallyJson: null,
+          createdAt: nowIso,
+        };
+        store.questions.push(initialCreatedQuestion);
       }
 
       appendAudit(store, {
@@ -1497,8 +1595,41 @@ export function createDemoCore({ readStore: readStoreFn, writeStore: writeStoreF
         action: 'session.created',
         resourceType: 'session',
         resourceId: session.id,
-        metadataJson: { classId: cls.id, mode },
+        metadataJson: { classId: cls.id, mode, sessionType, parentSessionId },
       });
+
+      writeStore(store);
+      return {
+        ...session,
+        questions: initialCreatedQuestion ? [initialCreatedQuestion] : [],
+      };
+    },
+
+    async updateSession(actor, sessionId, data) {
+      const store = readStore();
+      const live = assertApprovedTeacher(store, actor);
+      const session = store.sessions.find((s) => s.id === sessionId);
+      if (!session) throw new RepositoryError('NOT_FOUND', 404, 'Session not found.');
+      assertTeacherAssignedClass(store, live, session.classId);
+
+      if (data?.title !== undefined) {
+        session.title = String(data.title).trim() || session.title;
+      }
+      if (data?.status && ['draft', 'active', 'completed'].includes(data.status)) {
+        session.status = data.status;
+        if (data.status === 'completed' && !session.completedAt) {
+          session.completedAt = new Date().toISOString();
+        }
+      }
+      if (data?.teacherAction !== undefined) {
+        session.teacherAction = data.teacherAction
+          ? {
+              ...data.teacherAction,
+              by: live.id,
+              at: new Date().toISOString(),
+            }
+          : null;
+      }
 
       writeStore(store);
       return session;
@@ -1661,16 +1792,29 @@ export function createDemoCore({ readStore: readStoreFn, writeStore: writeStoreF
       const rosterCount = store.enrolments.filter((e) => e.classId === session.classId && e.status === 'active').length;
       const questionResponses = store.responses.filter((r) => r.questionId === question.id);
       const questionCauses = store.confirmedCauses.filter((c) => c.questionId === question.id);
+      const isUnderstanding =
+        session.sessionType === 'understanding_check' ||
+        question.questionType === 'understanding_check';
 
       return {
         saved,
         responses: questionResponses,
-        pareto: computeParetoFromRecords({
-          totalRoster: rosterCount,
-          responses: questionResponses,
-          confirmedCauses: questionCauses,
-          answerKey: question.answerKey,
-        }),
+        pareto: isUnderstanding
+          ? null
+          : computeParetoFromRecords({
+              totalRoster: rosterCount,
+              responses: questionResponses,
+              confirmedCauses: questionCauses,
+              answerKey: question.answerKey,
+            }),
+        understandingSummary: isUnderstanding
+          ? summarizeUnderstandingCheck({
+              totalRoster: rosterCount,
+              responses: questionResponses,
+              paperTally: question.paperTallyJson || null,
+              legend: session.responseLegend || question.responseLegend || UNDERSTANDING_LEGEND_V1,
+            })
+          : null,
       };
     },
 
@@ -1681,8 +1825,23 @@ export function createDemoCore({ readStore: readStoreFn, writeStore: writeStoreF
       if (!session) throw new RepositoryError('NOT_FOUND', 404, 'Session not found.');
       assertTeacherAssignedClass(store, live, session.classId);
 
+      if (session.sessionType === 'understanding_check') {
+        throw new RepositoryError(
+          'INVALID_SESSION_MODE',
+          400,
+          'Error diagnosis (Pareto) is only available for Quiz sessions, not Understanding Checks.'
+        );
+      }
+
       const question = store.questions.find((q) => q.id === questionId && q.sessionId === session.id);
       if (!question) throw new RepositoryError('NOT_FOUND', 404, 'Question not found in session.');
+      if (question.questionType === 'understanding_check' || question.questionType === 'confidence_poll') {
+        throw new RepositoryError(
+          'INVALID_QUESTION_MODE',
+          400,
+          'Error diagnosis (Pareto) cannot be run on ungraded understanding checks or confidence polls.'
+        );
+      }
 
       const list = Array.isArray(causes) ? causes : [causes];
       const nowIso = new Date().toISOString();
@@ -1763,13 +1922,66 @@ export function createDemoCore({ readStore: readStoreFn, writeStore: writeStoreF
         : [];
       const existingActivities = store.peerActivities.filter((pa) => pa.schoolId === live.schoolId);
 
+      const isUnderstanding =
+        session.sessionType === 'understanding_check' ||
+        targetQuestion?.questionType === 'understanding_check';
+
+      let effectiveOptions = { ...options };
+      if (isUnderstanding) {
+        // Paper tallies NEVER produce individual help assignments.
+        const isAnonymousTally = Boolean(targetQuestion?.paperTallyJson);
+        const derivedHelpIds = isAnonymousTally
+          ? []
+          : responses
+              .filter((r) => !r.isMissing && String(r.choice || '').toUpperCase() === 'D')
+              .map((r) => r.enrolmentId);
+        const mergedHelpIds = Array.from(
+          new Set([...(options.helpRequestIds || []), ...derivedHelpIds])
+        );
+
+        // Verified tutors for an understanding check MUST come from verified skill evidence
+        // (demonstrated SkillReviews or mastered quiz questions on the skill) — NEVER from A ("I understand")!
+        const targetSkillId = skillId || session.skillId;
+        const verifiedTutorIds = new Set();
+        for (const sr of store.skillReviews) {
+          if (
+            sr.schoolId === live.schoolId &&
+            sr.status === 'demonstrated' &&
+            (!targetSkillId || sr.skillId === targetSkillId)
+          ) {
+            verifiedTutorIds.add(sr.enrolmentId);
+          }
+        }
+        for (const q of store.questions) {
+          if (
+            q.schoolId === live.schoolId &&
+            q.answerKey &&
+            (!targetSkillId || q.skillId === targetSkillId)
+          ) {
+            const qSes = store.sessions.find((s) => s.id === q.sessionId);
+            if (!qSes || qSes.classId !== session.classId) continue;
+            for (const qr of store.responses) {
+              if (qr.questionId === q.id && !qr.isMissing && qr.choice === q.answerKey) {
+                verifiedTutorIds.add(qr.enrolmentId);
+              }
+            }
+          }
+        }
+
+        effectiveOptions = {
+          ...options,
+          helpRequestIds: mergedHelpIds,
+          verifiedTutorEnrolmentIds: Array.from(verifiedTutorIds),
+        };
+      }
+
       const plan = computeSathiRecommendations({
         enrolments,
         responses,
         confirmedCauses,
         existingActivities,
-        answerKey: targetQuestion?.answerKey || null,
-        options,
+        answerKey: isUnderstanding ? null : targetQuestion?.answerKey || null,
+        options: effectiveOptions,
       });
 
       const skill = store.skills.find((s) => s.id === (skillId || session.skillId)) || null;

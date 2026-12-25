@@ -15,10 +15,6 @@ import {
   Sparkles,
   UserCheck,
 } from 'lucide-react';
-import {
-  createScanStabilizer,
-  detectMarkersInImageData,
-} from '@/lib/domain/aruco';
 import { useI18n } from '@/lib/i18n';
 
 const CHOICES = ['A', 'B', 'C', 'D'];
@@ -88,6 +84,7 @@ export default function ClassPulsePanel({
   const streamRef = useRef(null);
   const rafRef = useRef(null);
   const lastFrameTimeRef = useRef(0);
+  const arucoModRef = useRef(null);
   const stabilizerRef = useRef(null);
   const committedKeysRef = useRef(new Set());
 
@@ -148,7 +145,9 @@ export default function ClassPulsePanel({
       setPaperTally({ A: 0, B: 0, C: 0, D: 0, missing: 0 });
     }
     committedKeysRef.current = new Set();
-    stabilizerRef.current = createScanStabilizer({ minConsistentReads: 2, windowMs: 4000 });
+    stabilizerRef.current = arucoModRef.current
+      ? arucoModRef.current.createScanStabilizer({ minConsistentReads: 2, windowMs: 4000 })
+      : null;
     setLiveDetections([]);
     setScanFlags([]);
   }, [activeQuestion?.id, activeQuestionTally]);
@@ -171,7 +170,14 @@ export default function ClassPulsePanel({
   }, []);
 
   useEffect(() => {
+    const onVisibility = () => {
+      if (document.hidden && streamRef.current) {
+        stopCamera();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
     return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
       stopCamera();
     };
   }, [stopCamera]);
@@ -215,9 +221,13 @@ export default function ClassPulsePanel({
           ctx.clearRect(0, 0, targetW, targetH);
 
           try {
-            const rawDetections = detectMarkersInImageData(imageData, { mirrored });
+            if (!arucoModRef.current) return;
+            const rawDetections = arucoModRef.current.detectMarkersInImageData(imageData, { mirrored });
             if (!stabilizerRef.current) {
-              stabilizerRef.current = createScanStabilizer({ minConsistentReads: 2, windowMs: 4000 });
+              stabilizerRef.current = arucoModRef.current.createScanStabilizer({
+                minConsistentReads: 2,
+                windowMs: 4000,
+              });
             }
             const qId = activeQuestion?.id || 'q';
             const nowMs = Date.now();
@@ -314,6 +324,9 @@ export default function ClassPulsePanel({
     stopCamera();
     setCameraState('requesting');
     try {
+      if (!arucoModRef.current) {
+        arucoModRef.current = await import('@/lib/domain/aruco');
+      }
       const stream = await navigator.mediaDevices.getUserMedia({
         video: {
           facingMode: { ideal: 'environment' },
@@ -1137,15 +1150,16 @@ export default function ClassPulsePanel({
                   : 'Confirm or override any scanned/manual response with full audit history.'}
             </p>
           </div>
-          {onNextStep && (
-            <button
-              type="button"
-              onClick={onNextStep}
-              className="min-h-[44px] px-4 rounded-lg bg-[#006E64] hover:bg-[#005951] text-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#FFB460]"
-            >
-              {isNe ? 'अर्को: त्रुटि विश्लेषण (Pareto) →' : 'Next: Diagnose Errors (Pareto) →'}
-            </button>
-          )}
+          {onNextStep &&
+            (activeQuestion?.questionType || activeQuestion?.question_type) !== 'confidence_poll' && (
+              <button
+                type="button"
+                onClick={onNextStep}
+                className="min-h-[44px] px-4 rounded-lg bg-[#006E64] hover:bg-[#005951] text-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#FFB460]"
+              >
+                {isNe ? 'अर्को: सिकाइ कठिनाइ पत्ता लगाउनुहोस् →' : 'Next: Find Learning Difficulties →'}
+              </button>
+            )}
         </div>
 
         {overrideTarget && (

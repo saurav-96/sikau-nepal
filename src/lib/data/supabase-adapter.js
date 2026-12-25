@@ -10,6 +10,7 @@ import {
   computeSathiRecommendations,
   RepositoryError,
 } from './repository.js';
+import { summarizeUnderstandingCheck, UNDERSTANDING_LEGEND_V1 } from '../domain/understanding.js';
 
 function mapDbError(error, fallbackMessage = 'Database operation failed.') {
   if (!error) return null;
@@ -888,18 +889,52 @@ export function createSupabaseAdapter(options = {}) {
         rollNumber: e.roll_number,
         status: e.status,
       }));
-      const enrolIds = roster.map((r) => r.id);
-      const { data: reviews } = enrolIds.length
-        ? await supabase.from('skill_reviews').select('*').in('enrolment_id', enrolIds)
-        : { data: [] };
+      const rosterIds = roster.map((r) => r.id);
+      const learnerIds = roster.map((r) => r.learnerId);
+      const [revRes, trRes, corrRes] = await Promise.all([
+        rosterIds.length ? supabase.from('skill_reviews').select('*').in('enrolment_id', rosterIds) : Promise.resolve({ data: [] }),
+        learnerIds.length ? supabase.from('term_results').select('*').in('learner_id', learnerIds).eq('school_id', live.schoolId) : Promise.resolve({ data: [] }),
+        learnerIds.length ? supabase.from('correction_requests').select('*').in('learner_id', learnerIds).eq('school_id', live.schoolId) : Promise.resolve({ data: [] }),
+      ]);
+
+      const enrichedSessions = (sesRes.data || []).map((ses) => {
+        const sType = ses.session_type || 'quiz';
+        const sQuestions = ses.questions || [];
+        const sResponses = ses.responses || [];
+        if (sType === 'understanding_check') {
+          const primaryQ = sQuestions[0] || null;
+          return {
+            ...ses,
+            sessionType: sType,
+            roundNumber: ses.round_number || 1,
+            parentSessionId: ses.parent_session_id || null,
+            understandingSummary: summarizeUnderstandingCheck({
+              totalRoster: roster.length,
+              responses: primaryQ ? sResponses.filter((r) => r.question_id === primaryQ.id) : sResponses,
+              paperTally: primaryQ?.paper_tally_json || null,
+              legend: ses.response_legend_json || primaryQ?.response_legend_json || UNDERSTANDING_LEGEND_V1,
+            }),
+            pareto: null,
+          };
+        }
+        return {
+          ...ses,
+          sessionType: sType,
+          roundNumber: ses.round_number || 1,
+          parentSessionId: ses.parent_session_id || null,
+          pareto: null,
+        };
+      });
 
       return {
         school: { id: live.schoolId, name: live.schoolName },
         class: clsRes.data,
         roster,
         skills: skillsRes.data || [],
-        sessions: sesRes.data || [],
-        skillReviews: reviews || [],
+        sessions: enrichedSessions,
+        skillReviews: revRes.data || [],
+        termResults: trRes.data || [],
+        correctionRequests: corrRes.data || [],
       };
     },
 
@@ -912,22 +947,72 @@ export function createSupabaseAdapter(options = {}) {
 
     async createSession(actor, data) {
       const live = await requireTeacher(actor, data?.classId);
+      const sessionType = data?.sessionType === 'understanding_check' ? 'understanding_check' : 'quiz';
+      const legend = sessionType === 'understanding_check' ? data?.responseLegend || UNDERSTANDING_LEGEND_V1 : data?.responseLegend || null;
       const { data: session, error } = await db()
         .from('sessions')
         .insert({
           school_id: live.schoolId,
           class_id: data.classId,
-          subject_id: data.subjectId,
+          subject_id: data.subjectId || null,
           teacher_user_id: live.id,
-          title: data.title || 'Live Session',
+          title: data.title || (sessionType === 'understanding_check' ? 'Understanding Check' : 'Live Session'),
           skill_id: data.skillId || null,
           mode: data.mode || 'live',
+          session_type: sessionType,
+          response_legend_json: legend,
+          parent_session_id: data.parentSessionId || null,
+          round_number: Number(data.roundNumber || 1),
           status: 'active',
         })
         .select()
         .single();
       if (error) throw mapDbError(error);
-      return session;
+
+      if (sessionType === 'understanding_check') {
+        const { data: q } = await db()
+          .from('questions')
+          .insert({
+            school_id: live.schoolId,
+            session_id: session.id,
+            skill_id: data.skillId || null,
+            question_type: 'understanding_check',
+            prompt_en: data.topic ? `How is this lesson going? (${String(data.topic).trim()})` : 'How is this lesson going?',
+            prompt_ne: data.topic ? `यो पाठ कस्तो लागिरहेको छ? (${String(data.topic).trim()})` : 'यो पाठ कस्तो लागिरहेको छ?',
+            options_json: { A: 'I understand', B: 'Please slow down', C: 'Show another example', D: 'I need help' },
+            response_legend_json: legend,
+            answer_key: null,
+            order_index: 1,
+          })
+          .select()
+          .single();
+        return { ...session, sessionType, questions: q ? [q] : [] };
+      }
+      return { ...session, sessionType };
+    },
+
+    async updateSession(actor, sessionId, data) {
+      const live = await requireTeacher(actor);
+      const { data: ses } = await db().from('sessions').select('class_id, school_id').eq('id', sessionId).single();
+      if (!ses || ses.school_id !== live.schoolId || !live.assignedClassIds.includes(ses.class_id)) {
+        throw new RepositoryError('CLASS_NOT_ASSIGNED', 403, 'Session class is not assigned to you.');
+      }
+      const patch = {};
+      if (data?.title !== undefined) patch.title = String(data.title).trim();
+      if (data?.status && ['draft', 'active', 'completed'].includes(data.status)) {
+        patch.status = data.status;
+        if (data.status === 'completed') patch.completed_at = new Date().toISOString();
+      }
+      if (data?.teacherAction !== undefined) patch.teacher_action_json = data.teacherAction;
+      const { data: updated, error } = await db()
+        .from('sessions')
+        .update(patch)
+        .eq('id', sessionId)
+        .eq('school_id', live.schoolId)
+        .select()
+        .single();
+      if (error) throw mapDbError(error);
+      return updated;
     },
 
     async createQuestion(actor, sessionId, data) {

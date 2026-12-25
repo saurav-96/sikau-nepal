@@ -442,4 +442,92 @@ describe('Sikau Nepal Repository & API Security Boundary E2E Suite', () => {
       else process.env.SIKAU_DEMO_MODE = prevDemo;
     }
   });
+
+  it('supports one-click Understanding Check without question authoring, links Round 2, blocks Pareto on feedback, and keeps sample/live separate', async () => {
+    const teacherA = await loginDemo('sita.teacher@sikau.demo', 'teacher');
+
+    // 1. Seeded Sample Understanding Check matches 10 A, 4 B, 6 C, 2 D, 2 missing
+    const wsBefore = await repo.getClassWorkspace(teacherA, 'class-a-6a');
+    const sampleU = wsBefore.sessions.find((s) => s.id === 'session-a-understanding-sample');
+    assert.ok(sampleU);
+    assert.equal(sampleU.sessionType, 'understanding_check');
+    assert.equal(sampleU.pareto, null);
+    assert.deepEqual(sampleU.understandingSummary.counts, { A: 10, B: 4, C: 6, D: 2 });
+    assert.equal(sampleU.understandingSummary.missingCount, 2);
+
+    // 2. Full E-Passport data (termResults + skillReviews) accessible directly without retest
+    assert.ok(wsBefore.termResults.some((tr) => tr.learnerId === 'learner-asha' && tr.verificationStatus === 'verified'));
+    assert.ok(wsBefore.skillReviews.some((sr) => sr.learnerId === 'learner-asha'));
+
+    // 3. Create live Understanding Check in one call with NO initialQuestion required
+    const round1 = await repo.createSession(teacherA, {
+      classId: 'class-a-6a',
+      sessionType: 'understanding_check',
+      mode: 'live',
+      title: 'Fractions Live Pulse',
+      topic: 'Equivalent fractions',
+    });
+    assert.equal(round1.sessionType, 'understanding_check');
+    assert.equal(round1.questions.length, 1);
+    assert.equal(round1.questions[0].answerKey, null);
+
+    const rec = await repo.recordResponses(teacherA, round1.id, round1.questions[0].id, [
+      { enrolmentId: 'enrol-a-s07', choice: 'D', evidenceType: 'private' },
+      { enrolmentId: 'enrol-a-s01', choice: 'A', evidenceType: 'scan' },
+      { enrolmentId: 'enrol-a-s02', choice: 'C', evidenceType: 'scan' },
+    ]);
+    assert.equal(rec.pareto, null);
+    assert.equal(rec.understandingSummary.counts.D, 1);
+
+    // 4. Error diagnosis (Pareto) is strictly blocked on Understanding Checks
+    await assert.rejects(
+      () =>
+        repo.confirmCauses(teacherA, round1.id, round1.questions[0].id, [
+          { enrolmentId: 'enrol-a-s07', causeCode: 'equivalent_fractions' },
+        ]),
+      (err) => err instanceof RepositoryError && err.status === 400 && err.code === 'INVALID_SESSION_MODE'
+    );
+
+    // 5. Sikau Sathi receives confirmed D help request and never treats A on understanding check as competence
+    const sathiForU = await repo.getSathiRecommendations(teacherA, round1.id, 'skill-frac-equiv');
+    assert.ok(sathiForU.priorityQueue.some((p) => p.enrolmentId === 'enrol-a-s07'));
+    assert.ok(!sathiForU.suggestedPairs.some((p) => p.tutorEnrolmentId === 'enrol-a-s02'));
+
+    // 6. Finish Round 1 + Ask Again -> Round 2 linked via parentSessionId
+    await repo.updateSession(teacherA, round1.id, {
+      status: 'completed',
+      teacherAction: { action: 'show_another_example' },
+    });
+    const round2 = await repo.createSession(teacherA, {
+      classId: 'class-a-6a',
+      sessionType: 'understanding_check',
+      mode: 'live',
+      title: 'Fractions Live Pulse (Round 2)',
+      parentSessionId: round1.id,
+    });
+    assert.equal(round2.parentSessionId, round1.id);
+    assert.equal(round2.roundNumber, 2);
+
+    // 7. Sample counts never mix with live check
+    const wsAfter = await repo.getClassWorkspace(teacherA, 'class-a-6a');
+    const sampleAfter = wsAfter.sessions.find((s) => s.id === 'session-a-understanding-sample');
+    assert.deepEqual(sampleAfter.understandingSummary.counts, { A: 10, B: 4, C: 6, D: 2 });
+
+    // 8. Saving Asha's review via repository updates both teacher workspace and student overview identically
+    const updatedReview = await repo.saveSkillReview(teacherA, {
+      id: 'review-asha-1',
+      learnerId: 'learner-asha',
+      enrolmentId: 'enrol-a-s07',
+      skillId: 'skill-frac-unlike',
+      status: 'practising',
+      strengthEn: 'Draws equal parts clearly.',
+      evidenceEn: 'Explained 1/2 + 1/6 = 4/6 in embedded ERP check.',
+      nextStepEn: 'Practise 1/2 + 1/8 = 5/8 independently next week.',
+    });
+    const ashaStudent = await loginDemo('asha.student@sikau.demo', 'student');
+    const ashaOverview = await repo.getStudentOverview(ashaStudent);
+    const matchingReview = ashaOverview.skillReviews.find((r) => r.id === updatedReview.id);
+    assert.equal(matchingReview.revision, updatedReview.revision);
+    assert.equal(matchingReview.nextStepEn, 'Practise 1/2 + 1/8 = 5/8 independently next week.');
+  });
 });

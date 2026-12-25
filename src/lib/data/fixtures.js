@@ -1,4 +1,5 @@
 import { generateOpaqueToken as generateDomainOpaqueToken, hashToken } from '../domain/passport.js';
+import { LEGACY_CONFIDENCE_LEGEND_V0, UNDERSTANDING_LEGEND_V1 } from '../domain/understanding.js';
 
 export const DEMO_PASSWORD = 'DemoPass#2026';
 
@@ -567,16 +568,44 @@ export function createInitialDemoStore() {
 
   const sessions = [
     {
+      id: 'session-a-understanding-sample',
+      schoolId: 'school-a',
+      classId: 'class-a-6a',
+      subjectId: 'subj-a-math',
+      teacherUserId: 'user-sita-teacher',
+      title: 'Sample Check — Equivalent Fractions',
+      skillId: 'skill-frac-equiv',
+      mode: 'fixture',
+      sessionType: 'understanding_check',
+      responseLegend: UNDERSTANDING_LEGEND_V1,
+      parentSessionId: null,
+      roundNumber: 1,
+      teacherAction: {
+        action: 'show_another_example',
+        noteEn: 'Explained equivalent fractions with folded paper strips.',
+        at: fourteenDaysAgo,
+      },
+      status: 'completed',
+      createdAt: fourteenDaysAgo,
+      completedAt: fourteenDaysAgo,
+    },
+    {
       id: 'session-a-reviewed',
       schoolId: 'school-a',
       classId: 'class-a-6a',
       subjectId: 'subj-a-math',
       teacherUserId: 'user-sita-teacher',
-      title: 'Reviewed Sample Session — Demo Fixture (Grade 6 Fractions)',
+      title: 'Sample Lesson — Grade 6 Fractions Quiz',
       skillId: 'skill-frac-unlike',
       mode: 'fixture',
+      sessionType: 'quiz',
+      responseLegend: null,
+      parentSessionId: null,
+      roundNumber: 1,
+      teacherAction: null,
       status: 'completed',
       createdAt: fourteenDaysAgo,
+      completedAt: fourteenDaysAgo,
     },
     {
       id: 'session-a-live',
@@ -584,15 +613,41 @@ export function createInitialDemoStore() {
       classId: 'class-a-6a',
       subjectId: 'subj-a-math',
       teacherUserId: 'user-sita-teacher',
-      title: "Today's Blank Live Session — Real Input",
+      title: "Today's Blank Quiz Session — Real Input",
       skillId: 'skill-frac-unlike',
       mode: 'live',
+      sessionType: 'quiz',
+      responseLegend: null,
+      parentSessionId: null,
+      roundNumber: 1,
+      teacherAction: null,
       status: 'active',
       createdAt: nowIso,
+      completedAt: null,
     },
   ];
 
   const questions = [
+    {
+      id: 'q-understand-sample',
+      schoolId: 'school-a',
+      sessionId: 'session-a-understanding-sample',
+      skillId: 'skill-frac-equiv',
+      questionType: 'understanding_check',
+      promptEn: 'How is this lesson going? (Equivalent Fractions)',
+      promptNe: 'यो पाठ कस्तो लागिरहेको छ? (समतुल्य भिन्न)',
+      optionsJson: {
+        A: 'I understand',
+        B: 'Please slow down',
+        C: 'Show another example',
+        D: 'I need help',
+      },
+      responseLegend: UNDERSTANDING_LEGEND_V1,
+      answerKey: null,
+      orderIndex: 1,
+      paperTallyJson: null,
+      createdAt: fourteenDaysAgo,
+    },
     {
       id: 'q-initial',
       schoolId: 'school-a',
@@ -649,6 +704,7 @@ export function createInitialDemoStore() {
         C: 'Need practice / अभ्यास चाहिन्छ',
         D: 'Need help / सहयोग चाहिन्छ',
       },
+      responseLegend: LEGACY_CONFIDENCE_LEGEND_V0,
       answerKey: null,
       orderIndex: 4,
       paperTallyJson: null,
@@ -671,7 +727,7 @@ export function createInitialDemoStore() {
   ];
 
   const cardMappings = [];
-  for (const sessionId of ['session-a-reviewed', 'session-a-live']) {
+  for (const sessionId of ['session-a-understanding-sample', 'session-a-reviewed', 'session-a-live']) {
     GRADE_6A_PUPILS.forEach((p, idx) => {
       cardMappings.push({
         id: `cm-${sessionId}-${String(idx + 1).padStart(2, '0')}`,
@@ -701,6 +757,38 @@ export function createInitialDemoStore() {
   };
 
   const responses = [];
+  // Sample Understanding Check responses (24 pupils: 10 A, 4 B, 6 C, 2 D [S07 Asha, S14 Kiran], 2 missing [S23, S24])
+  const understandingSampleChoiceByIndex = {
+    1: 'A', 2: 'A', 3: 'A', 4: 'A', 5: 'A', 6: 'A', 8: 'A', 9: 'A', 10: 'A', 11: 'A',
+    12: 'B', 13: 'B', 15: 'B', 16: 'B',
+    17: 'C', 18: 'C', 19: 'C', 20: 'C', 21: 'C', 22: 'C',
+    7: 'D', // Asha Tamang
+    14: 'D', // Kiran Limbu
+    23: null,
+    24: null,
+  };
+  for (let i = 1; i <= 24; i += 1) {
+    const pad = String(i).padStart(2, '0');
+    const choice = understandingSampleChoiceByIndex[i];
+    const isMissing = choice === null;
+    responses.push({
+      id: `resp-understand-s${pad}`,
+      eventId: `seed-ev-understand-s${pad}`,
+      schoolId: 'school-a',
+      sessionId: 'session-a-understanding-sample',
+      questionId: 'q-understand-sample',
+      enrolmentId: `enrol-a-s${pad}`,
+      choice,
+      evidenceType: isMissing ? 'manual' : 'scan',
+      confidenceFlag: isMissing ? 'missing' : 'confirmed',
+      isMissing,
+      revision: 1,
+      revisionsJson: [{ revision: 1, choice, isMissing, evidenceType: isMissing ? 'manual' : 'scan', by: 'user-sita-teacher', at: fourteenDaysAgo }],
+      recordedBy: 'user-sita-teacher',
+      updatedAt: fourteenDaysAgo,
+    });
+  }
+
   for (let i = 1; i <= 24; i += 1) {
     const pad = String(i).padStart(2, '0');
     const choice = initialChoiceByIndex[i];
